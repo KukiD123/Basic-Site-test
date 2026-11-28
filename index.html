@@ -9,5 +9,43 @@
     <p>If you can read this, GitHub Pages is serving the site.</p>
     <p>Repository: KukiD123/Basic-Site-test</p>
     <img src="images/mountain.jpg" alt="Snowy mountain peaks above a forest" width="800" />
+
+    <h2>Lines (memory only)</h2>
+    <form id="line-form">
+      <input id="line-input" type="text" autocomplete="off" />
+      <button type="submit">Add</button>
+    </form>
+    <div id="lines"></div>
+
+    <script>
+      const lines = [];
+
+      const form = document.getElementById("line-form");
+      const input = document.getElementById("line-input");
+      const container = document.getElementById("lines");
+
+      function render() {
+        container.textContent = "";
+        lines.forEach((text) => {
+          const line = document.createElement("div");
+          line.textContent = text;
+          container.appendChild(line);
+        });
+      }
+
+      function addLine() {
+        const text = input.value.trim();
+        if (!text) return;
+        lines.push(text);
+        input.value = "";
+        render();
+        input.focus();
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        addLine();
+      });
+    </script>
   </body>
 </html>
