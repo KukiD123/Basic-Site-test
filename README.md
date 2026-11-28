@@ -30,18 +30,47 @@ In [Firebase Console](https://console.firebase.google.com/) → **Build** → **
 
 Create a test user with **Create account** on the site, or use Google.
 
-## Firestore (shared tasks)
+## Firestore (tasks + user approval)
 
-Collection: `lines` with fields `text`, `createdAt`, `authorId`, `authorEmail`, `completed` (boolean).
+**`lines`** — tasks: `text`, `createdAt`, `authorId`, `authorEmail`, `completed`.
 
-Rules with sign-in required (Firestore → **Rules** → **Publish**):
+**`users`** — document ID = Firebase Auth `uid`: `email`, `approved` (bool), `isAdmin` (bool), `createdAt`.
+
+New sign-ins create `users/{uid}` with `approved: false`. Only `approved: true` users can use tasks. Admins (`isAdmin: true`) see **Approve users** in the app.
+
+**First administrator (one time):** Firebase Console → Firestore → **`users`** → find your UID doc (sign in once if missing) → set `approved: **true**`, `isAdmin: **true**`.
+
+Rules (Firestore → **Rules** → **Publish**):
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function myUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    function isApproved() {
+      return signedIn() && myUser().data.approved == true;
+    }
+    function isAdmin() {
+      return signedIn() && myUser().data.isAdmin == true;
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.approved == false
+        && request.resource.data.isAdmin == false
+        && request.resource.data.email is string;
+      allow update: if isAdmin();
+    }
+
     match /lines/{lineId} {
-      allow read, create, update, delete: if request.auth != null;
+      allow read, create, update, delete: if isApproved();
     }
   }
 }

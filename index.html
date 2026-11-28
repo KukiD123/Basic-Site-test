@@ -272,6 +272,20 @@
         <p id="auth-status" class="status" hidden></p>
       </div>
 
+      <section id="pending-section" class="card" hidden>
+        <h2>Access</h2>
+        <p class="empty" style="padding: 0.5rem 0">
+          Your account is signed in but not approved yet. An administrator must
+          allow access before you can see or add tasks.
+        </p>
+      </section>
+
+      <section id="admin-section" class="card" hidden>
+        <h2>Approve users</h2>
+        <p id="admin-status" class="status" hidden></p>
+        <div id="pending-users" class="task-list"></div>
+      </section>
+
       <section id="tasks-section" class="card" hidden>
         <h2>New task</h2>
         <form id="task-form" class="task-form">
@@ -322,11 +336,14 @@
         collection,
         addDoc,
         getDocs,
+        getDoc,
+        setDoc,
         doc,
         updateDoc,
         deleteDoc,
         query,
         orderBy,
+        where,
         serverTimestamp,
         Timestamp,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
@@ -344,6 +361,7 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
       const tasksRef = collection(db, "lines");
+      const usersRef = collection(db, "users");
       const googleProvider = new GoogleAuthProvider();
 
       const authSignedOut = document.getElementById("auth-signed-out");
@@ -353,6 +371,10 @@
       const authEmail = document.getElementById("auth-email");
       const authPassword = document.getElementById("auth-password");
       const tasksSection = document.getElementById("tasks-section");
+      const pendingSection = document.getElementById("pending-section");
+      const adminSection = document.getElementById("admin-section");
+      const pendingUsersEl = document.getElementById("pending-users");
+      const adminStatus = document.getElementById("admin-status");
 
       const form = document.getElementById("task-form");
       const input = document.getElementById("task-input");
@@ -362,7 +384,75 @@
       const sortSelect = document.getElementById("sort-select");
 
       let currentUser = null;
+      let userProfile = null;
       let tasksCache = [];
+
+      function showAdminStatus(message, isError = false) {
+        adminStatus.textContent = message;
+        adminStatus.hidden = !message;
+        adminStatus.classList.toggle("error", isError);
+      }
+
+      async function ensureUserProfile(user) {
+        const userRef = doc(db, "users", user.uid);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) return snap.data();
+
+        await setDoc(userRef, {
+          email: user.email ?? "",
+          approved: false,
+          isAdmin: false,
+          createdAt: serverTimestamp(),
+        });
+        return { email: user.email ?? "", approved: false, isAdmin: false };
+      }
+
+      async function loadPendingUsers() {
+        pendingUsersEl.textContent = "";
+        const q = query(usersRef, where("approved", "==", false));
+        const snapshot = await getDocs(q);
+        if (snapshot.empty) {
+          const empty = document.createElement("p");
+          empty.className = "empty";
+          empty.textContent = "No users waiting for approval.";
+          pendingUsersEl.appendChild(empty);
+          return;
+        }
+
+        snapshot.docs.forEach((d) => {
+          const data = d.data();
+          if (data.isAdmin) return;
+
+          const row = document.createElement("div");
+          row.className = "task-row";
+
+          const summary = document.createElement("div");
+          summary.className = "task-summary";
+          summary.textContent = data.email || d.id;
+
+          const actions = document.createElement("div");
+          actions.className = "task-actions";
+          const approveBtn = document.createElement("button");
+          approveBtn.type = "button";
+          approveBtn.className = "primary";
+          approveBtn.textContent = "Approve";
+          approveBtn.addEventListener("click", async () => {
+            showAdminStatus("Approving…");
+            try {
+              await updateDoc(doc(db, "users", d.id), { approved: true });
+              showAdminStatus("");
+              await loadPendingUsers();
+            } catch (err) {
+              console.error(err);
+              showAdminStatus("Could not approve. Check Firestore rules.", true);
+            }
+          });
+
+          actions.appendChild(approveBtn);
+          row.append(summary, actions);
+          pendingUsersEl.appendChild(row);
+        });
+      }
 
       const dateFmt = new Intl.DateTimeFormat(undefined, {
         dateStyle: "short",
@@ -565,30 +655,56 @@
         }
       }
 
-      function setSignedIn(user) {
+      async function setSignedIn(user) {
         currentUser = user;
         authSignedOut.hidden = true;
         authSignedIn.hidden = false;
         authUserEmail.textContent = user.email ?? user.uid;
-        tasksSection.hidden = false;
+        tasksSection.hidden = true;
+        pendingSection.hidden = true;
+        adminSection.hidden = true;
+        tasksCache = [];
+        container.textContent = "";
         showAuthStatus("");
-        showTaskStatus("Loading…");
-        loadTasks()
-          .then(() => showTaskStatus(""))
-          .catch((err) => {
-            console.error(err);
-            showTaskStatus("Could not load tasks. Check Firestore rules.", true);
-          });
+
+        try {
+          showAuthStatus("Checking access…");
+          userProfile = await ensureUserProfile(user);
+          showAuthStatus("");
+
+          if (userProfile.isAdmin) {
+            adminSection.hidden = false;
+            await loadPendingUsers();
+          }
+
+          if (userProfile.approved) {
+            pendingSection.hidden = true;
+            tasksSection.hidden = false;
+            showTaskStatus("Loading…");
+            await loadTasks();
+            showTaskStatus("");
+          } else {
+            pendingSection.hidden = false;
+          }
+        } catch (err) {
+          console.error(err);
+          showAuthStatus("Could not load your profile. Check Firestore rules.", true);
+        }
       }
 
       function setSignedOut() {
         currentUser = null;
+        userProfile = null;
         authSignedOut.hidden = false;
         authSignedIn.hidden = true;
         tasksSection.hidden = true;
+        pendingSection.hidden = true;
+        adminSection.hidden = true;
         tasksCache = [];
         container.textContent = "";
+        pendingUsersEl.textContent = "";
         showTaskStatus("");
+        showAdminStatus("");
       }
 
       document.getElementById("auth-form").addEventListener("submit", async (e) => {
