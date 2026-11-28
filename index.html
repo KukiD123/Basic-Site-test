@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Shared lines</title>
+    <title>KTasks</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -14,6 +14,7 @@
         --border: #e5e7eb;
         --accent: #2563eb;
         --accent-hover: #1d4ed8;
+        --danger: #dc2626;
         --radius: 12px;
         --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       }
@@ -46,7 +47,7 @@
         line-height: 1.5;
       }
       .wrap {
-        max-width: 520px;
+        max-width: 640px;
         margin: 0 auto;
         padding: 2rem 1.25rem 3rem;
       }
@@ -85,7 +86,8 @@
       }
       input[type="email"],
       input[type="password"],
-      input[type="text"] {
+      input[type="text"],
+      select {
         display: block;
         width: 100%;
         margin-top: 0.35rem;
@@ -96,7 +98,8 @@
         background: var(--bg);
         color: var(--text);
       }
-      input:focus {
+      input:focus,
+      select:focus {
         outline: 2px solid var(--accent);
         outline-offset: 1px;
       }
@@ -110,8 +113,8 @@
         font: inherit;
         cursor: pointer;
         border-radius: 8px;
-        padding: 0.55rem 1rem;
-        font-size: 0.9rem;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.85rem;
         font-weight: 500;
         border: 1px solid var(--border);
         background: var(--surface);
@@ -125,18 +128,20 @@
       button.primary:hover:not(:disabled) {
         background: var(--accent-hover);
       }
+      button.danger {
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+      }
+      button.done {
+        color: #15803d;
+        border-color: color-mix(in srgb, #15803d 40%, var(--border));
+      }
       button:hover:not(:disabled) {
         filter: brightness(0.97);
       }
       button:disabled {
         opacity: 0.55;
         cursor: not-allowed;
-      }
-      .user-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.95rem;
       }
       .user-chip strong {
         font-weight: 600;
@@ -149,43 +154,70 @@
       .status.error {
         color: #dc2626;
       }
-      .line-form {
+      .task-form {
         display: flex;
         gap: 0.5rem;
         margin-bottom: 0.25rem;
       }
-      .line-form input {
+      .task-form input {
         flex: 1;
         margin: 0;
       }
-      .line-list {
-        list-style: none;
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.75rem;
+        margin: 1.25rem 0 0.75rem;
+      }
+      .toolbar label {
+        margin: 0;
+        flex: 1;
+        min-width: 12rem;
+      }
+      .toolbar select {
+        margin-top: 0.35rem;
+      }
+      .task-list {
         margin: 0;
         padding: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.65rem;
+        gap: 0.5rem;
       }
-      .line-item {
-        padding: 0.85rem 1rem;
+      .task-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 0.75rem;
         border: 1px solid var(--border);
         border-radius: 10px;
         background: var(--bg);
+        font-size: 0.9rem;
       }
-      .line-text {
-        margin: 0 0 0.5rem;
-        font-size: 1.05rem;
-        word-break: break-word;
+      .task-row.is-done .task-summary {
+        text-decoration: line-through;
+        opacity: 0.65;
       }
-      .line-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.35rem 1rem;
-        font-size: 0.8rem;
+      .task-summary {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .task-summary .sep {
         color: var(--muted);
+        margin: 0 0.35rem;
       }
-      .line-meta span::before {
-        opacity: 0.7;
+      .task-summary .meta {
+        color: var(--muted);
+        font-size: 0.85em;
+      }
+      .task-actions {
+        display: flex;
+        flex-shrink: 0;
+        gap: 0.35rem;
       }
       .empty {
         margin: 0;
@@ -201,8 +233,8 @@
   </head>
   <body>
     <div class="wrap">
-      <h1>Shared lines</h1>
-      <p class="subtitle">Sign in to read and add entries. Everyone sees the same list.</p>
+      <h1>KTasks</h1>
+      <p class="subtitle">Shared tasks for everyone signed in.</p>
 
       <div class="card" id="auth-card">
         <h2>Account</h2>
@@ -240,21 +272,37 @@
         <p id="auth-status" class="status" hidden></p>
       </div>
 
-      <section id="lines-section" class="card" hidden>
-        <h2>New line</h2>
-        <form id="line-form" class="line-form">
+      <section id="tasks-section" class="card" hidden>
+        <h2>New task</h2>
+        <form id="task-form" class="task-form">
           <input
-            id="line-input"
+            id="task-input"
             type="text"
-            placeholder="Write something…"
+            placeholder="What needs to be done?"
             autocomplete="off"
           />
-          <button type="submit" class="primary" id="line-submit">Add</button>
+          <button type="submit" class="primary" id="task-submit">Add</button>
         </form>
-        <p id="line-status" class="status" hidden></p>
+        <p id="task-status" class="status" hidden></p>
 
-        <h2 style="margin-top: 1.25rem">All lines</h2>
-        <div id="lines" class="line-list"></div>
+        <div class="toolbar">
+          <label>
+            Sort by
+            <select id="sort-select">
+              <option value="date-desc">Date (newest first)</option>
+              <option value="date-asc">Date (oldest first)</option>
+              <option value="user-asc">User (A → Z)</option>
+              <option value="user-desc">User (Z → A)</option>
+              <option value="task-asc">Task (A → Z)</option>
+              <option value="task-desc">Task (Z → A)</option>
+              <option value="done-last">Incomplete first</option>
+              <option value="done-first">Completed first</option>
+            </select>
+          </label>
+        </div>
+
+        <h2>Tasks</h2>
+        <div id="tasks" class="task-list"></div>
       </section>
     </div>
 
@@ -274,6 +322,9 @@
         collection,
         addDoc,
         getDocs,
+        doc,
+        updateDoc,
+        deleteDoc,
         query,
         orderBy,
         serverTimestamp,
@@ -292,7 +343,7 @@
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
-      const linesRef = collection(db, "lines");
+      const tasksRef = collection(db, "lines");
       const googleProvider = new GoogleAuthProvider();
 
       const authSignedOut = document.getElementById("auth-signed-out");
@@ -301,29 +352,37 @@
       const authStatus = document.getElementById("auth-status");
       const authEmail = document.getElementById("auth-email");
       const authPassword = document.getElementById("auth-password");
-      const linesSection = document.getElementById("lines-section");
+      const tasksSection = document.getElementById("tasks-section");
 
-      const form = document.getElementById("line-form");
-      const input = document.getElementById("line-input");
-      const submit = document.getElementById("line-submit");
-      const container = document.getElementById("lines");
-      const status = document.getElementById("line-status");
+      const form = document.getElementById("task-form");
+      const input = document.getElementById("task-input");
+      const submit = document.getElementById("task-submit");
+      const container = document.getElementById("tasks");
+      const status = document.getElementById("task-status");
+      const sortSelect = document.getElementById("sort-select");
 
       let currentUser = null;
+      let tasksCache = [];
 
       const dateFmt = new Intl.DateTimeFormat(undefined, {
-        dateStyle: "medium",
+        dateStyle: "short",
         timeStyle: "short",
       });
 
+      function toDate(createdAt) {
+        if (!createdAt) return null;
+        if (createdAt instanceof Timestamp) return createdAt.toDate();
+        return createdAt.toDate?.() ?? null;
+      }
+
       function formatWhen(createdAt) {
-        if (!createdAt) return "Unknown time";
-        const date =
-          createdAt instanceof Timestamp
-            ? createdAt.toDate()
-            : createdAt?.toDate?.() ?? null;
-        if (!date) return "Unknown time";
-        return dateFmt.format(date);
+        const date = toDate(createdAt);
+        return date ? dateFmt.format(date) : "—";
+      }
+
+      function taskTimeMs(task) {
+        const d = toDate(task.createdAt);
+        return d ? d.getTime() : 0;
       }
 
       function showAuthStatus(message, isError = false) {
@@ -332,70 +391,177 @@
         authStatus.classList.toggle("error", isError);
       }
 
-      function showLineStatus(message, isError = false) {
+      function showTaskStatus(message, isError = false) {
         status.textContent = message;
         status.hidden = !message;
         status.classList.toggle("error", isError);
       }
 
-      function render(lines) {
+      function sortTasks(tasks, mode) {
+        const copy = [...tasks];
+        const byText = (a, b) =>
+          (a.text ?? "").localeCompare(b.text ?? "", undefined, {
+            sensitivity: "base",
+          });
+        const byUser = (a, b) =>
+          (a.authorEmail ?? "").localeCompare(b.authorEmail ?? "", undefined, {
+            sensitivity: "base",
+          });
+        const byDate = (a, b) => taskTimeMs(a) - taskTimeMs(b);
+
+        switch (mode) {
+          case "date-asc":
+            copy.sort(byDate);
+            break;
+          case "date-desc":
+            copy.sort((a, b) => byDate(b, a));
+            break;
+          case "task-asc":
+            copy.sort(byText);
+            break;
+          case "task-desc":
+            copy.sort((a, b) => byText(b, a));
+            break;
+          case "user-asc":
+            copy.sort(byUser);
+            break;
+          case "user-desc":
+            copy.sort((a, b) => byUser(b, a));
+            break;
+          case "done-first":
+            copy.sort((a, b) => Number(b.completed) - Number(a.completed));
+            break;
+          case "done-last":
+            copy.sort((a, b) => Number(a.completed) - Number(b.completed));
+            break;
+          default:
+            copy.sort((a, b) => byDate(b, a));
+        }
+        return copy;
+      }
+
+      function render() {
+        const sorted = sortTasks(tasksCache, sortSelect.value);
         container.textContent = "";
-        if (lines.length === 0) {
+        if (sorted.length === 0) {
           const empty = document.createElement("p");
           empty.className = "empty";
-          empty.textContent = "No lines yet. Add the first one above.";
+          empty.textContent = "No tasks yet.";
           container.appendChild(empty);
           return;
         }
-        lines.forEach((entry) => {
-          const li = document.createElement("div");
-          li.className = "line-item";
 
-          const text = document.createElement("p");
-          text.className = "line-text";
-          text.textContent = entry.text ?? "";
+        sorted.forEach((task) => {
+          const row = document.createElement("div");
+          row.className = "task-row" + (task.completed ? " is-done" : "");
 
-          const meta = document.createElement("div");
-          meta.className = "line-meta";
-          meta.innerHTML = `
-            <span>${formatWhen(entry.createdAt)}</span>
-            <span>${entry.authorEmail || "Unknown user"}</span>
-          `;
+          const summary = document.createElement("div");
+          summary.className = "task-summary";
+          summary.title = `${task.text ?? ""} · ${task.authorEmail || "Unknown"} · ${formatWhen(task.createdAt)}`;
 
-          li.append(text, meta);
-          container.appendChild(li);
+          const textSpan = document.createElement("span");
+          textSpan.textContent = task.text ?? "";
+
+          const sep1 = document.createElement("span");
+          sep1.className = "sep";
+          sep1.textContent = "·";
+
+          const userSpan = document.createElement("span");
+          userSpan.className = "meta";
+          userSpan.textContent = task.authorEmail || "Unknown";
+
+          const sep2 = document.createElement("span");
+          sep2.className = "sep";
+          sep2.textContent = "·";
+
+          const dateSpan = document.createElement("span");
+          dateSpan.className = "meta";
+          dateSpan.textContent = formatWhen(task.createdAt);
+
+          summary.append(textSpan, sep1, userSpan, sep2, dateSpan);
+
+          const actions = document.createElement("div");
+          actions.className = "task-actions";
+
+          const completeBtn = document.createElement("button");
+          completeBtn.type = "button";
+          completeBtn.className = "done";
+          completeBtn.textContent = task.completed ? "Undo" : "Complete";
+          completeBtn.addEventListener("click", () => toggleComplete(task));
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "danger";
+          deleteBtn.textContent = "Delete";
+          deleteBtn.addEventListener("click", () => removeTask(task));
+
+          actions.append(completeBtn, deleteBtn);
+          row.append(summary, actions);
+          container.appendChild(row);
         });
       }
 
-      async function loadLines() {
-        const q = query(linesRef, orderBy("createdAt", "asc"));
+      async function loadTasks() {
+        const q = query(tasksRef, orderBy("createdAt", "desc"));
         const snapshot = await getDocs(q);
-        const lines = snapshot.docs.map((doc) => doc.data());
-        render(lines);
+        tasksCache = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          completed: Boolean(d.data().completed),
+        }));
+        render();
       }
 
-      async function addLine() {
+      async function addTask() {
         const text = input.value.trim();
         if (!text || !currentUser) return;
 
         submit.disabled = true;
-        showLineStatus("Saving…");
+        showTaskStatus("Saving…");
         try {
-          await addDoc(linesRef, {
+          await addDoc(tasksRef, {
             text,
             createdAt: serverTimestamp(),
             authorId: currentUser.uid,
             authorEmail: currentUser.email ?? "",
+            completed: false,
           });
           input.value = "";
-          showLineStatus("");
-          await loadLines();
+          showTaskStatus("");
+          await loadTasks();
           input.focus();
         } catch (err) {
           console.error(err);
-          showLineStatus("Could not save. Check Firestore rules.", true);
+          showTaskStatus("Could not save. Check Firestore rules.", true);
         } finally {
           submit.disabled = false;
+        }
+      }
+
+      async function toggleComplete(task) {
+        showTaskStatus("Updating…");
+        try {
+          await updateDoc(doc(db, "lines", task.id), {
+            completed: !task.completed,
+          });
+          showTaskStatus("");
+          await loadTasks();
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not update. Check Firestore rules.", true);
+        }
+      }
+
+      async function removeTask(task) {
+        if (!confirm("Delete this task?")) return;
+        showTaskStatus("Deleting…");
+        try {
+          await deleteDoc(doc(db, "lines", task.id));
+          showTaskStatus("");
+          await loadTasks();
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not delete. Check Firestore rules.", true);
         }
       }
 
@@ -404,14 +570,14 @@
         authSignedOut.hidden = true;
         authSignedIn.hidden = false;
         authUserEmail.textContent = user.email ?? user.uid;
-        linesSection.hidden = false;
+        tasksSection.hidden = false;
         showAuthStatus("");
-        showLineStatus("Loading…");
-        loadLines()
-          .then(() => showLineStatus(""))
+        showTaskStatus("Loading…");
+        loadTasks()
+          .then(() => showTaskStatus(""))
           .catch((err) => {
             console.error(err);
-            showLineStatus("Could not load lines. Check Firestore rules.", true);
+            showTaskStatus("Could not load tasks. Check Firestore rules.", true);
           });
       }
 
@@ -419,9 +585,10 @@
         currentUser = null;
         authSignedOut.hidden = false;
         authSignedIn.hidden = true;
-        linesSection.hidden = true;
+        tasksSection.hidden = true;
+        tasksCache = [];
         container.textContent = "";
-        showLineStatus("");
+        showTaskStatus("");
       }
 
       document.getElementById("auth-form").addEventListener("submit", async (e) => {
@@ -469,8 +636,10 @@
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        addLine();
+        addTask();
       });
+
+      sortSelect.addEventListener("change", render);
 
       onAuthStateChanged(auth, (user) => {
         if (user) setSignedIn(user);

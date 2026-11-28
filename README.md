@@ -30,9 +30,9 @@ In [Firebase Console](https://console.firebase.google.com/) → **Build** → **
 
 Create a test user with **Create account** on the site, or use Google.
 
-## Firestore (shared lines)
+## Firestore (shared tasks)
 
-Collection: `lines` with fields `text`, `createdAt`, `authorId`, `authorEmail`.
+Collection: `lines` with fields `text`, `createdAt`, `authorId`, `authorEmail`, `completed` (boolean).
 
 Rules with sign-in required (Firestore → **Rules** → **Publish**):
 
@@ -41,7 +41,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /lines/{lineId} {
-      allow read, create: if request.auth != null;
+      allow read, create, update, delete: if request.auth != null;
     }
   }
 }
