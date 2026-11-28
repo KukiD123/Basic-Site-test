@@ -10,22 +10,58 @@
     <p>Repository: KukiD123/Basic-Site-test</p>
     <img src="images/mountain.jpg" alt="Snowy mountain peaks above a forest" width="800" />
 
-    <h2>Lines (memory only)</h2>
+    <h2>Shared lines (Firestore)</h2>
     <form id="line-form">
       <input id="line-input" type="text" autocomplete="off" />
-      <button type="submit">Add</button>
+      <button type="submit" id="line-submit">Add</button>
     </form>
+    <p id="line-status" hidden></p>
     <div id="lines"></div>
 
-    <script>
-      const lines = [];
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        getDocs,
+        query,
+        orderBy,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAj7jL_aT20xjCRQ-CEAzIX6p4vOGKcMCE",
+        authDomain: "ktasks-fbf6c.firebaseapp.com",
+        projectId: "ktasks-fbf6c",
+        storageBucket: "ktasks-fbf6c.firebasestorage.app",
+        messagingSenderId: "392913030349",
+        appId: "1:392913030349:web:43c964dd6b034796956d84",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const linesRef = collection(db, "lines");
 
       const form = document.getElementById("line-form");
       const input = document.getElementById("line-input");
+      const submit = document.getElementById("line-submit");
       const container = document.getElementById("lines");
+      const status = document.getElementById("line-status");
 
-      function render() {
+      function showStatus(message) {
+        status.textContent = message;
+        status.hidden = !message;
+      }
+
+      function render(lines) {
         container.textContent = "";
+        if (lines.length === 0) {
+          const empty = document.createElement("p");
+          empty.textContent = "No lines yet.";
+          container.appendChild(empty);
+          return;
+        }
         lines.forEach((text) => {
           const line = document.createElement("div");
           line.textContent = text;
@@ -33,19 +69,52 @@
         });
       }
 
-      function addLine() {
+      async function loadLines() {
+        const q = query(linesRef, orderBy("createdAt", "asc"));
+        const snapshot = await getDocs(q);
+        const lines = snapshot.docs.map((doc) => doc.data().text);
+        render(lines);
+      }
+
+      async function addLine() {
         const text = input.value.trim();
         if (!text) return;
-        lines.push(text);
-        input.value = "";
-        render();
-        input.focus();
+
+        submit.disabled = true;
+        showStatus("Saving…");
+        try {
+          await addDoc(linesRef, {
+            text,
+            createdAt: serverTimestamp(),
+          });
+          input.value = "";
+          showStatus("");
+          await loadLines();
+          input.focus();
+        } catch (err) {
+          console.error(err);
+          showStatus(
+            "Could not save. Check Firestore rules in the Firebase console.",
+          );
+        } finally {
+          submit.disabled = false;
+        }
       }
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         addLine();
       });
+
+      showStatus("Loading…");
+      loadLines()
+        .then(() => showStatus(""))
+        .catch((err) => {
+          console.error(err);
+          showStatus(
+            "Could not load lines. Check Firestore rules in the Firebase console.",
+          );
+        });
     </script>
   </body>
 </html>

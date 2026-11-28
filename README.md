@@ -16,3 +16,22 @@ python3 -m http.server 4129 --bind 127.0.0.1
 ```
 
 Then open `http://127.0.0.1:4129`.
+
+## Firestore (shared lines)
+
+Collection: `lines` with fields `text` (string) and `createdAt` (timestamp).
+
+Demo security rules (Firestore → **Rules** → **Publish**):
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lines/{lineId} {
+      allow read, create: if true;
+    }
+  }
+}
+```
+
+Tighten later with [Authentication](https://firebase.google.com/docs/auth) and stricter rules.
