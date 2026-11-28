@@ -10,16 +10,55 @@
     <p>Repository: KukiD123/Basic-Site-test</p>
     <img src="images/mountain.jpg" alt="Snowy mountain peaks above a forest" width="800" />
 
-    <h2>Shared lines (Firestore)</h2>
-    <form id="line-form">
-      <input id="line-input" type="text" autocomplete="off" />
-      <button type="submit" id="line-submit">Add</button>
-    </form>
-    <p id="line-status" hidden></p>
-    <div id="lines"></div>
+    <h2>Account</h2>
+    <div id="auth-signed-out">
+      <form id="auth-form">
+        <label>
+          Email
+          <input id="auth-email" type="email" autocomplete="email" required />
+        </label>
+        <label>
+          Password
+          <input
+            id="auth-password"
+            type="password"
+            autocomplete="current-password"
+            required
+            minlength="6"
+          />
+        </label>
+        <button type="submit" id="auth-sign-in">Sign in</button>
+        <button type="button" id="auth-sign-up">Create account</button>
+        <button type="button" id="auth-google">Sign in with Google</button>
+      </form>
+    </div>
+    <div id="auth-signed-in" hidden>
+      <p>Signed in as <span id="auth-user-email"></span></p>
+      <button type="button" id="auth-sign-out">Sign out</button>
+    </div>
+    <p id="auth-status" hidden></p>
+
+    <section id="lines-section" hidden>
+      <h2>Shared lines (Firestore)</h2>
+      <form id="line-form">
+        <input id="line-input" type="text" autocomplete="off" />
+        <button type="submit" id="line-submit">Add</button>
+      </form>
+      <p id="line-status" hidden></p>
+      <div id="lines"></div>
+    </section>
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+      import {
+        getAuth,
+        onAuthStateChanged,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        signInWithPopup,
+        GoogleAuthProvider,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
       import {
         getFirestore,
         collection,
@@ -40,8 +79,18 @@
       };
 
       const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
       const db = getFirestore(app);
       const linesRef = collection(db, "lines");
+      const googleProvider = new GoogleAuthProvider();
+
+      const authSignedOut = document.getElementById("auth-signed-out");
+      const authSignedIn = document.getElementById("auth-signed-in");
+      const authUserEmail = document.getElementById("auth-user-email");
+      const authStatus = document.getElementById("auth-status");
+      const authEmail = document.getElementById("auth-email");
+      const authPassword = document.getElementById("auth-password");
+      const linesSection = document.getElementById("lines-section");
 
       const form = document.getElementById("line-form");
       const input = document.getElementById("line-input");
@@ -49,7 +98,14 @@
       const container = document.getElementById("lines");
       const status = document.getElementById("line-status");
 
-      function showStatus(message) {
+      let currentUser = null;
+
+      function showAuthStatus(message) {
+        authStatus.textContent = message;
+        authStatus.hidden = !message;
+      }
+
+      function showLineStatus(message) {
         status.textContent = message;
         status.hidden = !message;
       }
@@ -62,9 +118,11 @@
           container.appendChild(empty);
           return;
         }
-        lines.forEach((text) => {
+        lines.forEach(({ text, authorEmail }) => {
           const line = document.createElement("div");
-          line.textContent = text;
+          line.textContent = authorEmail
+            ? `${text} (${authorEmail})`
+            : text;
           container.appendChild(line);
         });
       }
@@ -72,49 +130,112 @@
       async function loadLines() {
         const q = query(linesRef, orderBy("createdAt", "asc"));
         const snapshot = await getDocs(q);
-        const lines = snapshot.docs.map((doc) => doc.data().text);
+        const lines = snapshot.docs.map((doc) => doc.data());
         render(lines);
       }
 
       async function addLine() {
         const text = input.value.trim();
-        if (!text) return;
+        if (!text || !currentUser) return;
 
         submit.disabled = true;
-        showStatus("Saving…");
+        showLineStatus("Saving…");
         try {
           await addDoc(linesRef, {
             text,
             createdAt: serverTimestamp(),
+            authorId: currentUser.uid,
+            authorEmail: currentUser.email ?? "",
           });
           input.value = "";
-          showStatus("");
+          showLineStatus("");
           await loadLines();
           input.focus();
         } catch (err) {
           console.error(err);
-          showStatus(
-            "Could not save. Check Firestore rules in the Firebase console.",
-          );
+          showLineStatus("Could not save. Check Firestore rules.");
         } finally {
           submit.disabled = false;
         }
       }
+
+      function setSignedIn(user) {
+        currentUser = user;
+        authSignedOut.hidden = true;
+        authSignedIn.hidden = false;
+        authUserEmail.textContent = user.email ?? user.uid;
+        linesSection.hidden = false;
+        showAuthStatus("");
+        showLineStatus("Loading…");
+        loadLines()
+          .then(() => showLineStatus(""))
+          .catch((err) => {
+            console.error(err);
+            showLineStatus("Could not load lines. Check Firestore rules.");
+          });
+      }
+
+      function setSignedOut() {
+        currentUser = null;
+        authSignedOut.hidden = false;
+        authSignedIn.hidden = true;
+        linesSection.hidden = true;
+        container.textContent = "";
+        showLineStatus("");
+      }
+
+      document.getElementById("auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showAuthStatus("Signing in…");
+        try {
+          await signInWithEmailAndPassword(
+            auth,
+            authEmail.value.trim(),
+            authPassword.value,
+          );
+        } catch (err) {
+          console.error(err);
+          showAuthStatus(err.message ?? "Sign-in failed.");
+        }
+      });
+
+      document.getElementById("auth-sign-up").addEventListener("click", async () => {
+        showAuthStatus("Creating account…");
+        try {
+          await createUserWithEmailAndPassword(
+            auth,
+            authEmail.value.trim(),
+            authPassword.value,
+          );
+        } catch (err) {
+          console.error(err);
+          showAuthStatus(err.message ?? "Could not create account.");
+        }
+      });
+
+      document.getElementById("auth-google").addEventListener("click", async () => {
+        showAuthStatus("Opening Google…");
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          console.error(err);
+          showAuthStatus(err.message ?? "Google sign-in failed.");
+        }
+      });
+
+      document.getElementById("auth-sign-out").addEventListener("click", async () => {
+        await signOut(auth);
+      });
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         addLine();
       });
 
-      showStatus("Loading…");
-      loadLines()
-        .then(() => showStatus(""))
-        .catch((err) => {
-          console.error(err);
-          showStatus(
-            "Could not load lines. Check Firestore rules in the Firebase console.",
-          );
-        });
+      onAuthStateChanged(auth, (user) => {
+        if (user) setSignedIn(user);
+        else setSignedOut();
+      });
     </script>
   </body>
 </html>
