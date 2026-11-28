@@ -21,8 +21,8 @@ Then open `http://127.0.0.1:4129`.
 
 In [Firebase Console](https://console.firebase.google.com/) → **Build** → **Authentication** → **Sign-in method**:
 
-1. Enable **Email/Password** (Email link not required).
-2. Enable **Google** (pick a support email).
+1. Enable **Google** only (pick a support email).
+2. Disable **Email/Password** if you want Google as the only sign-in method.
 
 **Authorized domains** (Authentication → **Settings** → **Authorized domains**):
 

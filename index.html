@@ -234,32 +234,16 @@
   <body>
     <div class="wrap">
       <h1>KTasks</h1>
-      <p class="subtitle">Shared tasks for everyone signed in.</p>
+      <p class="subtitle">Sign in with Google. New accounts need admin approval.</p>
 
       <div class="card" id="auth-card">
         <h2>Account</h2>
         <div id="auth-signed-out">
-          <form id="auth-form">
-            <label>
-              Email
-              <input id="auth-email" type="email" autocomplete="email" required />
-            </label>
-            <label>
-              Password
-              <input
-                id="auth-password"
-                type="password"
-                autocomplete="current-password"
-                required
-                minlength="6"
-              />
-            </label>
-            <div class="btn-row">
-              <button type="submit" class="primary" id="auth-sign-in">Sign in</button>
-              <button type="button" id="auth-sign-up">Create account</button>
-              <button type="button" id="auth-google">Google</button>
-            </div>
-          </form>
+          <div class="btn-row">
+            <button type="button" class="primary" id="auth-google">
+              Sign in with Google
+            </button>
+          </div>
         </div>
         <div id="auth-signed-in" hidden>
           <p class="user-chip">
@@ -325,8 +309,6 @@
       import {
         getAuth,
         onAuthStateChanged,
-        signInWithEmailAndPassword,
-        createUserWithEmailAndPassword,
         signInWithPopup,
         GoogleAuthProvider,
         signOut,
@@ -368,8 +350,6 @@
       const authSignedIn = document.getElementById("auth-signed-in");
       const authUserEmail = document.getElementById("auth-user-email");
       const authStatus = document.getElementById("auth-status");
-      const authEmail = document.getElementById("auth-email");
-      const authPassword = document.getElementById("auth-password");
       const tasksSection = document.getElementById("tasks-section");
       const pendingSection = document.getElementById("pending-section");
       const adminSection = document.getElementById("admin-section");
@@ -706,35 +686,6 @@
         showTaskStatus("");
         showAdminStatus("");
       }
-
-      document.getElementById("auth-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        showAuthStatus("Signing in…");
-        try {
-          await signInWithEmailAndPassword(
-            auth,
-            authEmail.value.trim(),
-            authPassword.value,
-          );
-        } catch (err) {
-          console.error(err);
-          showAuthStatus(err.message ?? "Sign-in failed.", true);
-        }
-      });
-
-      document.getElementById("auth-sign-up").addEventListener("click", async () => {
-        showAuthStatus("Creating account…");
-        try {
-          await createUserWithEmailAndPassword(
-            auth,
-            authEmail.value.trim(),
-            authPassword.value,
-          );
-        } catch (err) {
-          console.error(err);
-          showAuthStatus(err.message ?? "Could not create account.", true);
-        }
-      });
 
       document.getElementById("auth-google").addEventListener("click", async () => {
         showAuthStatus("Opening Google…");
