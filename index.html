@@ -254,7 +254,7 @@
         <p id="line-status" class="status" hidden></p>
 
         <h2 style="margin-top: 1.25rem">All lines</h2>
-        <ul id="lines" class="line-list"></ul>
+        <div id="lines" class="line-list"></div>
       </section>
     </div>
 
@@ -348,7 +348,7 @@
           return;
         }
         lines.forEach((entry) => {
-          const li = document.createElement("li");
+          const li = document.createElement("div");
           li.className = "line-item";
 
           const text = document.createElement("p");
