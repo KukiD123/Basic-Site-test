@@ -368,6 +368,11 @@
         flex: 1;
         min-width: 0;
         text-align: right;
+        touch-action: pan-y;
+        -webkit-touch-callout: none;
+      }
+      .task-card__content.is-editable {
+        cursor: default;
       }
       .task-side {
         flex-shrink: 0;
@@ -1102,6 +1107,49 @@
         return (task.images ?? []).filter((img) => img?.url).length;
       }
 
+      const LONG_PRESS_MS = 450;
+      const LONG_PRESS_MOVE_PX = 14;
+
+      function bindLongPressEdit(el, task) {
+        let timer = null;
+        let startX = 0;
+        let startY = 0;
+
+        const clearTimer = () => {
+          if (timer !== null) {
+            clearTimeout(timer);
+            timer = null;
+          }
+        };
+
+        el.addEventListener("pointerdown", (e) => {
+          if (editingTaskId || busyTaskIds.has(task.id)) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          if (e.target.closest("button, a, input, textarea, label")) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          clearTimer();
+          timer = setTimeout(() => {
+            timer = null;
+            beginEditTask(task);
+          }, LONG_PRESS_MS);
+        });
+
+        el.addEventListener("pointermove", (e) => {
+          if (timer === null) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (dx * dx + dy * dy > LONG_PRESS_MOVE_PX * LONG_PRESS_MOVE_PX) {
+            clearTimer();
+          }
+        });
+
+        el.addEventListener("pointerup", clearTimer);
+        el.addEventListener("pointercancel", clearTimer);
+        el.addEventListener("pointerleave", clearTimer);
+        el.addEventListener("contextmenu", (e) => e.preventDefault());
+      }
+
       function beginEditTask(task) {
         if (busyTaskIds.has(task.id)) return;
         revokeEditPendingPreviews();
@@ -1683,6 +1731,10 @@
 
           const body = document.createElement("div");
           body.className = "task-card__content";
+          if (!isEditing) {
+            body.classList.add("is-editable");
+            bindLongPressEdit(body, task);
+          }
 
           if (isEditing) {
             const ta = document.createElement("textarea");
@@ -1763,17 +1815,6 @@
             body.appendChild(when);
           }
 
-          const actions = document.createElement("div");
-          actions.className = "task-actions";
-
-          const editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.className = "icon task-side";
-          editBtn.setAttribute("aria-label", "Edit task");
-          editBtn.disabled = editingTaskId === task.id;
-          editBtn.appendChild(iconUi("edit"));
-          editBtn.addEventListener("click", () => beginEditTask(task));
-
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
           deleteBtn.className = "icon task-side";
@@ -1781,8 +1822,7 @@
           deleteBtn.appendChild(iconUi("delete"));
           deleteBtn.addEventListener("click", () => openTaskDeleteDialog(task));
 
-          actions.append(editBtn, deleteBtn);
-          row.append(completeBtn, body, actions);
+          row.append(completeBtn, body, deleteBtn);
           card.appendChild(row);
           if (busy) {
             const overlay = document.createElement("div");
