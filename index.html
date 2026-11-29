@@ -86,6 +86,15 @@
         padding: 0.35rem 0.5rem;
         cursor: pointer;
       }
+      .topbar-times {
+        position: absolute;
+        inset-inline-end: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      .topbar-times.is-on {
+        color: var(--accent);
+      }
       .categories {
         padding: 1rem 0.75rem 1.5rem;
         display: flex;
@@ -542,6 +551,14 @@
       <header class="topbar" id="topbar" hidden>
         <button type="button" class="topbar-back" id="nav-back" hidden aria-label="Back">Back</button>
         <h1 id="topbar-title">KTasks</h1>
+        <button
+          type="button"
+          class="icon topbar-times"
+          id="toggle-times"
+          hidden
+          aria-label="Show dates and times"
+          aria-pressed="false"
+        ></button>
       </header>
 
       <div id="auth-screen" class="screen center">
@@ -708,6 +725,8 @@
       const topbar = document.getElementById("topbar");
       const topbarTitle = document.getElementById("topbar-title");
       const navBack = document.getElementById("nav-back");
+      const toggleTimes = document.getElementById("toggle-times");
+      const SHOW_TIMES_KEY = "ktasks-show-times";
       const categoryList = document.getElementById("category-list");
       const taskForm = document.getElementById("task-form");
       const authStatus = document.getElementById("auth-status");
@@ -745,6 +764,46 @@
       let listTab = "open";
       let currentCategoryId = null;
       let pendingFiles = [];
+      let showTaskTimes = false;
+
+      function iconClock() {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("viewBox", "0 0 24 24");
+        el.innerHTML =
+          '<circle cx="12" cy="12" r="9"/>' +
+          '<path d="M12 7v5.2l2.6 1.6"/>';
+        return el;
+      }
+
+      function syncTimeToggleUi() {
+        toggleTimes.hidden = navBack.hidden;
+        toggleTimes.classList.toggle("is-on", showTaskTimes);
+        toggleTimes.setAttribute("aria-pressed", showTaskTimes ? "true" : "false");
+        toggleTimes.setAttribute(
+          "aria-label",
+          showTaskTimes ? "Hide dates and times" : "Show dates and times",
+        );
+      }
+
+      function setShowTaskTimes(on) {
+        showTaskTimes = Boolean(on);
+        try {
+          localStorage.setItem(SHOW_TIMES_KEY, showTaskTimes ? "1" : "0");
+        } catch {
+          /* ignore */
+        }
+        syncTimeToggleUi();
+        if (!listScreen.hidden) render();
+      }
+
+      try {
+        showTaskTimes = localStorage.getItem(SHOW_TIMES_KEY) === "1";
+      } catch {
+        showTaskTimes = false;
+      }
+
+      toggleTimes.appendChild(iconClock());
+      syncTimeToggleUi();
 
       attachBtn.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
@@ -772,6 +831,7 @@
         taskForm.hidden = true;
         topbarTitle.textContent = "KTasks";
         navBack.hidden = true;
+        syncTimeToggleUi();
         tasksCache = [];
         container.textContent = "";
         showTaskStatus("");
@@ -785,6 +845,7 @@
         taskForm.hidden = false;
         topbarTitle.textContent = cat?.title ?? "Tasks";
         navBack.hidden = false;
+        syncTimeToggleUi();
         setListTab("open");
         showTaskStatus("Loading…");
         loadTasks()
@@ -830,6 +891,12 @@
         if (!date) return "—";
         const age = Date.now() - date.getTime();
         return age < MS_DAY ? timeFmt.format(date) : dateFmt.format(date);
+      }
+
+      function formatWhenWithDate(createdAt) {
+        const date = toDate(createdAt);
+        if (!date) return "—";
+        return `${dateFmt.format(date)} · ${timeFmt.format(date)}`;
       }
 
       function iconTrash() {
@@ -1215,11 +1282,13 @@
             body.appendChild(thumbs);
           }
 
-          const when = document.createElement("time");
-          when.className = "task-when";
-          when.dateTime = toDate(task.createdAt)?.toISOString() ?? "";
-          when.textContent = formatWhen(task.createdAt);
-          body.appendChild(when);
+          if (showTaskTimes) {
+            const when = document.createElement("time");
+            when.className = "task-when";
+            when.dateTime = toDate(task.createdAt)?.toISOString() ?? "";
+            when.textContent = formatWhenWithDate(task.createdAt);
+            body.appendChild(when);
+          }
 
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
@@ -1484,6 +1553,10 @@
       });
 
       navBack.addEventListener("click", showHome);
+
+      toggleTimes.addEventListener("click", () => {
+        setShowTaskTimes(!showTaskTimes);
+      });
 
       tabOpen.addEventListener("click", () => setListTab("open"));
       tabClosed.addEventListener("click", () => setListTab("closed"));
