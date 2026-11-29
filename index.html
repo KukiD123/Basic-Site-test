@@ -777,6 +777,28 @@
         return image.thumbUrl || image.url;
       }
 
+      function storagePathsForImage(image) {
+        const paths = new Set();
+        if (image?.path) paths.add(image.path);
+        if (image?.thumbPath) paths.add(image.thumbPath);
+        if (
+          image?.path &&
+          !image?.thumbPath &&
+          /_full\.jpe?g$/i.test(image.path)
+        ) {
+          paths.add(image.path.replace(/_full\.jpe?g$/i, "_thumb.jpg"));
+        }
+        return [...paths];
+      }
+
+      async function deleteImageFiles(image) {
+        const paths = storagePathsForImage(image);
+        if (paths.length === 0) return;
+        await Promise.allSettled(
+          paths.map((p) => deleteObject(ref(storage, p))),
+        );
+      }
+
       async function makeThumbPreviewUrl(file) {
         const bitmap = await loadImageBitmap(file);
         const thumb = await bitmapToJpegFile(bitmap, 96, 0.72, "preview.jpg");
@@ -850,13 +872,6 @@
 
       async function uploadTaskImages(taskId, files) {
         return Promise.all(files.map((raw) => uploadOneTaskImage(taskId, raw)));
-      }
-
-      function patchTaskInCache(taskId, patch) {
-        const i = tasksCache.findIndex((t) => t.id === taskId);
-        if (i === -1) return;
-        tasksCache[i] = { ...tasksCache[i], ...patch };
-        render();
       }
 
       function iconCheck() {
