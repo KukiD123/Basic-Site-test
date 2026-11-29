@@ -429,6 +429,69 @@
         border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
         background: var(--surface);
       }
+      .confirm-dialog {
+        position: fixed;
+        inset: 0;
+        z-index: 210;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        padding-bottom: calc(1.25rem + var(--safe-b));
+      }
+      .confirm-dialog[hidden] {
+        display: none !important;
+      }
+      .confirm-dialog__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+      }
+      .confirm-dialog__panel {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 22rem);
+        padding: 1.1rem 1.15rem 1rem;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+      }
+      .confirm-dialog__panel h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+      .confirm-dialog__hint {
+        margin: 0 0 1rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      .confirm-dialog__actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .confirm-dialog__actions button {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        font-size: 0.95rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+      }
+      .confirm-dialog__actions button.primary-soft {
+        border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+        color: var(--accent);
+        background: var(--surface);
+      }
+      .confirm-dialog__actions button.danger {
+        color: var(--danger);
+        border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+        background: var(--surface);
+      }
       .composer-row #task-input {
         flex: 1;
         min-width: 0;
@@ -544,6 +607,31 @@
       </form>
     </div>
 
+    <div id="task-delete-dialog" class="confirm-dialog" hidden>
+      <div class="confirm-dialog__backdrop" id="task-delete-backdrop"></div>
+      <div
+        class="confirm-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-delete-title"
+      >
+        <h2 id="task-delete-title">Remove task?</h2>
+        <p class="confirm-dialog__hint">
+          Hide removes it from the list only. Permanent deletes the task and all
+          attached images from the cloud.
+        </p>
+        <div class="confirm-dialog__actions">
+          <button type="button" id="task-delete-permanent" class="danger">
+            Delete permanently
+          </button>
+          <button type="button" id="task-delete-hide" class="primary-soft">
+            Hide from list
+          </button>
+          <button type="button" id="task-delete-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
     <div id="image-lightbox" class="lightbox" hidden>
       <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
       <div class="lightbox-panel">
@@ -573,6 +661,7 @@
         setDoc,
         doc,
         updateDoc,
+        deleteDoc,
         query,
         orderBy,
         where,
@@ -637,8 +726,14 @@
       const lightboxDelete = document.getElementById("lightbox-delete");
       const lightboxBackdrop = document.getElementById("lightbox-backdrop");
       const lightboxGallery = document.getElementById("lightbox-gallery");
+      const taskDeleteDialog = document.getElementById("task-delete-dialog");
+      const taskDeleteBackdrop = document.getElementById("task-delete-backdrop");
+      const taskDeleteCancel = document.getElementById("task-delete-cancel");
+      const taskDeleteHide = document.getElementById("task-delete-hide");
+      const taskDeletePermanent = document.getElementById("task-delete-permanent");
 
       let lightboxTarget = null;
+      let pendingDeleteTask = null;
       const container = document.getElementById("tasks");
       const status = document.getElementById("task-status");
       const tabOpen = document.getElementById("tab-open");
@@ -797,6 +892,21 @@
         await Promise.allSettled(
           paths.map((p) => deleteObject(ref(storage, p))),
         );
+      }
+
+      async function deleteAllTaskImages(task) {
+        const images = task.images ?? [];
+        await Promise.all(images.map((img) => deleteImageFiles(img)));
+      }
+
+      function openTaskDeleteDialog(task) {
+        pendingDeleteTask = task;
+        taskDeleteDialog.hidden = false;
+      }
+
+      function closeTaskDeleteDialog() {
+        pendingDeleteTask = null;
+        taskDeleteDialog.hidden = true;
       }
 
       async function makeThumbPreviewUrl(file) {
@@ -1017,12 +1127,7 @@
         if (!removed) return;
         showTaskStatus("Deleting image…");
         try {
-          if (removed.path) {
-            await deleteObject(ref(storage, removed.path));
-          }
-          if (removed.thumbPath) {
-            await deleteObject(ref(storage, removed.thumbPath));
-          }
+          await deleteImageFiles(removed);
           await updateDoc(doc(db, "lines", task.id), { images });
           await loadTasks();
           const updated = tasksCache.find((t) => t.id === task.id);
@@ -1121,7 +1226,7 @@
           deleteBtn.className = "icon task-side";
           deleteBtn.setAttribute("aria-label", "Delete task");
           deleteBtn.appendChild(iconTrash());
-          deleteBtn.addEventListener("click", () => removeTask(task));
+          deleteBtn.addEventListener("click", () => openTaskDeleteDialog(task));
 
           row.append(completeBtn, body, deleteBtn);
           card.appendChild(row);
@@ -1232,8 +1337,7 @@
         }
       }
 
-      async function removeTask(task) {
-        if (!confirm("Remove this task from the list?")) return;
+      async function hideTaskFromList(task) {
         showTaskStatus("Removing…");
         try {
           await updateDoc(doc(db, "lines", task.id), {
@@ -1245,6 +1349,19 @@
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not remove.", true);
+        }
+      }
+
+      async function removeTaskPermanently(task) {
+        showTaskStatus("Deleting permanently…");
+        try {
+          await deleteAllTaskImages(task);
+          await deleteDoc(doc(db, "lines", task.id));
+          showTaskStatus("");
+          await loadTasks();
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not delete permanently.", true);
         }
       }
 
@@ -1320,6 +1437,19 @@
       lightboxClose.addEventListener("click", closeLightbox);
       lightboxBackdrop.addEventListener("click", closeLightbox);
       lightboxDelete.addEventListener("click", deleteImageFromTask);
+
+      taskDeleteCancel.addEventListener("click", closeTaskDeleteDialog);
+      taskDeleteBackdrop.addEventListener("click", closeTaskDeleteDialog);
+      taskDeleteHide.addEventListener("click", async () => {
+        const task = pendingDeleteTask;
+        closeTaskDeleteDialog();
+        if (task) await hideTaskFromList(task);
+      });
+      taskDeletePermanent.addEventListener("click", async () => {
+        const task = pendingDeleteTask;
+        closeTaskDeleteDialog();
+        if (task) await removeTaskPermanently(task);
+      });
 
       fileInput.addEventListener("change", () => {
         const picked = Array.from(fileInput.files ?? []);
