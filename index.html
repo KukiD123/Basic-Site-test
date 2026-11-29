@@ -2156,13 +2156,6 @@
       async function deleteCategoryFromEditor() {
         if (!categoryEditorTarget) return;
         const cat = categoryEditorTarget;
-        if (
-          !confirm(
-            `Delete “${displayCategoryTitle(cat)}”? This cannot be undone.`,
-          )
-        ) {
-          return;
-        }
         categoryEditorDelete.disabled = true;
         setCategoryEditorStatus("Checking tasks…");
         try {
@@ -2172,6 +2165,14 @@
               `Cannot delete: ${n} active task(s) still open in this category. Complete or remove them first (completed and hidden tasks are OK).`,
               true,
             );
+            return;
+          }
+          if (
+            !confirm(
+              `Delete “${displayCategoryTitle(cat)}”? This cannot be undone.`,
+            )
+          ) {
+            setCategoryEditorStatus("");
             return;
           }
           await deleteDoc(doc(db, "categories", cat.id));
