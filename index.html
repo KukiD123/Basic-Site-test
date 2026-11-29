@@ -49,6 +49,7 @@
         --figma-pill: rgba(217, 217, 217, 0.54);
         --figma-field-border: #e8e8e8;
         --figma-placeholder: #919191;
+        --select-blue: #2563eb;
         --safe-b: env(safe-area-inset-bottom, 0px);
       }
       @media (prefers-color-scheme: dark) {
@@ -639,8 +640,19 @@
       .task-card.is-editing .task-card__main {
         align-items: flex-start;
       }
-      .task-card.is-selected .task-text {
-        opacity: 0.72;
+      .list.is-selection-mode .task-card.is-selected .task-text {
+        opacity: 0.88;
+      }
+      .task-side.done.is-picked {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--select-blue);
+        color: #fff;
+      }
+      .task-side.done.is-picked .icon-ui {
+        width: 14px;
+        height: 14px;
       }
       .task-floater {
         position: fixed;
@@ -1437,6 +1449,7 @@
 
       function syncSelectionUi() {
         const n = selectedTaskIds.size;
+        container.classList.toggle("is-selection-mode", n > 0);
         taskFloater.hidden = n === 0 || editingTaskId !== null;
         floaterEdit.disabled = n !== 1;
         floaterCount.textContent = n === 1 ? "1" : String(n);
@@ -2232,11 +2245,29 @@
 
           const completeBtn = document.createElement("button");
           completeBtn.type = "button";
+          const picked = isSelected && selectedTaskIds.size > 0;
           completeBtn.className =
-            "icon done task-side" + (task.completed ? " is-on" : "");
-          completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
-          completeBtn.appendChild(iconUi("check-circle"));
-          completeBtn.addEventListener("click", () => toggleComplete(task));
+            "icon done task-side" +
+            (picked ? " is-picked" : "") +
+            (!picked && task.completed ? " is-on" : "");
+          completeBtn.setAttribute(
+            "aria-label",
+            picked
+              ? "Deselect"
+              : task.completed
+                ? "Reopen"
+                : "Complete",
+          );
+          completeBtn.setAttribute("aria-pressed", picked ? "true" : "false");
+          completeBtn.appendChild(iconUi(picked ? "check" : "check-circle"));
+          completeBtn.addEventListener("click", (e) => {
+            if (selectedTaskIds.size > 0) {
+              e.stopPropagation();
+              toggleTaskSelection(task.id);
+              return;
+            }
+            toggleComplete(task);
+          });
 
           const body = document.createElement("div");
           body.className = "task-card__content";
