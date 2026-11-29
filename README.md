@@ -32,7 +32,7 @@ Create a test user with **Create account** on the site, or use Google.
 
 ## Firestore (tasks + user approval)
 
-**`lines`** — tasks: `text`, `createdAt`, `authorId`, `authorEmail`, `completed`.
+**`lines`** — tasks: `text`, `listId` (`shopping` | `chores`), `createdAt`, `authorId`, `authorEmail`, `completed`, `deleted` (soft hide), `deletedAt`.
 
 **`users`** — document ID = Firebase Auth `uid`: `email`, `approved` (bool), `isAdmin` (bool), `createdAt`.
 

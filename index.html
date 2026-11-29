@@ -59,6 +59,7 @@
         background: var(--surface);
       }
       .topbar {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -71,6 +72,56 @@
         font-size: 1.35rem;
         font-weight: 700;
         text-align: center;
+        flex: 1;
+      }
+      .topbar-back {
+        position: absolute;
+        inset-inline-start: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        font-size: 0.9rem;
+        padding: 0.35rem 0.5rem;
+        cursor: pointer;
+      }
+      .categories {
+        padding: 1rem 0.75rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .category-card {
+        display: block;
+        width: 100%;
+        text-align: right;
+        padding: 1.1rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: none;
+      }
+      .category-card span {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 600;
+      }
+      .category-card small {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .home-heading {
+        margin: 0.25rem 1rem 0.5rem;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
       }
       button {
         font: inherit;
@@ -268,7 +319,8 @@
   <body>
     <div class="app">
       <header class="topbar" id="topbar" hidden>
-        <h1>Tasks</h1>
+        <button type="button" class="topbar-back" id="nav-back" hidden aria-label="Back">Back</button>
+        <h1 id="topbar-title">KTasks</h1>
       </header>
 
       <div id="auth-screen" class="screen center">
@@ -283,13 +335,17 @@
         <p class="status">Your account is waiting for an administrator.</p>
       </div>
 
-      <div id="main-screen" class="screen" hidden>
+      <div id="home-screen" class="screen" hidden>
         <div id="admin-section" class="admin-panel" hidden>
           <h2>Approve users</h2>
           <p id="admin-status" class="status" hidden></p>
           <div id="pending-users"></div>
         </div>
+        <p class="home-heading">Lists</p>
+        <div id="category-list" class="categories"></div>
+      </div>
 
+      <div id="list-screen" class="screen" hidden>
         <nav class="tabs" aria-label="Task lists">
           <button type="button" id="tab-open" class="active">Open tasks</button>
           <button type="button" id="tab-closed">Closed tasks</button>
@@ -331,7 +387,6 @@
         setDoc,
         doc,
         updateDoc,
-        deleteDoc,
         query,
         orderBy,
         where,
@@ -355,10 +410,19 @@
       const usersRef = collection(db, "users");
       const googleProvider = new GoogleAuthProvider();
 
+      const CATEGORIES = [
+        { id: "shopping", title: "Shopping", hint: "Groceries and supplies" },
+        { id: "chores", title: "Chores", hint: "Home and errands" },
+      ];
+
       const authScreen = document.getElementById("auth-screen");
       const pendingScreen = document.getElementById("pending-screen");
-      const mainScreen = document.getElementById("main-screen");
+      const homeScreen = document.getElementById("home-screen");
+      const listScreen = document.getElementById("list-screen");
       const topbar = document.getElementById("topbar");
+      const topbarTitle = document.getElementById("topbar-title");
+      const navBack = document.getElementById("nav-back");
+      const categoryList = document.getElementById("category-list");
       const taskForm = document.getElementById("task-form");
       const authStatus = document.getElementById("auth-status");
       const adminSection = document.getElementById("admin-section");
@@ -376,6 +440,62 @@
       let userProfile = null;
       let tasksCache = [];
       let listTab = "open";
+      let currentCategoryId = null;
+
+      function categoryById(id) {
+        return CATEGORIES.find((c) => c.id === id);
+      }
+
+      function renderCategories() {
+        categoryList.textContent = "";
+        CATEGORIES.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "category-card";
+          btn.innerHTML = `<span>${cat.title}</span><small>${cat.hint}</small>`;
+          btn.addEventListener("click", () => openCategory(cat.id));
+          categoryList.appendChild(btn);
+        });
+      }
+
+      function showHome() {
+        currentCategoryId = null;
+        homeScreen.hidden = false;
+        listScreen.hidden = true;
+        taskForm.hidden = true;
+        topbarTitle.textContent = "KTasks";
+        navBack.hidden = true;
+        tasksCache = [];
+        container.textContent = "";
+        showTaskStatus("");
+      }
+
+      function openCategory(id) {
+        currentCategoryId = id;
+        const cat = categoryById(id);
+        homeScreen.hidden = true;
+        listScreen.hidden = false;
+        taskForm.hidden = false;
+        topbarTitle.textContent = cat?.title ?? "Tasks";
+        navBack.hidden = false;
+        setListTab("open");
+        showTaskStatus("Loading…");
+        loadTasks()
+          .then(() => showTaskStatus(""))
+          .catch((err) => {
+            console.error(err);
+            showTaskStatus("Could not load.", true);
+          });
+      }
+
+      function taskBelongsToCategory(data, categoryId) {
+        const listId = data.listId ?? "shopping";
+        return listId === categoryId;
+      }
+
+      function isVisibleTask(data) {
+        return data.deleted !== true;
+      }
 
       const timeFmt = new Intl.DateTimeFormat("he-IL", {
         hour: "2-digit",
@@ -500,8 +620,10 @@
       }
 
       function render() {
-        const filtered = tasksCache.filter((t) =>
-          listTab === "open" ? !t.completed : t.completed,
+        const filtered = tasksCache.filter(
+          (t) =>
+            isVisibleTask(t) &&
+            (listTab === "open" ? !t.completed : t.completed),
         );
         container.textContent = "";
 
@@ -556,13 +678,16 @@
       }
 
       async function loadTasks() {
+        if (!currentCategoryId) return;
         const q = query(tasksRef, orderBy("createdAt", "desc"));
         const snapshot = await getDocs(q);
-        tasksCache = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-          completed: Boolean(d.data().completed),
-        }));
+        tasksCache = snapshot.docs
+          .map((d) => ({
+            id: d.id,
+            ...d.data(),
+            completed: Boolean(d.data().completed),
+          }))
+          .filter((t) => taskBelongsToCategory(t, currentCategoryId));
         render();
       }
 
@@ -575,10 +700,12 @@
         try {
           await addDoc(tasksRef, {
             text,
+            listId: currentCategoryId,
             createdAt: serverTimestamp(),
             authorId: currentUser.uid,
             authorEmail: currentUser.email ?? "",
             completed: false,
+            deleted: false,
           });
           input.value = "";
           showTaskStatus("");
@@ -609,15 +736,18 @@
       }
 
       async function removeTask(task) {
-        if (!confirm("Delete this task?")) return;
-        showTaskStatus("Deleting…");
+        if (!confirm("Remove this task from the list?")) return;
+        showTaskStatus("Removing…");
         try {
-          await deleteDoc(doc(db, "lines", task.id));
+          await updateDoc(doc(db, "lines", task.id), {
+            deleted: true,
+            deletedAt: serverTimestamp(),
+          });
           showTaskStatus("");
           await loadTasks();
         } catch (err) {
           console.error(err);
-          showTaskStatus("Could not delete.", true);
+          showTaskStatus("Could not remove.", true);
         }
       }
 
@@ -627,11 +757,14 @@
         topbar.hidden = true;
         authScreen.hidden = false;
         pendingScreen.hidden = true;
-        mainScreen.hidden = true;
+        homeScreen.hidden = true;
+        listScreen.hidden = true;
         taskForm.hidden = true;
         adminSection.hidden = true;
+        currentCategoryId = null;
         tasksCache = [];
         container.textContent = "";
+        navBack.hidden = true;
         showAuthStatus("");
         showTaskStatus("");
         showAdminStatus("");
@@ -641,7 +774,8 @@
         currentUser = user;
         authScreen.hidden = true;
         pendingScreen.hidden = true;
-        mainScreen.hidden = true;
+        homeScreen.hidden = true;
+        listScreen.hidden = true;
         taskForm.hidden = true;
         topbar.hidden = false;
 
@@ -658,11 +792,8 @@
           }
 
           if (userProfile.approved) {
-            mainScreen.hidden = false;
-            taskForm.hidden = false;
-            showTaskStatus("Loading…");
-            await loadTasks();
-            showTaskStatus("");
+            renderCategories();
+            showHome();
           } else {
             pendingScreen.hidden = false;
           }
@@ -686,6 +817,8 @@
         e.preventDefault();
         addTask();
       });
+
+      navBack.addEventListener("click", showHome);
 
       tabOpen.addEventListener("click", () => setListTab("open"));
       tabClosed.addEventListener("click", () => setListTab("closed"));
