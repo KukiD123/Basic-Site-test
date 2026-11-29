@@ -109,11 +109,11 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      button.icon.done.is-on {
-        color: var(--done);
+      button.icon {
+        color: #9ca3af;
       }
-      button.icon.danger {
-        color: var(--danger);
+      button.icon.done.is-on {
+        color: #6b7280;
       }
       .screen {
         flex: 1;
@@ -162,26 +162,21 @@
       }
       .task-item {
         display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.65rem;
-        padding: 0.75rem 0.5rem;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.85rem 0.75rem;
         border-bottom: 1px solid var(--border);
-        max-width: 22rem;
-        margin: 0 auto;
         width: 100%;
-      }
-      .task-actions {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.15rem;
-        flex-shrink: 0;
       }
       .task-body {
         flex: 1;
         min-width: 0;
-        text-align: center;
+        text-align: right;
+        padding: 0 0.25rem;
+      }
+      .task-side {
+        flex-shrink: 0;
+        padding-top: 0.1rem;
       }
       .task-text {
         margin: 0;
@@ -199,7 +194,7 @@
         margin-top: 0.25rem;
         font-size: 0.8rem;
         color: var(--muted);
-        text-align: center;
+        text-align: right;
         unicode-bidi: isolate;
       }
       .empty {
@@ -520,25 +515,13 @@
           const item = document.createElement("article");
           item.className = "task-item" + (task.completed ? " is-done" : "");
 
-          const actions = document.createElement("div");
-          actions.className = "task-actions";
-
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "icon danger";
-          deleteBtn.setAttribute("aria-label", "Delete");
-          deleteBtn.appendChild(iconTrash());
-          deleteBtn.addEventListener("click", () => removeTask(task));
-
           const completeBtn = document.createElement("button");
           completeBtn.type = "button";
           completeBtn.className =
-            "icon done" + (task.completed ? " is-on" : "");
+            "icon done task-side" + (task.completed ? " is-on" : "");
           completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
           completeBtn.appendChild(iconCheck(task.completed));
           completeBtn.addEventListener("click", () => toggleComplete(task));
-
-          actions.append(deleteBtn, completeBtn);
 
           const body = document.createElement("div");
           body.className = "task-body";
@@ -555,7 +538,15 @@
           when.textContent = formatWhen(task.createdAt);
 
           body.append(text, when);
-          item.append(actions, body);
+
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "icon task-side";
+          deleteBtn.setAttribute("aria-label", "Delete");
+          deleteBtn.appendChild(iconTrash());
+          deleteBtn.addEventListener("click", () => removeTask(task));
+
+          item.append(completeBtn, body, deleteBtn);
           container.appendChild(item);
         });
         scrollListToTop();
