@@ -1,33 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="rtl">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#2563eb" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="KTasks" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon.svg" />
     <title>KTasks</title>
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #f4f5f7;
+        --bg: #f2f2f2;
         --surface: #ffffff;
-        --text: #111827;
+        --text: #1a1a1a;
         --muted: #6b7280;
-        --border: #e5e7eb;
+        --border: #d1d5db;
         --accent: #2563eb;
         --accent-hover: #1d4ed8;
         --danger: #dc2626;
-        --radius: 12px;
-        --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        --done: #16a34a;
+        --nav: #f8f9fa;
+        --composer-h: 4.25rem;
+        --safe-b: env(safe-area-inset-bottom, 0px);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0f1419;
-          --surface: #1a2332;
+          --bg: #12151a;
+          --surface: #1c222b;
           --text: #f3f4f6;
           --muted: #9ca3af;
-          --border: #2d3748;
-          --accent: #3b82f6;
-          --accent-hover: #60a5fa;
-          --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+          --border: #374151;
+          --nav: #161b22;
         }
       }
       * {
@@ -35,85 +44,44 @@
       }
       body {
         margin: 0;
-        min-height: 100vh;
-        font-family:
-          system-ui,
-          -apple-system,
-          "Segoe UI",
-          Roboto,
-          sans-serif;
+        min-height: 100dvh;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         background: var(--bg);
         color: var(--text);
-        line-height: 1.5;
+        line-height: 1.45;
       }
-      .wrap {
-        max-width: 640px;
+      .app {
+        max-width: 480px;
         margin: 0 auto;
-        padding: 2rem 1.25rem 3rem;
-      }
-      h1 {
-        margin: 0 0 0.35rem;
-        font-size: 1.75rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-      .subtitle {
-        margin: 0 0 1.5rem;
-        color: var(--muted);
-        font-size: 0.95rem;
-      }
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 1.25rem;
-        margin-bottom: 1rem;
-        box-shadow: var(--shadow);
-      }
-      .card h2 {
-        margin: 0 0 1rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--muted);
-      }
-      label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 500;
-        margin-bottom: 0.75rem;
-      }
-      input[type="email"],
-      input[type="password"],
-      input[type="text"],
-      select {
-        display: block;
-        width: 100%;
-        margin-top: 0.35rem;
-        padding: 0.65rem 0.75rem;
-        font-size: 1rem;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        background: var(--bg);
-        color: var(--text);
-      }
-      input:focus,
-      select:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
-      }
-      .btn-row {
+        min-height: 100dvh;
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
+        background: var(--surface);
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 0.5rem;
-        margin-top: 0.25rem;
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .topbar h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+      .topbar-actions {
+        display: flex;
+        gap: 0.35rem;
+        flex-shrink: 0;
       }
       button {
         font: inherit;
         cursor: pointer;
         border-radius: 8px;
-        padding: 0.45rem 0.85rem;
+        padding: 0.45rem 0.75rem;
         font-size: 0.85rem;
         font-weight: 500;
         border: 1px solid var(--border);
@@ -125,106 +93,169 @@
         border-color: var(--accent);
         color: #fff;
       }
-      button.primary:hover:not(:disabled) {
-        background: var(--accent-hover);
+      button.icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        font-size: 1.15rem;
+        border-radius: 999px;
+        flex-shrink: 0;
       }
-      button.danger {
+      button.icon.done.is-on {
+        color: var(--done);
+        border-color: var(--done);
+      }
+      button.icon.danger {
         color: var(--danger);
-        border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
       }
-      button.done {
-        color: #15803d;
-        border-color: color-mix(in srgb, #15803d 40%, var(--border));
+      button.ghost {
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        padding: 0.35rem 0.5rem;
       }
-      button:hover:not(:disabled) {
-        filter: brightness(0.97);
+      .screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 0 0 calc(var(--composer-h) + var(--safe-b));
       }
-      button:disabled {
-        opacity: 0.55;
-        cursor: not-allowed;
-      }
-      .user-chip strong {
-        font-weight: 600;
+      .screen.center {
+        justify-content: center;
+        padding: 1.5rem;
+        text-align: center;
       }
       .status {
-        margin: 0.75rem 0 0;
-        font-size: 0.875rem;
+        margin: 0.5rem 1rem;
+        font-size: 0.85rem;
         color: var(--muted);
       }
       .status.error {
-        color: #dc2626;
+        color: var(--danger);
       }
-      .task-form {
+      .tabs {
         display: flex;
-        gap: 0.5rem;
-        margin-bottom: 0.25rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--nav);
       }
-      .task-form input {
+      .tabs button {
         flex: 1;
-        margin: 0;
-      }
-      .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 0.75rem;
-        margin: 1.25rem 0 0.75rem;
-      }
-      .toolbar label {
-        margin: 0;
-        flex: 1;
-        min-width: 12rem;
-      }
-      .toolbar select {
-        margin-top: 0.35rem;
-      }
-      .task-list {
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-      }
-      .task-row {
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-        padding: 0.65rem 0.75rem;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--bg);
-        font-size: 0.9rem;
-      }
-      .task-row.is-done .task-summary {
-        text-decoration: line-through;
-        opacity: 0.65;
-      }
-      .task-summary {
-        flex: 1;
-        min-width: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .task-summary .sep {
+        border: none;
+        border-radius: 0;
+        padding: 0.85rem 0.5rem;
+        background: transparent;
+        font-size: 1rem;
         color: var(--muted);
-        margin: 0 0.35rem;
+        border-bottom: 3px solid transparent;
       }
-      .task-summary .meta {
-        color: var(--muted);
-        font-size: 0.85em;
+      .tabs button.active {
+        color: var(--text);
+        font-weight: 700;
+        border-bottom-color: var(--accent);
+        background: var(--surface);
+      }
+      .list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.5rem 0.75rem 1rem;
+      }
+      .task-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.65rem 0.35rem;
+        border-bottom: 1px solid var(--border);
       }
       .task-actions {
         display: flex;
-        flex-shrink: 0;
+        flex-direction: column;
         gap: 0.35rem;
+        order: 1;
+      }
+      .task-body {
+        flex: 1;
+        min-width: 0;
+        order: 2;
+        text-align: right;
+      }
+      .task-text {
+        margin: 0;
+        font-size: 1.05rem;
+        line-height: 1.4;
+        word-break: break-word;
+        unicode-bidi: plaintext;
+      }
+      .task-item.is-done .task-text {
+        text-decoration: line-through;
+        opacity: 0.55;
+      }
+      .task-when {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+        direction: ltr;
+        text-align: right;
+        unicode-bidi: isolate;
       }
       .empty {
-        margin: 0;
-        color: var(--muted);
-        font-size: 0.95rem;
+        padding: 2.5rem 1rem;
         text-align: center;
-        padding: 1.5rem 0.5rem;
+        color: var(--muted);
+      }
+      .composer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0.65rem 0.75rem calc(0.65rem + var(--safe-b));
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+      }
+      .composer-inner {
+        max-width: 480px;
+        margin: 0 auto;
+        display: flex;
+        gap: 0.5rem;
+      }
+      .composer input {
+        flex: 1;
+        padding: 0.75rem 0.85rem;
+        font-size: 1rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: var(--text);
+        text-align: right;
+        unicode-bidi: plaintext;
+      }
+      .composer input:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .admin-panel {
+        margin: 0.75rem;
+        padding: 0.75rem;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        font-size: 0.9rem;
+      }
+      .admin-panel h2 {
+        margin: 0 0 0.5rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .pending-user {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 0;
+        direction: ltr;
+        text-align: left;
       }
       [hidden] {
         display: none !important;
@@ -232,76 +263,55 @@
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <h1>KTasks</h1>
-      <p class="subtitle">Sign in with Google. New accounts need admin approval.</p>
+    <div class="app">
+      <header class="topbar" id="topbar" hidden>
+        <h1>Tasks</h1>
+        <div class="topbar-actions">
+          <button type="button" class="ghost" id="auth-sign-out">Sign out</button>
+        </div>
+      </header>
 
-      <div class="card" id="auth-card">
-        <h2>Account</h2>
-        <div id="auth-signed-out">
-          <div class="btn-row">
-            <button type="button" class="primary" id="auth-google">
-              Sign in with Google
-            </button>
-          </div>
-        </div>
-        <div id="auth-signed-in" hidden>
-          <p class="user-chip">
-            Signed in as <strong id="auth-user-email"></strong>
-          </p>
-          <div class="btn-row">
-            <button type="button" id="auth-sign-out">Sign out</button>
-          </div>
-        </div>
+      <div id="auth-screen" class="screen center">
+        <h1>KTasks</h1>
+        <p class="status">Sign in with Google. New users need admin approval.</p>
+        <button type="button" class="primary" id="auth-google">Sign in with Google</button>
         <p id="auth-status" class="status" hidden></p>
       </div>
 
-      <section id="pending-section" class="card" hidden>
-        <h2>Access</h2>
-        <p class="empty" style="padding: 0.5rem 0">
-          Your account is signed in but not approved yet. An administrator must
-          allow access before you can see or add tasks.
-        </p>
-      </section>
+      <div id="pending-screen" class="screen center" hidden>
+        <h1>Pending approval</h1>
+        <p class="status">Your account is waiting for an administrator.</p>
+      </div>
 
-      <section id="admin-section" class="card" hidden>
-        <h2>Approve users</h2>
-        <p id="admin-status" class="status" hidden></p>
-        <div id="pending-users" class="task-list"></div>
-      </section>
+      <div id="main-screen" class="screen" hidden>
+        <div id="admin-section" class="admin-panel" hidden>
+          <h2>Approve users</h2>
+          <p id="admin-status" class="status" hidden></p>
+          <div id="pending-users"></div>
+        </div>
 
-      <section id="tasks-section" class="card" hidden>
-        <h2>New task</h2>
-        <form id="task-form" class="task-form">
+        <nav class="tabs" aria-label="Task lists">
+          <button type="button" id="tab-open" class="active">Open tasks</button>
+          <button type="button" id="tab-closed">Closed tasks</button>
+        </nav>
+
+        <p id="task-status" class="status" hidden></p>
+        <div id="tasks" class="list"></div>
+      </div>
+
+      <form id="task-form" class="composer" hidden>
+        <div class="composer-inner">
           <input
             id="task-input"
             type="text"
-            placeholder="What needs to be done?"
+            placeholder="Insert task"
             autocomplete="off"
+            lang="he"
+            dir="auto"
           />
           <button type="submit" class="primary" id="task-submit">Add</button>
-        </form>
-        <p id="task-status" class="status" hidden></p>
-
-        <div class="toolbar">
-          <label>
-            Sort by
-            <select id="sort-select">
-              <option value="date-desc">Date (newest first)</option>
-              <option value="date-asc">Date (oldest first)</option>
-              <option value="user-asc">User (A → Z)</option>
-              <option value="user-desc">User (Z → A)</option>
-              <option value="task-asc">Task (A → Z)</option>
-              <option value="task-desc">Task (Z → A)</option>
-              <option value="done-last">Incomplete first</option>
-              <option value="done-first">Completed first</option>
-            </select>
-          </label>
         </div>
-
-        <h2>Tasks</h2>
-        <div id="tasks" class="task-list"></div>
-      </section>
+      </form>
     </div>
 
     <script type="module">
@@ -346,31 +356,63 @@
       const usersRef = collection(db, "users");
       const googleProvider = new GoogleAuthProvider();
 
-      const authSignedOut = document.getElementById("auth-signed-out");
-      const authSignedIn = document.getElementById("auth-signed-in");
-      const authUserEmail = document.getElementById("auth-user-email");
+      const authScreen = document.getElementById("auth-screen");
+      const pendingScreen = document.getElementById("pending-screen");
+      const mainScreen = document.getElementById("main-screen");
+      const topbar = document.getElementById("topbar");
+      const taskForm = document.getElementById("task-form");
       const authStatus = document.getElementById("auth-status");
-      const tasksSection = document.getElementById("tasks-section");
-      const pendingSection = document.getElementById("pending-section");
       const adminSection = document.getElementById("admin-section");
       const pendingUsersEl = document.getElementById("pending-users");
       const adminStatus = document.getElementById("admin-status");
 
-      const form = document.getElementById("task-form");
       const input = document.getElementById("task-input");
       const submit = document.getElementById("task-submit");
       const container = document.getElementById("tasks");
       const status = document.getElementById("task-status");
-      const sortSelect = document.getElementById("sort-select");
+      const tabOpen = document.getElementById("tab-open");
+      const tabClosed = document.getElementById("tab-closed");
 
       let currentUser = null;
       let userProfile = null;
       let tasksCache = [];
+      let listTab = "open";
+
+      const dateFmt = new Intl.DateTimeFormat("he-IL", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+
+      function toDate(createdAt) {
+        if (!createdAt) return null;
+        if (createdAt instanceof Timestamp) return createdAt.toDate();
+        return createdAt.toDate?.() ?? null;
+      }
+
+      function formatWhen(createdAt) {
+        const date = toDate(createdAt);
+        return date ? dateFmt.format(date) : "—";
+      }
 
       function showAdminStatus(message, isError = false) {
         adminStatus.textContent = message;
         adminStatus.hidden = !message;
         adminStatus.classList.toggle("error", isError);
+      }
+
+      function showAuthStatus(message, isError = false) {
+        authStatus.textContent = message;
+        authStatus.hidden = !message;
+        authStatus.classList.toggle("error", isError);
+      }
+
+      function showTaskStatus(message, isError = false) {
+        status.textContent = message;
+        status.hidden = !message;
+        status.classList.toggle("error", isError);
       }
 
       async function ensureUserProfile(user) {
@@ -391,27 +433,14 @@
         pendingUsersEl.textContent = "";
         const q = query(usersRef, where("approved", "==", false));
         const snapshot = await getDocs(q);
-        if (snapshot.empty) {
-          const empty = document.createElement("p");
-          empty.className = "empty";
-          empty.textContent = "No users waiting for approval.";
-          pendingUsersEl.appendChild(empty);
-          return;
-        }
-
+        let any = false;
         snapshot.docs.forEach((d) => {
           const data = d.data();
           if (data.isAdmin) return;
-
+          any = true;
           const row = document.createElement("div");
-          row.className = "task-row";
-
-          const summary = document.createElement("div");
-          summary.className = "task-summary";
-          summary.textContent = data.email || d.id;
-
-          const actions = document.createElement("div");
-          actions.className = "task-actions";
+          row.className = "pending-user";
+          row.textContent = data.email || d.id;
           const approveBtn = document.createElement("button");
           approveBtn.type = "button";
           approveBtn.className = "primary";
@@ -424,150 +453,83 @@
               await loadPendingUsers();
             } catch (err) {
               console.error(err);
-              showAdminStatus("Could not approve. Check Firestore rules.", true);
+              showAdminStatus("Could not approve.", true);
             }
           });
-
-          actions.appendChild(approveBtn);
-          row.append(summary, actions);
+          row.appendChild(approveBtn);
           pendingUsersEl.appendChild(row);
         });
-      }
-
-      const dateFmt = new Intl.DateTimeFormat(undefined, {
-        dateStyle: "short",
-        timeStyle: "short",
-      });
-
-      function toDate(createdAt) {
-        if (!createdAt) return null;
-        if (createdAt instanceof Timestamp) return createdAt.toDate();
-        return createdAt.toDate?.() ?? null;
-      }
-
-      function formatWhen(createdAt) {
-        const date = toDate(createdAt);
-        return date ? dateFmt.format(date) : "—";
-      }
-
-      function taskTimeMs(task) {
-        const d = toDate(task.createdAt);
-        return d ? d.getTime() : 0;
-      }
-
-      function showAuthStatus(message, isError = false) {
-        authStatus.textContent = message;
-        authStatus.hidden = !message;
-        authStatus.classList.toggle("error", isError);
-      }
-
-      function showTaskStatus(message, isError = false) {
-        status.textContent = message;
-        status.hidden = !message;
-        status.classList.toggle("error", isError);
-      }
-
-      function sortTasks(tasks, mode) {
-        const copy = [...tasks];
-        const byText = (a, b) =>
-          (a.text ?? "").localeCompare(b.text ?? "", undefined, {
-            sensitivity: "base",
-          });
-        const byUser = (a, b) =>
-          (a.authorEmail ?? "").localeCompare(b.authorEmail ?? "", undefined, {
-            sensitivity: "base",
-          });
-        const byDate = (a, b) => taskTimeMs(a) - taskTimeMs(b);
-
-        switch (mode) {
-          case "date-asc":
-            copy.sort(byDate);
-            break;
-          case "date-desc":
-            copy.sort((a, b) => byDate(b, a));
-            break;
-          case "task-asc":
-            copy.sort(byText);
-            break;
-          case "task-desc":
-            copy.sort((a, b) => byText(b, a));
-            break;
-          case "user-asc":
-            copy.sort(byUser);
-            break;
-          case "user-desc":
-            copy.sort((a, b) => byUser(b, a));
-            break;
-          case "done-first":
-            copy.sort((a, b) => Number(b.completed) - Number(a.completed));
-            break;
-          case "done-last":
-            copy.sort((a, b) => Number(a.completed) - Number(b.completed));
-            break;
-          default:
-            copy.sort((a, b) => byDate(b, a));
+        if (!any) {
+          const p = document.createElement("p");
+          p.className = "status";
+          p.textContent = "No pending users.";
+          pendingUsersEl.appendChild(p);
         }
-        return copy;
+      }
+
+      function setListTab(tab) {
+        listTab = tab;
+        tabOpen.classList.toggle("active", tab === "open");
+        tabClosed.classList.toggle("active", tab === "closed");
+        render();
       }
 
       function render() {
-        const sorted = sortTasks(tasksCache, sortSelect.value);
+        const filtered = tasksCache.filter((t) =>
+          listTab === "open" ? !t.completed : t.completed,
+        );
         container.textContent = "";
-        if (sorted.length === 0) {
+
+        if (filtered.length === 0) {
           const empty = document.createElement("p");
           empty.className = "empty";
-          empty.textContent = "No tasks yet.";
+          empty.textContent =
+            listTab === "open" ? "No open tasks." : "No closed tasks.";
           container.appendChild(empty);
           return;
         }
 
-        sorted.forEach((task) => {
-          const row = document.createElement("div");
-          row.className = "task-row" + (task.completed ? " is-done" : "");
-
-          const summary = document.createElement("div");
-          summary.className = "task-summary";
-          summary.title = `${task.text ?? ""} · ${task.authorEmail || "Unknown"} · ${formatWhen(task.createdAt)}`;
-
-          const textSpan = document.createElement("span");
-          textSpan.textContent = task.text ?? "";
-
-          const sep1 = document.createElement("span");
-          sep1.className = "sep";
-          sep1.textContent = "·";
-
-          const userSpan = document.createElement("span");
-          userSpan.className = "meta";
-          userSpan.textContent = task.authorEmail || "Unknown";
-
-          const sep2 = document.createElement("span");
-          sep2.className = "sep";
-          sep2.textContent = "·";
-
-          const dateSpan = document.createElement("span");
-          dateSpan.className = "meta";
-          dateSpan.textContent = formatWhen(task.createdAt);
-
-          summary.append(textSpan, sep1, userSpan, sep2, dateSpan);
+        filtered.forEach((task) => {
+          const item = document.createElement("article");
+          item.className = "task-item" + (task.completed ? " is-done" : "");
 
           const actions = document.createElement("div");
           actions.className = "task-actions";
 
           const completeBtn = document.createElement("button");
           completeBtn.type = "button";
-          completeBtn.className = "done";
-          completeBtn.textContent = task.completed ? "Undo" : "Complete";
+          completeBtn.className =
+            "icon done" + (task.completed ? " is-on" : "");
+          completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
+          completeBtn.textContent = "✓";
           completeBtn.addEventListener("click", () => toggleComplete(task));
 
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
-          deleteBtn.className = "danger";
-          deleteBtn.textContent = "Delete";
+          deleteBtn.className = "icon danger";
+          deleteBtn.setAttribute("aria-label", "Delete");
+          deleteBtn.textContent = "🗑";
           deleteBtn.addEventListener("click", () => removeTask(task));
 
           actions.append(completeBtn, deleteBtn);
-          row.append(summary, actions);
-          container.appendChild(row);
+
+          const body = document.createElement("div");
+          body.className = "task-body";
+
+          const text = document.createElement("p");
+          text.className = "task-text";
+          text.lang = "he";
+          text.dir = "auto";
+          text.textContent = task.text ?? "";
+
+          const when = document.createElement("time");
+          when.className = "task-when";
+          when.dateTime = toDate(task.createdAt)?.toISOString() ?? "";
+          when.textContent = formatWhen(task.createdAt);
+
+          body.append(text, when);
+          item.append(actions, body);
+          container.appendChild(item);
         });
       }
 
@@ -598,11 +560,12 @@
           });
           input.value = "";
           showTaskStatus("");
+          setListTab("open");
           await loadTasks();
           input.focus();
         } catch (err) {
           console.error(err);
-          showTaskStatus("Could not save. Check Firestore rules.", true);
+          showTaskStatus("Could not save.", true);
         } finally {
           submit.disabled = false;
         }
@@ -618,7 +581,7 @@
           await loadTasks();
         } catch (err) {
           console.error(err);
-          showTaskStatus("Could not update. Check Firestore rules.", true);
+          showTaskStatus("Could not update.", true);
         }
       }
 
@@ -631,21 +594,33 @@
           await loadTasks();
         } catch (err) {
           console.error(err);
-          showTaskStatus("Could not delete. Check Firestore rules.", true);
+          showTaskStatus("Could not delete.", true);
         }
       }
 
-      async function setSignedIn(user) {
-        currentUser = user;
-        authSignedOut.hidden = true;
-        authSignedIn.hidden = false;
-        authUserEmail.textContent = user.email ?? user.uid;
-        tasksSection.hidden = true;
-        pendingSection.hidden = true;
+      function showSignedOut() {
+        currentUser = null;
+        userProfile = null;
+        topbar.hidden = true;
+        authScreen.hidden = false;
+        pendingScreen.hidden = true;
+        mainScreen.hidden = true;
+        taskForm.hidden = true;
         adminSection.hidden = true;
         tasksCache = [];
         container.textContent = "";
         showAuthStatus("");
+        showTaskStatus("");
+        showAdminStatus("");
+      }
+
+      async function setSignedIn(user) {
+        currentUser = user;
+        authScreen.hidden = true;
+        pendingScreen.hidden = true;
+        mainScreen.hidden = true;
+        taskForm.hidden = true;
+        topbar.hidden = false;
 
         try {
           showAuthStatus("Checking access…");
@@ -655,36 +630,23 @@
           if (userProfile.isAdmin) {
             adminSection.hidden = false;
             await loadPendingUsers();
+          } else {
+            adminSection.hidden = true;
           }
 
           if (userProfile.approved) {
-            pendingSection.hidden = true;
-            tasksSection.hidden = false;
+            mainScreen.hidden = false;
+            taskForm.hidden = false;
             showTaskStatus("Loading…");
             await loadTasks();
             showTaskStatus("");
           } else {
-            pendingSection.hidden = false;
+            pendingScreen.hidden = false;
           }
         } catch (err) {
           console.error(err);
-          showAuthStatus("Could not load your profile. Check Firestore rules.", true);
+          showAuthStatus("Could not load profile.", true);
         }
-      }
-
-      function setSignedOut() {
-        currentUser = null;
-        userProfile = null;
-        authSignedOut.hidden = false;
-        authSignedIn.hidden = true;
-        tasksSection.hidden = true;
-        pendingSection.hidden = true;
-        adminSection.hidden = true;
-        tasksCache = [];
-        container.textContent = "";
-        pendingUsersEl.textContent = "";
-        showTaskStatus("");
-        showAdminStatus("");
       }
 
       document.getElementById("auth-google").addEventListener("click", async () => {
@@ -693,24 +655,25 @@
           await signInWithPopup(auth, googleProvider);
         } catch (err) {
           console.error(err);
-          showAuthStatus(err.message ?? "Google sign-in failed.", true);
+          showAuthStatus(err.message ?? "Sign-in failed.", true);
         }
       });
 
-      document.getElementById("auth-sign-out").addEventListener("click", async () => {
-        await signOut(auth);
-      });
+      document.getElementById("auth-sign-out").addEventListener("click", () =>
+        signOut(auth),
+      );
 
-      form.addEventListener("submit", (event) => {
-        event.preventDefault();
+      taskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
         addTask();
       });
 
-      sortSelect.addEventListener("change", render);
+      tabOpen.addEventListener("click", () => setListTab("open"));
+      tabClosed.addEventListener("click", () => setListTab("closed"));
 
       onAuthStateChanged(auth, (user) => {
         if (user) setSignedIn(user);
-        else setSignedOut();
+        else showSignedOut();
       });
     </script>
   </body>
