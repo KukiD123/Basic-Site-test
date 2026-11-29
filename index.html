@@ -1910,6 +1910,87 @@
         if (img.complete) ready();
       }
 
+      function imagesFromClipboard(dataTransfer) {
+        if (!dataTransfer) return [];
+        const files = [];
+        if (dataTransfer.files?.length) {
+          for (const f of dataTransfer.files) {
+            if (f.type?.startsWith("image/")) files.push(f);
+          }
+        }
+        if (files.length) return files;
+        for (const item of dataTransfer.items ?? []) {
+          if (item.kind === "file" && item.type?.startsWith("image/")) {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        return files;
+      }
+
+      function queuePendingImages(picked) {
+        const room = MAX_IMAGES_PER_TASK - pendingFiles.length;
+        if (room <= 0) {
+          showTaskStatus(`Max ${MAX_IMAGES_PER_TASK} images per task.`, true);
+          return false;
+        }
+        const batch = picked.slice(0, room);
+        if (!batch.length) return false;
+        pendingFiles.push(...batch.map((file) => ({ file, previewUrl: null })));
+        renderPendingPreviews();
+        showTaskStatus("");
+        batch.forEach((file, offset) => {
+          const slot = pendingFiles.length - batch.length + offset;
+          makeThumbPreviewUrl(file)
+            .then((previewUrl) => {
+              const item = pendingFiles[slot];
+              if (!item || item.file !== file) {
+                URL.revokeObjectURL(previewUrl);
+                return;
+              }
+              item.previewUrl = previewUrl;
+              renderPendingPreviews();
+            })
+            .catch((err) => {
+              console.error(err);
+              showTaskStatus(err.message ?? "Could not preview image.", true);
+            });
+        });
+        return true;
+      }
+
+      function queueEditPendingImages(picked, task) {
+        const room =
+          MAX_IMAGES_PER_TASK - countTaskImages(task) - editPendingFiles.length;
+        if (room <= 0) {
+          showTaskStatus(`Max ${MAX_IMAGES_PER_TASK} images per task.`, true);
+          return false;
+        }
+        const batch = picked.slice(0, room);
+        if (!batch.length) return false;
+        editPendingFiles.push(...batch.map((file) => ({ file, previewUrl: null })));
+        showTaskStatus("");
+        render();
+        batch.forEach((file, offset) => {
+          const slot = editPendingFiles.length - batch.length + offset;
+          makeThumbPreviewUrl(file)
+            .then((previewUrl) => {
+              const item = editPendingFiles[slot];
+              if (!item || item.file !== file) {
+                URL.revokeObjectURL(previewUrl);
+                return;
+              }
+              item.previewUrl = previewUrl;
+              if (editingTaskId === task.id) render();
+            })
+            .catch((err) => {
+              console.error(err);
+              showTaskStatus(err.message ?? "Could not preview image.", true);
+            });
+        });
+        return true;
+      }
+
       function renderPendingPreviews() {
         composerPending.textContent = "";
         composerPending.hidden = pendingFiles.length === 0;
@@ -2173,6 +2254,12 @@
             ta.value = task.text ?? "";
             ta.setAttribute("enterkeyhint", "enter");
             ta.addEventListener("input", () => resizeTaskEdit(ta));
+            ta.addEventListener("paste", (e) => {
+              const images = imagesFromClipboard(e.clipboardData);
+              if (!images.length) return;
+              e.preventDefault();
+              queueEditPendingImages(images, task);
+            });
             body.appendChild(ta);
 
             const editBar = document.createElement("div");
@@ -2530,69 +2617,21 @@
         const task = tasksCache.find((t) => t.id === editingTaskId);
         if (!task) return;
         const picked = Array.from(editFileInput.files ?? []);
-        const room =
-          MAX_IMAGES_PER_TASK -
-          countTaskImages(task) -
-          editPendingFiles.length;
-        if (room <= 0) {
-          showTaskStatus(`Max ${MAX_IMAGES_PER_TASK} images per task.`, true);
-          editFileInput.value = "";
-          return;
-        }
-        const batch = picked.slice(0, room);
-        editPendingFiles.push(...batch.map((file) => ({ file, previewUrl: null })));
+        queueEditPendingImages(picked, task);
         editFileInput.value = "";
-        showTaskStatus("");
-        render();
-        batch.forEach((file, offset) => {
-          const slot = editPendingFiles.length - batch.length + offset;
-          makeThumbPreviewUrl(file)
-            .then((previewUrl) => {
-              const item = editPendingFiles[slot];
-              if (!item || item.file !== file) {
-                URL.revokeObjectURL(previewUrl);
-                return;
-              }
-              item.previewUrl = previewUrl;
-              if (editingTaskId === task.id) render();
-            })
-            .catch((err) => {
-              console.error(err);
-              showTaskStatus(err.message ?? "Could not preview image.", true);
-            });
-        });
       });
 
       fileInput.addEventListener("change", () => {
         const picked = Array.from(fileInput.files ?? []);
-        const room = MAX_IMAGES_PER_TASK - pendingFiles.length;
-        if (room <= 0) {
-          showTaskStatus(`Max ${MAX_IMAGES_PER_TASK} images per task.`, true);
-          fileInput.value = "";
-          return;
-        }
-        const batch = picked.slice(0, room);
-        pendingFiles.push(...batch.map((file) => ({ file, previewUrl: null })));
-        renderPendingPreviews();
+        queuePendingImages(picked);
         fileInput.value = "";
-        showTaskStatus("");
-        batch.forEach((file, offset) => {
-          const slot = pendingFiles.length - batch.length + offset;
-          makeThumbPreviewUrl(file)
-            .then((previewUrl) => {
-              const item = pendingFiles[slot];
-              if (!item || item.file !== file) {
-                URL.revokeObjectURL(previewUrl);
-                return;
-              }
-              item.previewUrl = previewUrl;
-              renderPendingPreviews();
-            })
-            .catch((err) => {
-              console.error(err);
-              showTaskStatus(err.message ?? "Could not preview image.", true);
-            });
-        });
+      });
+
+      input.addEventListener("paste", (e) => {
+        const images = imagesFromClipboard(e.clipboardData);
+        if (!images.length) return;
+        e.preventDefault();
+        queuePendingImages(images);
       });
 
       navBack.addEventListener("click", showHome);
