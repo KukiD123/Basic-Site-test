@@ -40,8 +40,11 @@
         --nav-indicator: #e3e3e3;
         --composer-h: 56px;
         --bottom-nav-h: 56px;
+        --composer-nav-gap: 14px;
         --figma-frame: 402px;
         --figma-bar: #fafafa;
+        --type-ui: 15px;
+        --type-caption: 13px;
         --figma-thumb: #d9d9d9;
         --figma-pill: rgba(217, 217, 217, 0.54);
         --figma-field-border: #e8e8e8;
@@ -85,7 +88,7 @@
         min-height: 3rem;
         padding: 0.5rem 1.25rem 0.35rem;
         border-bottom: none;
-        background: var(--surface);
+        background: var(--figma-bar);
       }
       .topbar-leading {
         position: absolute;
@@ -113,7 +116,7 @@
       .topbar h1 {
         margin: 0;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
+        font-size: var(--type-ui);
         font-weight: 700;
         letter-spacing: 0;
         line-height: normal;
@@ -125,7 +128,7 @@
       .topbar h1.is-home {
         text-transform: none;
         letter-spacing: -0.02em;
-        font-size: 1.35rem;
+        font-size: 1.5rem;
       }
       .topbar-times.is-on {
         color: var(--text);
@@ -177,7 +180,7 @@
       .category-card__title {
         display: block;
         margin-top: 0.85rem;
-        font-size: 0.9rem;
+        font-size: var(--type-ui);
         font-weight: 500;
         text-align: center;
         line-height: 1.25;
@@ -349,7 +352,8 @@
         -webkit-overflow-scrolling: touch;
         background: var(--surface);
         padding-bottom: calc(
-          var(--composer-h) + var(--bottom-nav-h) + var(--safe-b) + 0.15rem
+          var(--composer-h) + var(--bottom-nav-h) + var(--composer-nav-gap) +
+            var(--safe-b) + 0.15rem
         );
       }
       .screen.center {
@@ -359,7 +363,7 @@
       }
       .status {
         margin: 0.5rem 1rem;
-        font-size: 0.85rem;
+        font-size: var(--type-caption);
         color: var(--muted);
       }
       .status.error {
@@ -432,7 +436,7 @@
         align-items: center;
         justify-content: space-between;
         padding: 0 68px calc(var(--safe-b));
-        background: var(--figma-bar);
+        background: var(--surface);
         box-sizing: border-box;
         direction: ltr;
       }
@@ -461,7 +465,7 @@
         background: transparent;
         color: #000;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
+        font-size: var(--type-ui);
         font-weight: 400;
         line-height: normal;
         letter-spacing: 0;
@@ -526,7 +530,7 @@
         display: grid;
         place-items: center;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
+        font-size: var(--type-caption);
         font-weight: 700;
         color: #fff;
         pointer-events: none;
@@ -556,9 +560,9 @@
       .task-text {
         margin: 0;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
+        font-size: var(--type-ui);
         font-weight: 400;
-        line-height: normal;
+        line-height: 1.35;
         word-break: break-word;
         unicode-bidi: plaintext;
       }
@@ -569,7 +573,7 @@
       .task-when {
         display: block;
         margin-top: 0.12rem;
-        font-size: 0.72rem;
+        font-size: var(--type-caption);
         color: #cdcdcd;
         text-align: right;
         unicode-bidi: isolate;
@@ -579,13 +583,13 @@
         margin: 0;
         padding: 0.35rem 0.5rem;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        font-size: 1.05rem;
-        line-height: 1.4;
+        font-size: var(--type-ui);
+        line-height: 1.35;
         border: 1px solid var(--border);
         border-radius: 8px;
         background: var(--surface);
         color: var(--text);
-        text-align: right;
+        text-align: start;
         unicode-bidi: plaintext;
         resize: none;
         field-sizing: content;
@@ -644,7 +648,8 @@
         z-index: 150;
         transform: translateX(-50%);
         bottom: calc(
-          var(--composer-h) + var(--bottom-nav-h) + var(--safe-b) + 8px
+          var(--composer-h) + var(--bottom-nav-h) + var(--composer-nav-gap) +
+            var(--safe-b) + 8px
         );
         display: flex;
         align-items: center;
@@ -664,7 +669,7 @@
       }
       .task-floater__count {
         font-family: Inter, system-ui, sans-serif;
-        font-size: 0.8125rem;
+        font-size: var(--type-ui);
         font-weight: 600;
         color: var(--text);
         padding: 0 0.45rem;
@@ -693,7 +698,9 @@
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
-        bottom: calc(var(--bottom-nav-h) + var(--safe-b));
+        bottom: calc(
+          var(--bottom-nav-h) + var(--safe-b) + var(--composer-nav-gap)
+        );
         z-index: 91;
         width: min(100%, var(--figma-frame));
         padding: 0;
@@ -945,16 +952,19 @@
         background: transparent;
         padding: 0;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
+        font-size: var(--type-ui);
         font-weight: 400;
-        text-align: left;
+        text-align: start;
+        unicode-bidi: plaintext;
         color: #000;
       }
       .composer-row #task-input::placeholder {
         color: var(--figma-placeholder);
         font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
+        font-size: var(--type-ui);
         font-weight: 400;
+        text-align: start;
+        unicode-bidi: plaintext;
       }
       @supports not (field-sizing: content) {
         .composer-row #task-input {
@@ -2244,7 +2254,12 @@
           }
 
           if (leadThumb) row.append(leadThumb, body, completeBtn);
-          else row.append(body, completeBtn);
+          else {
+            const spacer = document.createElement("div");
+            spacer.className = "task-card__thumb-spacer";
+            spacer.setAttribute("aria-hidden", "true");
+            row.append(spacer, body, completeBtn);
+          }
           card.appendChild(row);
           if (busy) {
             const overlay = document.createElement("div");
@@ -2456,7 +2471,19 @@
         }
       });
 
-      input.addEventListener("input", resizeTaskInput);
+      function syncInputDirection() {
+        const t = input.value.trim();
+        if (!t) {
+          input.removeAttribute("dir");
+          return;
+        }
+        input.dir = /[\u0590-\u05ff\u0600-\u06ff]/.test(t) ? "rtl" : "ltr";
+      }
+
+      input.addEventListener("input", () => {
+        syncInputDirection();
+        resizeTaskInput();
+      });
       input.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey) {
           e.preventDefault();
