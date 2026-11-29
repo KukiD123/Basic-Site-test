@@ -53,6 +53,7 @@
         --safe-t: env(safe-area-inset-top, 0px);
         --safe-b: env(safe-area-inset-bottom, 0px);
         --below-header-gap: 24px;
+        --task-row-min-h: 54px;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -493,7 +494,7 @@
       }
       .task-card {
         position: relative;
-        min-height: 62px;
+        min-height: var(--task-row-min-h);
         display: flex;
         align-items: center;
         background: transparent;
