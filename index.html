@@ -617,15 +617,15 @@
       >
         <h2 id="task-delete-title">Remove task?</h2>
         <p class="confirm-dialog__hint">
-          Hide removes it from the list only. Permanent deletes the task and all
-          attached images from the cloud.
+          Delete hides the task from the list. Delete from DB also removes images
+          and the task record.
         </p>
         <div class="confirm-dialog__actions">
-          <button type="button" id="task-delete-permanent" class="danger">
-            Delete permanently
-          </button>
           <button type="button" id="task-delete-hide" class="primary-soft">
-            Hide from list
+            Delete
+          </button>
+          <button type="button" id="task-delete-permanent" class="danger">
+            Delete from DB
           </button>
           <button type="button" id="task-delete-cancel">Cancel</button>
         </div>
