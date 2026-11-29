@@ -446,12 +446,16 @@
       }
       .bottom-nav__pill {
         position: absolute;
-        top: 11px;
-        height: 33px;
+        top: 0;
+        height: 40px;
         border-radius: 50px;
         background: var(--figma-pill);
         pointer-events: none;
-        transition: left 0.15s ease, width 0.15s ease;
+        transition:
+          left 0.15s ease,
+          width 0.15s ease,
+          top 0.15s ease,
+          height 0.15s ease;
       }
       .bottom-nav__item {
         position: relative;
@@ -460,7 +464,8 @@
         align-items: center;
         gap: 6px;
         min-height: 24px;
-        padding: 0;
+        padding: 6px 10px;
+        margin: 0 -10px;
         border: none;
         border-radius: 0;
         background: transparent;
@@ -1291,13 +1296,14 @@
         if (!active) return;
         const navBox = listNav.getBoundingClientRect();
         const tabBox = active.getBoundingClientRect();
-        const padX = 20;
-        const w = Math.max(
-          tabBox.width + padX * 2,
-          listTab === "open" ? 145 : 93,
-        );
+        const padX = 12;
+        const padY = 8;
+        const w = tabBox.width + padX * 2;
+        const h = tabBox.height + padY * 2;
         navPill.style.width = `${w}px`;
-        navPill.style.left = `${tabBox.left - navBox.left + tabBox.width / 2 - w / 2}px`;
+        navPill.style.height = `${h}px`;
+        navPill.style.left = `${tabBox.left - navBox.left - padX}px`;
+        navPill.style.top = `${tabBox.top - navBox.top - padY}px`;
       }
 
       function resizeTaskInput() {
