@@ -327,10 +327,13 @@
       .thumb-btn {
         padding: 0;
         border: none;
-        background: transparent;
+        background: var(--border);
         cursor: pointer;
         border-radius: 10px;
         line-height: 0;
+        width: 2.75rem;
+        height: 2.75rem;
+        overflow: hidden;
       }
       .thumb-btn img {
         width: 2.75rem;
@@ -339,6 +342,11 @@
         border-radius: 10px;
         border: 1px solid var(--border);
         display: block;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+      .thumb-btn img.is-ready {
+        opacity: 1;
       }
       .lightbox {
         position: fixed;
@@ -769,56 +777,86 @@
         return image.thumbUrl || image.url;
       }
 
+      async function makeThumbPreviewUrl(file) {
+        const bitmap = await loadImageBitmap(file);
+        const thumb = await bitmapToJpegFile(bitmap, 96, 0.72, "preview.jpg");
+        bitmap.close();
+        return URL.createObjectURL(thumb);
+      }
+
+      function revokePendingPreviews() {
+        pendingFiles.forEach((item) => {
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        });
+      }
+
       async function prepareImageVariants(file) {
         const bitmap = await loadImageBitmap(file);
         const base = crypto.randomUUID();
-        const full = await bitmapToJpegFile(
-          bitmap,
-          1400,
-          0.85,
-          `${base}_full.jpg`,
-        );
-        const thumb = await bitmapToJpegFile(bitmap, 96, 0.72, `${base}_thumb.jpg`);
+        const [full, thumb] = await Promise.all([
+          bitmapToJpegFile(bitmap, 1400, 0.85, `${base}_full.jpg`),
+          bitmapToJpegFile(bitmap, 96, 0.72, `${base}_thumb.jpg`),
+        ]);
         bitmap.close();
         return { full, thumb, base };
+      }
+
+      function markThumbLoaded(img) {
+        const ready = () => img.classList.add("is-ready");
+        img.addEventListener("load", ready, { once: true });
+        img.addEventListener("error", ready, { once: true });
+        if (img.complete) ready();
       }
 
       function renderPendingPreviews() {
         composerPending.textContent = "";
         composerPending.hidden = pendingFiles.length === 0;
-        pendingFiles.forEach((file, index) => {
+        pendingFiles.forEach((item, index) => {
           const img = document.createElement("img");
-          img.src = URL.createObjectURL(file);
+          img.src = item.previewUrl ?? "";
           img.alt = "";
-          img.title = "Tap to remove";
-          img.addEventListener(
-            "click",
-            () => {
-              URL.revokeObjectURL(img.src);
-              pendingFiles.splice(index, 1);
-              renderPendingPreviews();
-            },
-            { once: true },
-          );
+          img.title = item.previewUrl ? "Tap to remove" : "Preparing…";
+          if (item.previewUrl) {
+            img.addEventListener(
+              "click",
+              () => {
+                URL.revokeObjectURL(item.previewUrl);
+                pendingFiles.splice(index, 1);
+                renderPendingPreviews();
+              },
+              { once: true },
+            );
+          }
           composerPending.appendChild(img);
         });
       }
 
+      async function uploadOneTaskImage(taskId, raw) {
+        const { full, thumb, base } = await prepareImageVariants(raw);
+        const fullPath = `task-images/${currentCategoryId}/${taskId}/${base}_full.jpg`;
+        const thumbPath = `task-images/${currentCategoryId}/${taskId}/${base}_thumb.jpg`;
+        const fullRef = ref(storage, fullPath);
+        const thumbRef = ref(storage, thumbPath);
+        await Promise.all([
+          uploadBytes(fullRef, full, { contentType: "image/jpeg" }),
+          uploadBytes(thumbRef, thumb, { contentType: "image/jpeg" }),
+        ]);
+        const [url, thumbUrl] = await Promise.all([
+          getDownloadURL(fullRef),
+          getDownloadURL(thumbRef),
+        ]);
+        return { path: fullPath, url, thumbPath, thumbUrl };
+      }
+
       async function uploadTaskImages(taskId, files) {
-        const uploaded = [];
-        for (const raw of files) {
-          const { full, thumb, base } = await prepareImageVariants(raw);
-          const fullPath = `task-images/${currentCategoryId}/${taskId}/${base}_full.jpg`;
-          const thumbPath = `task-images/${currentCategoryId}/${taskId}/${base}_thumb.jpg`;
-          const fullRef = ref(storage, fullPath);
-          const thumbRef = ref(storage, thumbPath);
-          await uploadBytes(fullRef, full, { contentType: "image/jpeg" });
-          await uploadBytes(thumbRef, thumb, { contentType: "image/jpeg" });
-          const url = await getDownloadURL(fullRef);
-          const thumbUrl = await getDownloadURL(thumbRef);
-          uploaded.push({ path: fullPath, url, thumbPath, thumbUrl });
-        }
-        return uploaded;
+        return Promise.all(files.map((raw) => uploadOneTaskImage(taskId, raw)));
+      }
+
+      function patchTaskInCache(taskId, patch) {
+        const i = tasksCache.findIndex((t) => t.id === taskId);
+        if (i === -1) return;
+        tasksCache[i] = { ...tasksCache[i], ...patch };
+        render();
       }
 
       function iconCheck() {
@@ -1046,8 +1084,10 @@
               const el = document.createElement("img");
               el.src = displayImageUrl(img);
               el.alt = "";
-              el.loading = "lazy";
+              el.loading = "eager";
               el.decoding = "async";
+              el.fetchPriority = index === 0 ? "high" : "auto";
+              markThumbLoaded(el);
               btn.appendChild(el);
               btn.addEventListener("click", () => openLightbox(task, index));
               thumbs.appendChild(btn);
@@ -1097,6 +1137,11 @@
         attachBtn.disabled = true;
         showTaskStatus("Saving…");
         try {
+          const filesToUpload = pendingFiles.map((p) => p.file);
+          const optimisticImages = pendingFiles
+            .filter((p) => p.previewUrl)
+            .map((p) => ({ url: p.previewUrl, thumbUrl: p.previewUrl, local: true }));
+
           const docRef = await addDoc(tasksRef, {
             text,
             images: [],
@@ -1108,19 +1153,45 @@
             deleted: false,
           });
 
-          if (pendingFiles.length > 0) {
+          input.value = "";
+          fileInput.value = "";
+          setListTab("open");
+
+          if (optimisticImages.length > 0) {
+            const now = new Date();
+            tasksCache = [
+              {
+                id: docRef.id,
+                text,
+                images: optimisticImages,
+                listId: currentCategoryId,
+                createdAt: now,
+                authorId: currentUser.uid,
+                authorEmail: currentUser.email ?? "",
+                completed: false,
+                deleted: false,
+              },
+              ...tasksCache.filter((t) => t.id !== docRef.id),
+            ];
+            render();
+            scrollListToTop();
+          }
+
+          const previewUrlsToRevoke = pendingFiles
+            .map((p) => p.previewUrl)
+            .filter(Boolean);
+          pendingFiles = [];
+          renderPendingPreviews();
+
+          if (filesToUpload.length > 0) {
             showTaskStatus("Uploading images…");
-            const uploaded = await uploadTaskImages(docRef.id, pendingFiles);
+            const uploaded = await uploadTaskImages(docRef.id, filesToUpload);
             await updateDoc(docRef, { images: uploaded });
           }
 
-          input.value = "";
-          pendingFiles = [];
-          renderPendingPreviews();
-          fileInput.value = "";
           showTaskStatus("");
-          setListTab("open");
           await loadTasks();
+          previewUrlsToRevoke.forEach((u) => URL.revokeObjectURL(u));
           scrollListToTop();
           input.focus({ preventScroll: true });
         } catch (err) {
@@ -1243,10 +1314,28 @@
           fileInput.value = "";
           return;
         }
-        pendingFiles.push(...picked.slice(0, room));
+        const batch = picked.slice(0, room);
+        pendingFiles.push(...batch.map((file) => ({ file, previewUrl: null })));
         renderPendingPreviews();
         fileInput.value = "";
         showTaskStatus("");
+        batch.forEach((file, offset) => {
+          const slot = pendingFiles.length - batch.length + offset;
+          makeThumbPreviewUrl(file)
+            .then((previewUrl) => {
+              const item = pendingFiles[slot];
+              if (!item || item.file !== file) {
+                URL.revokeObjectURL(previewUrl);
+                return;
+              }
+              item.previewUrl = previewUrl;
+              renderPendingPreviews();
+            })
+            .catch((err) => {
+              console.error(err);
+              showTaskStatus(err.message ?? "Could not preview image.", true);
+            });
+        });
       });
 
       navBack.addEventListener("click", showHome);
