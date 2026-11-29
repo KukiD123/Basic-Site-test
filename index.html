@@ -93,40 +93,47 @@
         color: var(--accent);
       }
       .categories {
-        padding: 1rem 0.75rem 1.5rem;
+        padding: 1.25rem 1rem 1.75rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        max-width: 21rem;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .categories .category-card:nth-child(3) {
+        grid-column: 2;
+      }
+      button.category-card {
         display: flex;
         flex-direction: column;
-        gap: 0.65rem;
-      }
-      .category-card {
-        display: flex;
         align-items: center;
-        gap: 0.85rem;
+        justify-content: center;
         width: 100%;
-        text-align: right;
-        padding: 1.1rem 1rem;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--bg);
+        aspect-ratio: 1;
+        padding: 1.15rem 0.75rem 1rem;
+        border: none;
+        border-radius: 4px;
+        background: #fbfbfb;
         color: var(--text);
-        cursor: pointer;
         box-shadow: none;
+        font-weight: 500;
       }
-      .category-card__text {
-        flex: 1;
-        min-width: 0;
+      button.category-card:active {
+        opacity: 0.88;
       }
       .category-card__title {
         display: block;
-        font-size: 1.15rem;
-        font-weight: 600;
+        margin-top: 0.85rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        text-align: center;
+        line-height: 1.25;
       }
-      .category-card small {
-        display: block;
-        margin-top: 0.25rem;
-        font-size: 0.85rem;
-        color: var(--muted);
-        font-weight: 400;
+      .category-card__title.is-upper {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 0.82rem;
       }
       .icon-ui {
         flex-shrink: 0;
@@ -170,9 +177,9 @@
         -webkit-mask-image: url("icons/bookmarks.svg");
       }
       .category-card .icon-ui {
-        width: 1.65rem;
-        height: 1.65rem;
-        color: var(--muted);
+        width: 3.35rem;
+        height: 3.35rem;
+        color: var(--text);
       }
       button {
         font: inherit;
@@ -773,9 +780,9 @@
       const googleProvider = new GoogleAuthProvider();
 
       const CATEGORIES = [
-        { id: "shopping", title: "Shopping", hint: "Groceries and supplies", icon: "shopping" },
-        { id: "todo", title: "To-Do", hint: "Tasks and errands", icon: "todo" },
-        { id: "bookmarks", title: "Bookmarks", hint: "Links and saves", icon: "bookmarks" },
+        { id: "shopping", title: "Shopping", icon: "shopping" },
+        { id: "todo", title: "To-Do", icon: "todo", titleClass: "is-upper" },
+        { id: "bookmarks", title: "Bookmarks", icon: "bookmarks", titleClass: "is-upper" },
       ];
 
       const authScreen = document.getElementById("auth-screen");
@@ -894,10 +901,11 @@
           btn.type = "button";
           btn.className = "category-card";
           btn.appendChild(iconUi(cat.icon));
-          const text = document.createElement("span");
-          text.className = "category-card__text";
-          text.innerHTML = `<span class="category-card__title">${cat.title}</span><small>${cat.hint}</small>`;
-          btn.appendChild(text);
+          const title = document.createElement("span");
+          title.className =
+            "category-card__title" + (cat.titleClass ? ` ${cat.titleClass}` : "");
+          title.textContent = cat.title;
+          btn.appendChild(title);
           btn.addEventListener("click", () => openCategory(cat.id));
           categoryList.appendChild(btn);
         });
