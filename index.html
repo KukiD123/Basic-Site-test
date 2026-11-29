@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#ececec" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tasks" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -22,11 +22,11 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #e9e9e9;
+        --bg: #ffffff;
         --surface: #ffffff;
-        --chrome: #e9e9e9;
-        --track: #d6d6d6;
-        --track-active: #f3f3f3;
+        --chrome: #ffffff;
+        --track: #e8e8e8;
+        --track-active: #f2f2f2;
         --thumb: #d2d2d2;
         --placeholder: #a8a8a8;
         --icon-soft: #c4c4c4;
@@ -155,7 +155,7 @@
         padding: 1.15rem 0.75rem 1rem;
         border: none;
         border-radius: 4px;
-        background: #fbfbfb;
+        background: var(--surface);
         color: var(--text);
         box-shadow: none;
         font-weight: 500;
@@ -399,21 +399,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(236, 236, 236, 0.75);
+        background: rgba(255, 255, 255, 0.82);
       }
       .bottom-nav {
         position: fixed;
         left: 0;
         right: 0;
-        bottom: calc(var(--composer-h) + var(--safe-b));
+        bottom: 0;
         z-index: 90;
         display: flex;
         align-items: center;
         justify-content: center;
         max-width: 480px;
         margin: 0 auto;
-        padding: 0.35rem 1.25rem 0.45rem;
-        background: var(--chrome);
+        padding: 0.3rem 1.25rem calc(0.45rem + var(--safe-b));
+        background: var(--surface);
         box-sizing: border-box;
         direction: ltr;
       }
@@ -662,9 +662,10 @@
         position: fixed;
         left: 0;
         right: 0;
-        bottom: 0;
-        padding: 0.4rem 1.25rem calc(0.5rem + var(--safe-b));
-        background: var(--chrome);
+        bottom: calc(var(--bottom-nav-h) + var(--safe-b));
+        z-index: 91;
+        padding: 0.4rem 1.25rem 0.35rem;
+        background: var(--surface);
         border-top: none;
         direction: ltr;
       }
