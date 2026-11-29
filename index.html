@@ -190,6 +190,10 @@
         mask-image: url("icons/bookmarks.svg");
         -webkit-mask-image: url("icons/bookmarks.svg");
       }
+      .icon-ui--edit {
+        mask-image: url("icons/edit.svg");
+        -webkit-mask-image: url("icons/edit.svg");
+      }
       .category-card .icon-ui {
         width: clamp(2.75rem, 22vw, 4.25rem);
         height: clamp(2.75rem, 22vw, 4.25rem);
@@ -281,7 +285,10 @@
         }
       }
       .auth-boot {
-        gap: 0;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-height: 0;
       }
       .auth-screen__signin {
         min-height: 2.75rem;
@@ -384,6 +391,35 @@
         color: #cdcdcd;
         text-align: right;
         unicode-bidi: isolate;
+      }
+      .task-edit {
+        width: 100%;
+        margin: 0;
+        padding: 0.35rem 0.5rem;
+        font-size: 1.05rem;
+        line-height: 1.4;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        text-align: right;
+        unicode-bidi: plaintext;
+        resize: none;
+        field-sizing: content;
+        min-height: 2.5rem;
+        max-height: 12rem;
+        outline: none;
+      }
+      .task-edit:focus {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .task-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        flex-shrink: 0;
+        align-self: center;
       }
       .empty {
         padding: 2.5rem 1rem;
@@ -825,6 +861,7 @@
         doc,
         updateDoc,
         deleteDoc,
+        onSnapshot,
         query,
         orderBy,
         where,
@@ -928,6 +965,8 @@
       let pendingFiles = [];
       let showTaskTimes = false;
       const busyTaskIds = new Set();
+      let editingTaskId = null;
+      let tasksUnsub = null;
 
       const authBoot = document.getElementById("auth-boot");
       const authScreen = document.getElementById("auth-screen");
@@ -957,6 +996,102 @@
         authGoogle.hidden = busy;
         authSigninSpinner.hidden = !busy;
         authGoogle.disabled = busy;
+      }
+
+      function stopTasksListener() {
+        if (tasksUnsub) {
+          tasksUnsub();
+          tasksUnsub = null;
+        }
+      }
+
+      function mapTaskDoc(d) {
+        return {
+          id: d.id,
+          ...d.data(),
+          completed: Boolean(d.data().completed),
+        };
+      }
+
+      function startTasksListener() {
+        stopTasksListener();
+        if (!currentCategoryId) return;
+        setListLoading(true);
+        let first = true;
+        const q = query(tasksRef, orderBy("createdAt", "desc"));
+        tasksUnsub = onSnapshot(
+          q,
+          (snapshot) => {
+            tasksCache = snapshot.docs
+              .map(mapTaskDoc)
+              .filter((t) => taskBelongsToCategory(t, currentCategoryId));
+            render();
+            if (first) {
+              first = false;
+              setListLoading(false);
+            }
+          },
+          (err) => {
+            console.error(err);
+            setListLoading(false);
+            showTaskStatus("Could not load.", true);
+          },
+        );
+      }
+
+      function resizeTaskEdit(el) {
+        if (!el || CSS.supports("field-sizing", "content")) return;
+        el.style.height = "auto";
+        el.style.height = `${el.scrollHeight}px`;
+      }
+
+      function beginEditTask(task) {
+        if (busyTaskIds.has(task.id)) return;
+        editingTaskId = task.id;
+        render();
+        queueMicrotask(() => {
+          const ta = container.querySelector(
+            `.task-card[data-task-id="${CSS.escape(task.id)}"] .task-edit`,
+          );
+          if (ta) {
+            resizeTaskEdit(ta);
+            const len = ta.value.length;
+            ta.focus({ preventScroll: true });
+            ta.setSelectionRange(len, len);
+          }
+        });
+      }
+
+      function cancelEditTask() {
+        editingTaskId = null;
+        render();
+      }
+
+      async function saveTaskText(task, text) {
+        const trimmed = text.trim();
+        const hasImages = (task.images ?? []).some((img) => img?.url);
+        if (!trimmed && !hasImages) {
+          showTaskStatus("Task needs text or an image.", true);
+          return;
+        }
+        if (trimmed === (task.text ?? "").trim()) {
+          editingTaskId = null;
+          render();
+          return;
+        }
+        editingTaskId = null;
+        setTaskBusy(task.id, true);
+        render();
+        try {
+          await updateDoc(doc(db, "lines", task.id), { text: trimmed });
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not save.", true);
+          editingTaskId = task.id;
+        } finally {
+          setTaskBusy(task.id, false);
+          render();
+        }
       }
 
       function iconUi(name) {
@@ -1022,6 +1157,9 @@
       }
 
       function showHome() {
+        stopTasksListener();
+        editingTaskId = null;
+        setListLoading(false);
         currentCategoryId = null;
         homeScreen.hidden = false;
         listScreen.hidden = true;
@@ -1047,13 +1185,7 @@
         resizeTaskInput();
         syncComposerHeight();
         setListTab("open");
-        setListLoading(true);
-        loadTasks()
-          .catch((err) => {
-            console.error(err);
-            showTaskStatus("Could not load.", true);
-          })
-          .finally(() => setListLoading(false));
+        startTasksListener();
       }
 
       function taskBelongsToCategory(data, categoryId) {
@@ -1382,7 +1514,6 @@
         try {
           await deleteImageFiles(removed);
           await updateDoc(doc(db, "lines", task.id), { images });
-          await loadTasks();
           const updated = tasksCache.find((t) => t.id === task.id);
           if (!updated?.images?.length) {
             closeLightbox();
@@ -1440,7 +1571,28 @@
           const body = document.createElement("div");
           body.className = "task-card__content";
 
-          if (task.text) {
+          if (editingTaskId === task.id) {
+            const ta = document.createElement("textarea");
+            ta.className = "task-edit";
+            ta.lang = "he";
+            ta.dir = "auto";
+            ta.rows = 1;
+            ta.value = task.text ?? "";
+            ta.addEventListener("input", () => resizeTaskEdit(ta));
+            ta.addEventListener("keydown", (e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                cancelEditTask();
+              } else if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                saveTaskText(task, ta.value);
+              }
+            });
+            ta.addEventListener("blur", () => {
+              if (editingTaskId === task.id) saveTaskText(task, ta.value);
+            });
+            body.appendChild(ta);
+          } else if (task.text) {
             const text = document.createElement("p");
             text.className = "task-text";
             text.lang = "he";
@@ -1481,6 +1633,17 @@
             body.appendChild(when);
           }
 
+          const actions = document.createElement("div");
+          actions.className = "task-actions";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "icon task-side";
+          editBtn.setAttribute("aria-label", "Edit task");
+          editBtn.disabled = editingTaskId === task.id;
+          editBtn.appendChild(iconUi("edit"));
+          editBtn.addEventListener("click", () => beginEditTask(task));
+
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
           deleteBtn.className = "icon task-side";
@@ -1488,7 +1651,8 @@
           deleteBtn.appendChild(iconUi("delete"));
           deleteBtn.addEventListener("click", () => openTaskDeleteDialog(task));
 
-          row.append(completeBtn, body, deleteBtn);
+          actions.append(editBtn, deleteBtn);
+          row.append(completeBtn, body, actions);
           card.appendChild(row);
           if (busy) {
             const overlay = document.createElement("div");
@@ -1498,21 +1662,14 @@
           }
           container.appendChild(card);
         });
-        scrollListToTop();
-      }
-
-      async function loadTasks() {
-        if (!currentCategoryId) return;
-        const q = query(tasksRef, orderBy("createdAt", "desc"));
-        const snapshot = await getDocs(q);
-        tasksCache = snapshot.docs
-          .map((d) => ({
-            id: d.id,
-            ...d.data(),
-            completed: Boolean(d.data().completed),
-          }))
-          .filter((t) => taskBelongsToCategory(t, currentCategoryId));
-        render();
+        if (editingTaskId) {
+          queueMicrotask(() => {
+            const ta = container.querySelector(
+              `.task-card[data-task-id="${CSS.escape(editingTaskId)}"] .task-edit`,
+            );
+            if (ta && document.activeElement !== ta) resizeTaskEdit(ta);
+          });
+        }
       }
 
       async function addTask() {
@@ -1577,7 +1734,6 @@
           }
 
           showTaskStatus("");
-          await loadTasks();
           previewUrlsToRevoke.forEach((u) => URL.revokeObjectURL(u));
           scrollListToTop();
           input.focus({ preventScroll: true });
@@ -1599,10 +1755,6 @@
           await updateDoc(doc(db, "lines", task.id), {
             completed: nextCompleted,
           });
-          const idx = tasksCache.findIndex((t) => t.id === task.id);
-          if (idx >= 0) {
-            tasksCache[idx] = { ...tasksCache[idx], completed: nextCompleted };
-          }
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not update.", true);
@@ -1621,10 +1773,6 @@
             deleted: true,
             deletedAt: serverTimestamp(),
           });
-          const idx = tasksCache.findIndex((t) => t.id === task.id);
-          if (idx >= 0) {
-            tasksCache[idx] = { ...tasksCache[idx], deleted: true };
-          }
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not remove.", true);
@@ -1641,7 +1789,6 @@
         try {
           await deleteAllTaskImages(task);
           await deleteDoc(doc(db, "lines", task.id));
-          tasksCache = tasksCache.filter((t) => t.id !== task.id);
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not delete permanently.", true);
@@ -1652,6 +1799,8 @@
       }
 
       function showSignedOut() {
+        stopTasksListener();
+        editingTaskId = null;
         currentUser = null;
         userProfile = null;
         topbar.hidden = true;
