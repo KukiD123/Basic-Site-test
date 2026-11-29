@@ -333,8 +333,8 @@
         line-height: 0;
       }
       .thumb-btn img {
-        width: 3.5rem;
-        height: 3.5rem;
+        width: 2.75rem;
+        height: 2.75rem;
         object-fit: cover;
         border-radius: 10px;
         border: 1px solid var(--border);
@@ -737,33 +737,50 @@
         return el;
       }
 
-      async function compressImage(file) {
+      async function loadImageBitmap(file) {
         if (!file.type.startsWith("image/")) {
           throw new Error("Not an image");
         }
         if (file.size > MAX_UPLOAD_BYTES) {
           throw new Error("Image too large (max 3 MB)");
         }
-        const bitmap = await createImageBitmap(file);
-        const maxSide = 1400;
+        return createImageBitmap(file);
+      }
+
+      async function bitmapToJpegFile(bitmap, maxSide, quality, name) {
         const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
         const width = Math.round(bitmap.width * scale);
         const height = Math.round(bitmap.height * scale);
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(bitmap, 0, 0, width, height);
-        bitmap.close();
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, width, height);
         const blob = await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/jpeg", 0.85),
+          canvas.toBlob(resolve, "image/jpeg", quality),
         );
         if (!blob) throw new Error("Could not process image");
-        if (blob.size > MAX_UPLOAD_BYTES) {
+        if (maxSide > 200 && blob.size > MAX_UPLOAD_BYTES) {
           throw new Error("Image still too large after compressing");
         }
-        const safeName = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
-        return new File([blob], safeName, { type: "image/jpeg" });
+        return new File([blob], name, { type: "image/jpeg" });
+      }
+
+      function displayImageUrl(image) {
+        return image.thumbUrl || image.url;
+      }
+
+      async function prepareImageVariants(file) {
+        const bitmap = await loadImageBitmap(file);
+        const base = crypto.randomUUID();
+        const full = await bitmapToJpegFile(
+          bitmap,
+          1400,
+          0.85,
+          `${base}_full.jpg`,
+        );
+        const thumb = await bitmapToJpegFile(bitmap, 96, 0.72, `${base}_thumb.jpg`);
+        bitmap.close();
+        return { full, thumb, base };
       }
 
       function renderPendingPreviews() {
@@ -790,13 +807,16 @@
       async function uploadTaskImages(taskId, files) {
         const uploaded = [];
         for (const raw of files) {
-          const file = await compressImage(raw);
-          const name = `${crypto.randomUUID()}.jpg`;
-          const path = `task-images/${currentCategoryId}/${taskId}/${name}`;
-          const storageRef = ref(storage, path);
-          await uploadBytes(storageRef, file, { contentType: "image/jpeg" });
-          const url = await getDownloadURL(storageRef);
-          uploaded.push({ path, url });
+          const { full, thumb, base } = await prepareImageVariants(raw);
+          const fullPath = `task-images/${currentCategoryId}/${taskId}/${base}_full.jpg`;
+          const thumbPath = `task-images/${currentCategoryId}/${taskId}/${base}_thumb.jpg`;
+          const fullRef = ref(storage, fullPath);
+          const thumbRef = ref(storage, thumbPath);
+          await uploadBytes(fullRef, full, { contentType: "image/jpeg" });
+          await uploadBytes(thumbRef, thumb, { contentType: "image/jpeg" });
+          const url = await getDownloadURL(fullRef);
+          const thumbUrl = await getDownloadURL(thumbRef);
+          uploaded.push({ path: fullPath, url, thumbPath, thumbUrl });
         }
         return uploaded;
       }
@@ -909,7 +929,7 @@
           btn.className = index === activeIndex ? "active" : "";
           btn.setAttribute("aria-label", `Image ${index + 1}`);
           const thumb = document.createElement("img");
-          thumb.src = img.url;
+          thumb.src = displayImageUrl(img);
           thumb.alt = "";
           btn.appendChild(thumb);
           btn.addEventListener("click", (e) => {
@@ -946,6 +966,9 @@
         try {
           if (removed.path) {
             await deleteObject(ref(storage, removed.path));
+          }
+          if (removed.thumbPath) {
+            await deleteObject(ref(storage, removed.thumbPath));
           }
           await updateDoc(doc(db, "lines", task.id), { images });
           await loadTasks();
@@ -1021,9 +1044,10 @@
               btn.className = "thumb-btn";
               btn.setAttribute("aria-label", "View image");
               const el = document.createElement("img");
-              el.src = img.url;
+              el.src = displayImageUrl(img);
               el.alt = "";
               el.loading = "lazy";
+              el.decoding = "async";
               btn.appendChild(el);
               btn.addEventListener("click", () => openLightbox(task, index));
               thumbs.appendChild(btn);

@@ -32,7 +32,7 @@ Create a test user with **Create account** on the site, or use Google.
 
 ## Firestore (tasks + user approval)
 
-**`lines`** — tasks: `text`, `listId` (`shopping` | `chores`), `images` (`[{ path, url }]`), `createdAt`, `authorId`, `authorEmail`, `completed`, `deleted` (soft hide), `deletedAt`.
+**`lines`** — tasks: `text`, `listId` (`shopping` | `chores`), `images` (`[{ path, url, thumbPath, thumbUrl }]`), `createdAt`, `authorId`, `authorEmail`, `completed`, `deleted` (soft hide), `deletedAt`.
 
 **Storage** — path `task-images/{listId}/{taskId}/{fileName}`; rules require approved users; images ≤ 3 MB.
 
