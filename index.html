@@ -38,8 +38,14 @@
         --danger: #b3261e;
         --done: #1c1c1c;
         --nav-indicator: #e3e3e3;
-        --composer-h: 3.75rem;
-        --bottom-nav-h: 3.25rem;
+        --composer-h: 56px;
+        --bottom-nav-h: 56px;
+        --figma-frame: 402px;
+        --figma-bar: #fafafa;
+        --figma-thumb: #d9d9d9;
+        --figma-pill: rgba(217, 217, 217, 0.54);
+        --figma-field-border: #e8e8e8;
+        --figma-placeholder: #919191;
         --safe-b: env(safe-area-inset-bottom, 0px);
       }
       @media (prefers-color-scheme: dark) {
@@ -64,7 +70,7 @@
         line-height: 1.45;
       }
       .app {
-        max-width: 480px;
+        max-width: var(--figma-frame);
         margin: 0 auto;
         min-height: 100dvh;
         display: flex;
@@ -76,40 +82,45 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 0.85rem 1.25rem;
+        min-height: 3rem;
+        padding: 0.5rem 1.25rem 0.35rem;
         border-bottom: none;
         background: var(--surface);
       }
       .topbar-leading {
         position: absolute;
-        left: 0.85rem;
+        left: 30px;
         top: 50%;
         transform: translateY(-50%);
         display: inline-flex;
         align-items: center;
-        gap: 0.1rem;
+        gap: 28px;
         direction: ltr;
       }
       .topbar-leading[hidden] {
         display: none !important;
       }
       .topbar-leading .icon {
-        width: 2.1rem;
-        height: 2.1rem;
-        color: var(--text);
+        width: 1.25rem;
+        height: 1.25rem;
+        color: #000;
+        padding: 0;
       }
       .topbar-leading .icon .icon-ui {
-        width: 1.4rem;
-        height: 1.4rem;
+        width: 1.25rem;
+        height: 1.25rem;
       }
       .topbar h1 {
         margin: 0;
-        font-size: 1.125rem;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.06em;
+        letter-spacing: 0;
+        line-height: normal;
         text-transform: uppercase;
         text-align: center;
         flex: 1;
+        color: #000;
       }
       .topbar h1.is-home {
         text-transform: none;
@@ -190,16 +201,16 @@
         -webkit-mask-size: contain;
       }
       .icon-ui--home {
-        mask-image: url("icons/home.svg");
-        -webkit-mask-image: url("icons/home.svg");
+        mask-image: url("icons/figma-home.svg");
+        -webkit-mask-image: url("icons/figma-home.svg");
       }
       .icon-ui--time {
-        mask-image: url("icons/time.svg");
-        -webkit-mask-image: url("icons/time.svg");
+        mask-image: url("icons/figma-time.svg");
+        -webkit-mask-image: url("icons/figma-time.svg");
       }
       .icon-ui--delete {
-        mask-image: url("icons/delete.svg");
-        -webkit-mask-image: url("icons/delete.svg");
+        mask-image: url("icons/figma-delete.svg");
+        -webkit-mask-image: url("icons/figma-delete.svg");
       }
       .icon-ui--check {
         mask-image: url("icons/check.svg");
@@ -218,24 +229,28 @@
         -webkit-mask-image: url("icons/bookmarks.svg");
       }
       .icon-ui--edit {
-        mask-image: url("icons/edit.svg");
-        -webkit-mask-image: url("icons/edit.svg");
+        mask-image: url("icons/figma-edit.svg");
+        -webkit-mask-image: url("icons/figma-edit.svg");
       }
       .icon-ui--check-circle {
-        mask-image: url("icons/check-circle.png");
-        -webkit-mask-image: url("icons/check-circle.png");
+        mask-image: url("icons/figma-check-circle-outline.svg");
+        -webkit-mask-image: url("icons/figma-check-circle-outline.svg");
+      }
+      .icon-ui--check-tab {
+        mask-image: url("icons/figma-check-circle.svg");
+        -webkit-mask-image: url("icons/figma-check-circle.svg");
       }
       .icon-ui--send {
-        mask-image: url("icons/send.png");
-        -webkit-mask-image: url("icons/send.png");
+        mask-image: url("icons/figma-send.svg");
+        -webkit-mask-image: url("icons/figma-send.svg");
       }
       .icon-ui--attach {
-        mask-image: url("icons/attach.png");
-        -webkit-mask-image: url("icons/attach.png");
+        mask-image: url("icons/figma-attach.svg");
+        -webkit-mask-image: url("icons/figma-attach.svg");
       }
       .icon-ui--tasks-tab {
-        mask-image: url("icons/tasks-tab.png");
-        -webkit-mask-image: url("icons/tasks-tab.png");
+        mask-image: url("icons/figma-checklist.svg");
+        -webkit-mask-image: url("icons/figma-checklist.svg");
       }
       .category-card .icon-ui {
         width: clamp(2.75rem, 22vw, 4.25rem);
@@ -290,34 +305,34 @@
         opacity: 1;
       }
       .task-side.done {
-        width: 2.4rem;
-        height: 2.4rem;
+        width: 20px;
+        height: 20px;
         border: none;
         border-radius: 0;
-        color: var(--icon-soft);
+        color: #000;
       }
       .task-side.done .icon-ui {
-        width: 2.4rem;
-        height: 2.4rem;
+        width: 20px;
+        height: 20px;
       }
       .task-side.done.is-on {
-        color: var(--text);
+        color: #000;
       }
       .composer-send {
         flex-shrink: 0;
-        width: 2.5rem;
-        height: 2.5rem;
+        width: 24px;
+        height: 24px;
         padding: 0;
         border: none;
         border-radius: 0;
         background: transparent;
-        color: var(--text);
+        color: #000;
         display: grid;
         place-items: center;
       }
       .composer-send .icon-ui {
-        width: 1.45rem;
-        height: 1.45rem;
+        width: 24px;
+        height: 24px;
       }
       .composer-send:disabled {
         opacity: 0.35;
@@ -407,69 +422,66 @@
       }
       .bottom-nav {
         position: fixed;
-        left: 0;
-        right: 0;
+        left: 50%;
+        transform: translateX(-50%);
         bottom: 0;
         z-index: 90;
+        width: min(100%, var(--figma-frame));
+        height: var(--bottom-nav-h);
         display: flex;
         align-items: center;
-        justify-content: center;
-        max-width: 480px;
-        margin: 0 auto;
-        padding: 0.3rem 1.25rem calc(0.45rem + var(--safe-b));
-        background: var(--surface);
+        justify-content: space-between;
+        padding: 0 68px calc(var(--safe-b));
+        background: var(--figma-bar);
         box-sizing: border-box;
         direction: ltr;
-      }
-      .bottom-nav__track {
-        display: flex;
-        width: 100%;
-        padding: 0.2rem;
-        gap: 0.1rem;
-        border-radius: 999px;
-        background: var(--track);
       }
       .bottom-nav[hidden] {
         display: none !important;
       }
+      .bottom-nav__pill {
+        position: absolute;
+        top: 11px;
+        height: 33px;
+        border-radius: 50px;
+        background: var(--figma-pill);
+        pointer-events: none;
+        transition: left 0.15s ease, width 0.15s ease;
+      }
       .bottom-nav__item {
-        flex: 1;
+        position: relative;
+        z-index: 1;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
-        gap: 0.35rem;
-        min-height: 2.25rem;
-        padding: 0.35rem 0.75rem;
+        gap: 6px;
+        min-height: 24px;
+        padding: 0;
         border: none;
-        border-radius: 999px;
+        border-radius: 0;
         background: transparent;
-        color: var(--text);
+        color: #000;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 0.8125rem;
-        font-weight: 500;
-        letter-spacing: 0.01em;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: normal;
+        letter-spacing: 0;
       }
       .bottom-nav__item .icon-ui {
-        width: 1.2rem;
-        height: 1.2rem;
-        color: var(--text);
-      }
-      .bottom-nav__item:not(.active) {
-        opacity: 0.88;
-      }
-      .bottom-nav__item.active {
-        background: var(--track-active);
-        color: var(--text);
-        box-shadow: none;
+        width: 24px;
+        height: 24px;
+        color: #000;
       }
       .list {
         display: flex;
         flex-direction: column;
-        gap: 1.35rem;
-        padding: 0.25rem 1.25rem 0.75rem;
+        gap: 0;
+        padding: 0.5rem 0 0.75rem;
       }
       .task-card {
         position: relative;
+        min-height: 62px;
+        display: flex;
+        align-items: center;
         background: transparent;
         border: none;
         padding: 0;
@@ -478,19 +490,21 @@
       .task-card__main {
         display: flex;
         align-items: center;
-        gap: 0.55rem;
+        gap: 19px;
         width: 100%;
+        padding: 0 12px 0 20px;
         direction: ltr;
+        box-sizing: border-box;
       }
       .task-lead-thumb {
         flex-shrink: 0;
         position: relative;
-        width: 3rem;
-        height: 3rem;
+        width: 39px;
+        height: 39px;
         padding: 0;
         border: none;
-        border-radius: 10px;
-        background: var(--thumb);
+        border-radius: 4px;
+        background: var(--figma-thumb);
         overflow: hidden;
         cursor: pointer;
         line-height: 0;
@@ -512,14 +526,18 @@
         display: grid;
         place-items: center;
         font-family: Inter, system-ui, sans-serif;
-        font-size: 0.95rem;
-        font-weight: 500;
-        color: var(--surface);
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
         pointer-events: none;
         text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
       }
       .task-lead-thumb__badge:empty {
         display: none;
+      }
+      .task-card__thumb-spacer {
+        flex-shrink: 0;
+        width: 39px;
       }
       .task-card__content {
         flex: 1;
@@ -537,9 +555,10 @@
       }
       .task-text {
         margin: 0;
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        font-size: 0.9375rem;
-        line-height: 1.35;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: normal;
         word-break: break-word;
         unicode-bidi: plaintext;
       }
@@ -625,16 +644,19 @@
         z-index: 150;
         transform: translateX(-50%);
         bottom: calc(
-          var(--composer-h) + var(--bottom-nav-h) + var(--safe-b) + 0.55rem
+          var(--composer-h) + var(--bottom-nav-h) + var(--safe-b) + 8px
         );
         display: flex;
         align-items: center;
-        gap: 0.1rem;
-        padding: 0.4rem 0.65rem;
-        background: var(--surface);
+        justify-content: center;
+        gap: 24px;
+        min-width: 151px;
+        min-height: 56px;
+        padding: 0 20px;
+        background: var(--figma-bar);
         border: none;
-        border-radius: 999px;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+        border-radius: 65px;
+        box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
         max-width: calc(100% - 1.5rem);
       }
       .task-floater[hidden] {
@@ -651,8 +673,13 @@
         flex-shrink: 0;
       }
       .task-floater button.icon {
-        width: 2.65rem;
-        height: 2.65rem;
+        width: 24px;
+        height: 24px;
+        color: #000;
+      }
+      .task-floater button.icon .icon-ui {
+        width: 24px;
+        height: 24px;
       }
       .task-floater button.icon:disabled {
         opacity: 0.35;
@@ -664,52 +691,57 @@
       }
       .composer {
         position: fixed;
-        left: 0;
-        right: 0;
+        left: 50%;
+        transform: translateX(-50%);
         bottom: calc(var(--bottom-nav-h) + var(--safe-b));
         z-index: 91;
-        padding: 0.4rem 1.25rem 0.35rem;
+        width: min(100%, var(--figma-frame));
+        padding: 0;
         background: var(--surface);
         border-top: none;
         direction: ltr;
       }
       .composer-inner {
-        max-width: 480px;
-        margin: 0 auto;
+        width: 100%;
+        margin: 0;
       }
       .composer-row {
         display: flex;
-        gap: 0.55rem;
-        align-items: flex-end;
+        gap: 14px;
+        align-items: center;
+        padding: 0 14px 0 22px;
+        box-sizing: border-box;
       }
       .composer-field {
-        flex: 1;
-        min-width: 0;
+        flex: 0 0 328px;
+        width: 328px;
+        max-width: calc(100% - 38px);
         display: flex;
         align-items: center;
-        gap: 0.35rem;
-        min-height: 3rem;
-        padding: 0.35rem 0.85rem 0.35rem 0.65rem;
+        gap: 8px;
+        height: 56px;
+        padding: 0 16px 0 12px;
         background: var(--surface);
-        border: 1px solid #cfcfcf;
-        border-radius: 999px;
+        border: 1px solid var(--figma-field-border);
+        border-radius: 58px;
         box-shadow: none;
       }
       .composer-attach {
-        width: 2rem;
-        height: 2rem;
+        width: 24px;
+        height: 24px;
         flex-shrink: 0;
         border-radius: 0;
         border: none;
         background: transparent;
-        color: var(--text);
+        color: #000;
         display: grid;
         place-items: center;
         padding: 0;
+        transform: rotate(45deg);
       }
       .composer-attach .icon-ui {
-        width: 1.2rem;
-        height: 1.2rem;
+        width: 24px;
+        height: 24px;
       }
       .composer-pending {
         display: flex;
@@ -903,22 +935,26 @@
       .composer-row #task-input {
         flex: 1;
         min-width: 0;
-        min-height: 1.75rem;
+        min-height: 15px;
         max-height: min(40dvh, 14rem);
         resize: none;
         overflow-y: auto;
-        line-height: 1.35;
+        line-height: normal;
         field-sizing: content;
         border: none;
         background: transparent;
-        padding: 0.2rem 0.15rem;
-        font-family: system-ui, -apple-system, sans-serif;
+        padding: 0;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 400;
         text-align: left;
+        color: #000;
       }
       .composer-row #task-input::placeholder {
-        color: var(--placeholder);
+        color: var(--figma-placeholder);
         font-family: Inter, system-ui, sans-serif;
-        font-size: 0.9375rem;
+        font-size: 12px;
+        font-weight: 400;
       }
       @supports not (field-sizing: content) {
         .composer-row #task-input {
@@ -1075,16 +1111,15 @@
       </form>
 
       <nav class="bottom-nav" id="list-nav" aria-label="Task lists" hidden>
-        <div class="bottom-nav__track">
-          <button type="button" id="tab-closed" class="bottom-nav__item">
-            <span class="icon-ui icon-ui--check-circle" aria-hidden="true"></span>
-            <span>Completed</span>
-          </button>
-          <button type="button" id="tab-open" class="bottom-nav__item active">
-            <span class="icon-ui icon-ui--tasks-tab" aria-hidden="true"></span>
-            <span>Tasks</span>
-          </button>
-        </div>
+        <div class="bottom-nav__pill" id="nav-pill" aria-hidden="true"></div>
+        <button type="button" id="tab-closed" class="bottom-nav__item">
+          <span class="icon-ui icon-ui--check-tab" aria-hidden="true"></span>
+          <span>Completed</span>
+        </button>
+        <button type="button" id="tab-open" class="bottom-nav__item active">
+          <span class="icon-ui icon-ui--tasks-tab" aria-hidden="true"></span>
+          <span>Tasks</span>
+        </button>
       </nav>
     </div>
 
@@ -1209,7 +1244,7 @@
       const adminStatus = document.getElementById("admin-status");
 
       const input = document.getElementById("task-input");
-      const MIN_INPUT_H = 44;
+      const MIN_INPUT_H = 15;
 
       function syncComposerHeight() {
         const root = document.documentElement;
@@ -1219,12 +1254,28 @@
         const navH = listNav.hidden ? 0 : listNav.getBoundingClientRect().height;
         root.style.setProperty(
           "--composer-h",
-          composerH ? `${Math.ceil(composerH)}px` : "3.75rem",
+          composerH ? `${Math.ceil(composerH)}px` : "56px",
         );
         root.style.setProperty(
           "--bottom-nav-h",
-          navH ? `${Math.ceil(navH)}px` : "3.25rem",
+          navH ? `${Math.ceil(navH)}px` : "56px",
         );
+        syncNavPill();
+      }
+
+      function syncNavPill() {
+        if (!navPill || listNav.hidden) return;
+        const active = listTab === "open" ? tabOpen : tabClosed;
+        if (!active) return;
+        const navBox = listNav.getBoundingClientRect();
+        const tabBox = active.getBoundingClientRect();
+        const padX = 20;
+        const w = Math.max(
+          tabBox.width + padX * 2,
+          listTab === "open" ? 145 : 93,
+        );
+        navPill.style.width = `${w}px`;
+        navPill.style.left = `${tabBox.left - navBox.left + tabBox.width / 2 - w / 2}px`;
       }
 
       function resizeTaskInput() {
@@ -1260,6 +1311,7 @@
       const tabOpen = document.getElementById("tab-open");
       const tabClosed = document.getElementById("tab-closed");
       const listNav = document.getElementById("list-nav");
+      const navPill = document.getElementById("nav-pill");
 
       let currentUser = null;
       let userProfile = null;
@@ -1969,6 +2021,7 @@
         tabClosed.classList.toggle("active", tab === "closed");
         clearSelection();
         render();
+        requestAnimationFrame(syncNavPill);
       }
 
       function closeLightbox() {
@@ -2091,9 +2144,7 @@
           completeBtn.className =
             "icon done task-side" + (task.completed ? " is-on" : "");
           completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
-          completeBtn.appendChild(
-            iconUi(task.completed ? "check" : "check-circle"),
-          );
+          completeBtn.appendChild(iconUi("check-circle"));
           completeBtn.addEventListener("click", () => toggleComplete(task));
 
           const body = document.createElement("div");
@@ -2537,6 +2588,10 @@
       });
 
       resizeTaskInput();
+      window.addEventListener("resize", () => {
+        syncComposerHeight();
+        syncNavPill();
+      });
     </script>
   </body>
 </html>
