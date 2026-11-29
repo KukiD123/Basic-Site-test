@@ -2100,10 +2100,20 @@
         categoryNameInput.focus();
       }
 
-      async function countTasksInCategory(categoryId) {
-        const q = query(tasksRef, where("listId", "==", categoryId));
-        const snap = await getDocs(q);
-        return snap.docs.filter((d) => isVisibleTask(d.data())).length;
+      function isActiveOpenTask(data) {
+        return isVisibleTask(data) && data.completed !== true;
+      }
+
+      async function countActiveTasksInCategory(categoryId) {
+        const listIds =
+          categoryId === "todo" ? [categoryId, "chores"] : [categoryId];
+        let total = 0;
+        for (const listId of listIds) {
+          const q = query(tasksRef, where("listId", "==", listId));
+          const snap = await getDocs(q);
+          total += snap.docs.filter((d) => isActiveOpenTask(d.data())).length;
+        }
+        return total;
       }
 
       async function saveCategoryEditor() {
@@ -2156,10 +2166,10 @@
         categoryEditorDelete.disabled = true;
         setCategoryEditorStatus("Checking tasks…");
         try {
-          const n = await countTasksInCategory(cat.id);
+          const n = await countActiveTasksInCategory(cat.id);
           if (n > 0) {
             setCategoryEditorStatus(
-              `This category has ${n} task(s). Delete or move them first.`,
+              `Cannot delete: ${n} active task(s) still open in this category. Complete or remove them first (completed and hidden tasks are OK).`,
               true,
             );
             return;

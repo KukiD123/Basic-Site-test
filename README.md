@@ -34,7 +34,7 @@ Create a test user with **Create account** on the site, or use Google.
 
 **`lines`** — tasks: `text`, `listId` (category document id; legacy `chores` maps to `todo`), `images` (`[{ path, url, thumbPath, thumbUrl }]`), `createdAt`, `authorId`, `authorEmail`, `completed`, `deleted` (soft hide), `deletedAt`.
 
-**`categories`** — home lists: document id = `listId` on tasks. Fields: `title`, `icon` (app icon key), `titleUpper` (bool), `order` (number), `createdAt`, optional `createdBy`. On first load, if the collection is empty, the app seeds Shopping / TO-DO / BOOKMARKS. Tap a card to open; long-press to edit name or icon or delete (delete is blocked while the category still has visible tasks).
+**`categories`** — home lists: document id = `listId` on tasks. Fields: `title`, `icon` (app icon key), `titleUpper` (bool), `order` (number), `createdAt`, optional `createdBy`. On first load, if the collection is empty, the app seeds Shopping / TO-DO / BOOKMARKS. Tap a card to open; long-press to edit name or icon or delete. Delete is allowed only when the category has no **active** tasks (not completed and not soft-deleted); completed or deleted tasks do not block delete.
 
 **Storage** — path `task-images/{listId}/{taskId}/{fileName}`; rules require approved users; images ≤ 3 MB.
 
