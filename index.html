@@ -359,21 +359,56 @@
         inset: 0;
         background: rgba(0, 0, 0, 0.88);
       }
-      .lightbox-img {
-        position: relative;
-        z-index: 1;
-        max-width: min(100%, 480px);
-        max-height: min(70dvh, 560px);
-        object-fit: contain;
-        border-radius: 12px;
-      }
-      .lightbox-actions {
+      .lightbox-panel {
         position: relative;
         z-index: 1;
         display: flex;
-        gap: 0.5rem;
-        margin-top: 1rem;
+        flex-direction: column;
+        align-items: center;
         width: min(100%, 480px);
+        max-height: 92dvh;
+      }
+      .lightbox-img {
+        max-width: 100%;
+        max-height: min(58dvh, 520px);
+        object-fit: contain;
+        border-radius: 12px;
+      }
+      .lightbox-gallery {
+        display: flex;
+        gap: 0.4rem;
+        margin-top: 0.75rem;
+        padding: 0.35rem 0.15rem;
+        overflow-x: auto;
+        width: 100%;
+        justify-content: center;
+      }
+      .lightbox-gallery[hidden] {
+        display: none !important;
+      }
+      .lightbox-gallery button {
+        padding: 0;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        flex-shrink: 0;
+        line-height: 0;
+      }
+      .lightbox-gallery button.active {
+        border-color: #fff;
+      }
+      .lightbox-gallery img {
+        width: 3rem;
+        height: 3rem;
+        object-fit: cover;
+        border-radius: 6px;
+        display: block;
+      }
+      .lightbox-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.85rem;
+        width: 100%;
       }
       .lightbox-actions button {
         flex: 1;
@@ -503,10 +538,13 @@
 
     <div id="image-lightbox" class="lightbox" hidden>
       <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
-      <img id="lightbox-img" class="lightbox-img" alt="" />
-      <div class="lightbox-actions">
-        <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
-        <button type="button" class="lightbox-delete" id="lightbox-delete">Delete image</button>
+      <div class="lightbox-panel">
+        <img id="lightbox-img" class="lightbox-img" alt="" />
+        <div id="lightbox-gallery" class="lightbox-gallery" hidden></div>
+        <div class="lightbox-actions">
+          <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
+          <button type="button" class="lightbox-delete" id="lightbox-delete">Delete image</button>
+        </div>
       </div>
     </div>
 
@@ -590,6 +628,7 @@
       const lightboxClose = document.getElementById("lightbox-close");
       const lightboxDelete = document.getElementById("lightbox-delete");
       const lightboxBackdrop = document.getElementById("lightbox-backdrop");
+      const lightboxGallery = document.getElementById("lightbox-gallery");
 
       let lightboxTarget = null;
       const container = document.getElementById("tasks");
@@ -852,15 +891,47 @@
         lightbox.hidden = true;
         lightboxTarget = null;
         lightboxImg.src = "";
+        lightboxGallery.textContent = "";
+        lightboxGallery.hidden = true;
       }
 
-      function openLightbox(task, imageIndex) {
+      function renderLightboxGallery(task, activeIndex) {
+        const images = (task.images ?? []).filter((img) => img?.url);
+        lightboxGallery.textContent = "";
+        if (images.length <= 1) {
+          lightboxGallery.hidden = true;
+          return;
+        }
+        lightboxGallery.hidden = false;
+        images.forEach((img, index) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = index === activeIndex ? "active" : "";
+          btn.setAttribute("aria-label", `Image ${index + 1}`);
+          const thumb = document.createElement("img");
+          thumb.src = img.url;
+          thumb.alt = "";
+          btn.appendChild(thumb);
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            showLightboxImage(task, index);
+          });
+          lightboxGallery.appendChild(btn);
+        });
+      }
+
+      function showLightboxImage(task, imageIndex) {
         const images = task.images ?? [];
         const img = images[imageIndex];
         if (!img?.url) return;
         lightboxTarget = { taskId: task.id, imageIndex, path: img.path };
         lightboxImg.src = img.url;
+        renderLightboxGallery(task, imageIndex);
+      }
+
+      function openLightbox(task, imageIndex) {
         lightbox.hidden = false;
+        showLightboxImage(task, imageIndex);
       }
 
       async function deleteImageFromTask() {
@@ -877,8 +948,17 @@
             await deleteObject(ref(storage, removed.path));
           }
           await updateDoc(doc(db, "lines", task.id), { images });
-          closeLightbox();
           await loadTasks();
+          const updated = tasksCache.find((t) => t.id === task.id);
+          if (!updated?.images?.length) {
+            closeLightbox();
+          } else {
+            const nextIndex = Math.min(
+              lightboxTarget.imageIndex,
+              updated.images.length - 1,
+            );
+            showLightboxImage(updated, nextIndex);
+          }
           showTaskStatus("");
         } catch (err) {
           console.error(err);
