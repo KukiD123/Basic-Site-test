@@ -76,15 +76,10 @@
       }
       .topbar-back {
         position: absolute;
-        inset-inline-start: 0.75rem;
+        inset-inline-start: 0.4rem;
         top: 50%;
         transform: translateY(-50%);
-        border: none;
-        background: transparent;
         color: var(--accent);
-        font-size: 0.9rem;
-        padding: 0.35rem 0.5rem;
-        cursor: pointer;
       }
       .topbar-times {
         position: absolute;
@@ -102,7 +97,9 @@
         gap: 0.65rem;
       }
       .category-card {
-        display: block;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
         width: 100%;
         text-align: right;
         padding: 1.1rem 1rem;
@@ -113,7 +110,11 @@
         cursor: pointer;
         box-shadow: none;
       }
-      .category-card span {
+      .category-card__text {
+        flex: 1;
+        min-width: 0;
+      }
+      .category-card__title {
         display: block;
         font-size: 1.15rem;
         font-weight: 600;
@@ -124,6 +125,52 @@
         font-size: 0.85rem;
         color: var(--muted);
         font-weight: 400;
+      }
+      .icon-ui {
+        flex-shrink: 0;
+        display: block;
+        width: 1.35rem;
+        height: 1.35rem;
+        background-color: currentColor;
+        mask-position: center;
+        mask-repeat: no-repeat;
+        mask-size: contain;
+        -webkit-mask-position: center;
+        -webkit-mask-repeat: no-repeat;
+        -webkit-mask-size: contain;
+      }
+      .icon-ui--home {
+        mask-image: url("icons/home.svg");
+        -webkit-mask-image: url("icons/home.svg");
+      }
+      .icon-ui--time {
+        mask-image: url("icons/time.svg");
+        -webkit-mask-image: url("icons/time.svg");
+      }
+      .icon-ui--delete {
+        mask-image: url("icons/delete.svg");
+        -webkit-mask-image: url("icons/delete.svg");
+      }
+      .icon-ui--check {
+        mask-image: url("icons/check.svg");
+        -webkit-mask-image: url("icons/check.svg");
+      }
+      .icon-ui--shopping {
+        mask-image: url("icons/shopping.svg");
+        -webkit-mask-image: url("icons/shopping.svg");
+      }
+      .icon-ui--todo {
+        mask-image: url("icons/todo.svg");
+        -webkit-mask-image: url("icons/todo.svg");
+      }
+      .icon-ui--bookmarks {
+        mask-image: url("icons/bookmarks.svg");
+        -webkit-mask-image: url("icons/bookmarks.svg");
+      }
+      .category-card .icon-ui {
+        width: 1.65rem;
+        height: 1.65rem;
+        color: var(--muted);
       }
       .home-heading {
         margin: 0.25rem 1rem 0.5rem;
@@ -172,13 +219,11 @@
       button.icon {
         color: #9ca3af;
       }
-      button.icon.done .check-stroke {
-        opacity: 0.45;
+      button.icon.done:not(.is-on) {
+        opacity: 0.7;
       }
       button.icon.done.is-on {
         color: #6b7280;
-      }
-      button.icon.done.is-on .check-stroke {
         opacity: 1;
       }
       .screen {
@@ -549,7 +594,13 @@
   <body>
     <div class="app">
       <header class="topbar" id="topbar" hidden>
-        <button type="button" class="topbar-back" id="nav-back" hidden aria-label="Back">Back</button>
+        <button
+          type="button"
+          class="icon topbar-back"
+          id="nav-back"
+          hidden
+          aria-label="Home"
+        ></button>
         <h1 id="topbar-title">KTasks</h1>
         <button
           type="button"
@@ -714,8 +765,9 @@
       const googleProvider = new GoogleAuthProvider();
 
       const CATEGORIES = [
-        { id: "shopping", title: "Shopping", hint: "Groceries and supplies" },
-        { id: "chores", title: "Chores", hint: "Home and errands" },
+        { id: "shopping", title: "Shopping", hint: "Groceries and supplies", icon: "shopping" },
+        { id: "todo", title: "To-Do", hint: "Tasks and errands", icon: "todo" },
+        { id: "bookmarks", title: "Bookmarks", hint: "Links and saves", icon: "bookmarks" },
       ];
 
       const authScreen = document.getElementById("auth-screen");
@@ -766,12 +818,10 @@
       let pendingFiles = [];
       let showTaskTimes = false;
 
-      function iconClock() {
-        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        el.setAttribute("viewBox", "0 0 24 24");
-        el.innerHTML =
-          '<circle cx="12" cy="12" r="9"/>' +
-          '<path d="M12 7v5.2l2.6 1.6"/>';
+      function iconUi(name) {
+        const el = document.createElement("span");
+        el.className = `icon-ui icon-ui--${name}`;
+        el.setAttribute("aria-hidden", "true");
         return el;
       }
 
@@ -802,7 +852,8 @@
         showTaskTimes = false;
       }
 
-      toggleTimes.appendChild(iconClock());
+      toggleTimes.appendChild(iconUi("time"));
+      navBack.appendChild(iconUi("home"));
       syncTimeToggleUi();
 
       attachBtn.innerHTML =
@@ -818,7 +869,11 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "category-card";
-          btn.innerHTML = `<span>${cat.title}</span><small>${cat.hint}</small>`;
+          btn.appendChild(iconUi(cat.icon));
+          const text = document.createElement("span");
+          text.className = "category-card__text";
+          text.innerHTML = `<span class="category-card__title">${cat.title}</span><small>${cat.hint}</small>`;
+          btn.appendChild(text);
           btn.addEventListener("click", () => openCategory(cat.id));
           categoryList.appendChild(btn);
         });
@@ -858,7 +913,9 @@
 
       function taskBelongsToCategory(data, categoryId) {
         const listId = data.listId ?? "shopping";
-        return listId === categoryId;
+        const normalized =
+          listId === "chores" ? "todo" : listId;
+        return normalized === categoryId;
       }
 
       function isVisibleTask(data) {
@@ -897,14 +954,6 @@
         const date = toDate(createdAt);
         if (!date) return "—";
         return `${dateFmt.format(date)} · ${timeFmt.format(date)}`;
-      }
-
-      function iconTrash() {
-        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        el.setAttribute("viewBox", "0 0 24 24");
-        el.innerHTML =
-          '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>';
-        return el;
       }
 
       async function loadImageBitmap(file) {
@@ -1049,15 +1098,6 @@
 
       async function uploadTaskImages(taskId, files) {
         return Promise.all(files.map((raw) => uploadOneTaskImage(taskId, raw)));
-      }
-
-      function iconCheck() {
-        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        el.setAttribute("viewBox", "0 0 24 24");
-        el.innerHTML =
-          '<circle cx="12" cy="12" r="9"/>' +
-          '<path class="check-stroke" d="M8.5 12.2 10.8 14.5 15.5 9.8"/>';
-        return el;
       }
 
       function showAdminStatus(message, isError = false) {
@@ -1243,7 +1283,7 @@
           completeBtn.className =
             "icon done task-side" + (task.completed ? " is-on" : "");
           completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
-          completeBtn.appendChild(iconCheck());
+          completeBtn.appendChild(iconUi("check"));
           completeBtn.addEventListener("click", () => toggleComplete(task));
 
           const body = document.createElement("div");
@@ -1294,7 +1334,7 @@
           deleteBtn.type = "button";
           deleteBtn.className = "icon task-side";
           deleteBtn.setAttribute("aria-label", "Delete task");
-          deleteBtn.appendChild(iconTrash());
+          deleteBtn.appendChild(iconUi("delete"));
           deleteBtn.addEventListener("click", () => openTaskDeleteDialog(task));
 
           row.append(completeBtn, body, deleteBtn);
