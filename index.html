@@ -26,7 +26,7 @@
         --danger: #dc2626;
         --done: #16a34a;
         --nav: #f8f9fa;
-        --composer-h: 4.25rem;
+        --composer-h: 5.5rem;
         --safe-b: env(safe-area-inset-bottom, 0px);
       }
       @media (prefers-color-scheme: dark) {
@@ -271,8 +271,58 @@
       .composer-inner {
         max-width: 480px;
         margin: 0 auto;
+      }
+      .composer-row {
         display: flex;
         gap: 0.5rem;
+        align-items: center;
+      }
+      .composer-attach {
+        width: 2.75rem;
+        height: 2.75rem;
+        flex-shrink: 0;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .composer-attach svg {
+        width: 1.25rem;
+        height: 1.25rem;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.75;
+      }
+      .composer-pending {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-bottom: 0.45rem;
+        min-height: 0;
+      }
+      .composer-pending img {
+        width: 2.75rem;
+        height: 2.75rem;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+      }
+      .task-thumbs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        justify-content: flex-end;
+        margin-top: 0.45rem;
+      }
+      .task-thumbs img {
+        width: 3.25rem;
+        height: 3.25rem;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border);
       }
       .composer input {
         flex: 1;
@@ -357,15 +407,31 @@
 
       <form id="task-form" class="composer" hidden>
         <div class="composer-inner">
-          <input
-            id="task-input"
-            type="text"
-            placeholder="Insert task"
-            autocomplete="off"
-            lang="he"
-            dir="auto"
-          />
-          <button type="submit" class="primary" id="task-submit">Add</button>
+          <div id="composer-pending" class="composer-pending" hidden></div>
+          <div class="composer-row">
+            <button
+              type="button"
+              class="composer-attach"
+              id="task-attach"
+              aria-label="Attach images"
+            ></button>
+            <input
+              id="task-file"
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+            />
+            <input
+              id="task-input"
+              type="text"
+              placeholder="Insert task"
+              autocomplete="off"
+              lang="he"
+              dir="auto"
+            />
+            <button type="submit" class="primary" id="task-submit">Add</button>
+          </div>
         </div>
       </form>
     </div>
@@ -393,6 +459,15 @@
         serverTimestamp,
         Timestamp,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+      import {
+        getStorage,
+        ref,
+        uploadBytes,
+        getDownloadURL,
+      } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+      const MAX_IMAGES_PER_TASK = 8;
+      const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 
       const firebaseConfig = {
         apiKey: "AIzaSyAj7jL_aT20xjCRQ-CEAzIX6p4vOGKcMCE",
@@ -406,6 +481,7 @@
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
+      const storage = getStorage(app);
       const tasksRef = collection(db, "lines");
       const usersRef = collection(db, "users");
       const googleProvider = new GoogleAuthProvider();
@@ -431,6 +507,9 @@
 
       const input = document.getElementById("task-input");
       const submit = document.getElementById("task-submit");
+      const attachBtn = document.getElementById("task-attach");
+      const fileInput = document.getElementById("task-file");
+      const composerPending = document.getElementById("composer-pending");
       const container = document.getElementById("tasks");
       const status = document.getElementById("task-status");
       const tabOpen = document.getElementById("tab-open");
@@ -441,6 +520,10 @@
       let tasksCache = [];
       let listTab = "open";
       let currentCategoryId = null;
+      let pendingFiles = [];
+
+      attachBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
 
       function categoryById(id) {
         return CATEGORIES.find((c) => c.id === id);
@@ -531,6 +614,70 @@
         el.innerHTML =
           '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>';
         return el;
+      }
+
+      async function compressImage(file) {
+        if (!file.type.startsWith("image/")) {
+          throw new Error("Not an image");
+        }
+        if (file.size > MAX_UPLOAD_BYTES) {
+          throw new Error("Image too large (max 3 MB)");
+        }
+        const bitmap = await createImageBitmap(file);
+        const maxSide = 1400;
+        const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+        const width = Math.round(bitmap.width * scale);
+        const height = Math.round(bitmap.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        bitmap.close();
+        const blob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.85),
+        );
+        if (!blob) throw new Error("Could not process image");
+        if (blob.size > MAX_UPLOAD_BYTES) {
+          throw new Error("Image still too large after compressing");
+        }
+        const safeName = (file.name || "photo").replace(/\.[^.]+$/, "") + ".jpg";
+        return new File([blob], safeName, { type: "image/jpeg" });
+      }
+
+      function renderPendingPreviews() {
+        composerPending.textContent = "";
+        composerPending.hidden = pendingFiles.length === 0;
+        pendingFiles.forEach((file, index) => {
+          const img = document.createElement("img");
+          img.src = URL.createObjectURL(file);
+          img.alt = "";
+          img.title = "Tap to remove";
+          img.addEventListener(
+            "click",
+            () => {
+              URL.revokeObjectURL(img.src);
+              pendingFiles.splice(index, 1);
+              renderPendingPreviews();
+            },
+            { once: true },
+          );
+          composerPending.appendChild(img);
+        });
+      }
+
+      async function uploadTaskImages(taskId, files) {
+        const uploaded = [];
+        for (const raw of files) {
+          const file = await compressImage(raw);
+          const name = `${crypto.randomUUID()}.jpg`;
+          const path = `task-images/${currentCategoryId}/${taskId}/${name}`;
+          const storageRef = ref(storage, path);
+          await uploadBytes(storageRef, file, { contentType: "image/jpeg" });
+          const url = await getDownloadURL(storageRef);
+          uploaded.push({ path, url });
+        }
+        return uploaded;
       }
 
       function iconCheck() {
@@ -651,18 +798,36 @@
           const body = document.createElement("div");
           body.className = "task-body";
 
-          const text = document.createElement("p");
-          text.className = "task-text";
-          text.lang = "he";
-          text.dir = "auto";
-          text.textContent = task.text ?? "";
+          if (task.text) {
+            const text = document.createElement("p");
+            text.className = "task-text";
+            text.lang = "he";
+            text.dir = "auto";
+            text.textContent = task.text;
+            body.appendChild(text);
+          }
+
+          const images = Array.isArray(task.images) ? task.images : [];
+          if (images.length > 0) {
+            const thumbs = document.createElement("div");
+            thumbs.className = "task-thumbs";
+            images.forEach((img) => {
+              if (!img?.url) return;
+              const el = document.createElement("img");
+              el.src = img.url;
+              el.alt = "";
+              el.loading = "lazy";
+              thumbs.appendChild(el);
+            });
+            body.appendChild(thumbs);
+          }
 
           const when = document.createElement("time");
           when.className = "task-when";
           when.dateTime = toDate(task.createdAt)?.toISOString() ?? "";
           when.textContent = formatWhen(task.createdAt);
 
-          body.append(text, when);
+          body.appendChild(when);
 
           const deleteBtn = document.createElement("button");
           deleteBtn.type = "button";
@@ -693,13 +858,15 @@
 
       async function addTask() {
         const text = input.value.trim();
-        if (!text || !currentUser) return;
+        if ((!text && pendingFiles.length === 0) || !currentUser) return;
 
         submit.disabled = true;
+        attachBtn.disabled = true;
         showTaskStatus("Saving…");
         try {
-          await addDoc(tasksRef, {
+          const docRef = await addDoc(tasksRef, {
             text,
+            images: [],
             listId: currentCategoryId,
             createdAt: serverTimestamp(),
             authorId: currentUser.uid,
@@ -707,7 +874,17 @@
             completed: false,
             deleted: false,
           });
+
+          if (pendingFiles.length > 0) {
+            showTaskStatus("Uploading images…");
+            const uploaded = await uploadTaskImages(docRef.id, pendingFiles);
+            await updateDoc(docRef, { images: uploaded });
+          }
+
           input.value = "";
+          pendingFiles = [];
+          renderPendingPreviews();
+          fileInput.value = "";
           showTaskStatus("");
           setListTab("open");
           await loadTasks();
@@ -715,9 +892,10 @@
           input.focus({ preventScroll: true });
         } catch (err) {
           console.error(err);
-          showTaskStatus("Could not save.", true);
+          showTaskStatus(err.message ?? "Could not save.", true);
         } finally {
           submit.disabled = false;
+          attachBtn.disabled = false;
         }
       }
 
@@ -816,6 +994,22 @@
       taskForm.addEventListener("submit", (e) => {
         e.preventDefault();
         addTask();
+      });
+
+      attachBtn.addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", () => {
+        const picked = Array.from(fileInput.files ?? []);
+        const room = MAX_IMAGES_PER_TASK - pendingFiles.length;
+        if (room <= 0) {
+          showTaskStatus(`Max ${MAX_IMAGES_PER_TASK} images per task.`, true);
+          fileInput.value = "";
+          return;
+        }
+        pendingFiles.push(...picked.slice(0, room));
+        renderPendingPreviews();
+        fileInput.value = "";
+        showTaskStatus("");
       });
 
       navBack.addEventListener("click", showHome);
