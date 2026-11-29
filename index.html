@@ -61,21 +61,16 @@
       .topbar {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
-        padding: 0.75rem 1rem;
+        justify-content: center;
+        padding: 0.85rem 1rem;
         border-bottom: 1px solid var(--border);
         background: var(--surface);
       }
       .topbar h1 {
         margin: 0;
-        font-size: 1.25rem;
+        font-size: 1.35rem;
         font-weight: 700;
-      }
-      .topbar-actions {
-        display: flex;
-        gap: 0.35rem;
-        flex-shrink: 0;
+        text-align: center;
       }
       button {
         font: inherit;
@@ -94,27 +89,31 @@
         color: #fff;
       }
       button.icon {
-        width: 2.5rem;
-        height: 2.5rem;
+        width: 2.25rem;
+        height: 2.25rem;
         padding: 0;
         display: grid;
         place-items: center;
-        font-size: 1.15rem;
-        border-radius: 999px;
+        border-radius: 8px;
         flex-shrink: 0;
+        background: transparent;
+        border: none;
+        color: var(--muted);
+      }
+      button.icon svg {
+        width: 1.35rem;
+        height: 1.35rem;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       button.icon.done.is-on {
         color: var(--done);
-        border-color: var(--done);
       }
       button.icon.danger {
         color: var(--danger);
-      }
-      button.ghost {
-        border: none;
-        background: transparent;
-        color: var(--accent);
-        padding: 0.35rem 0.5rem;
       }
       .screen {
         flex: 1;
@@ -163,22 +162,26 @@
       }
       .task-item {
         display: flex;
-        align-items: flex-start;
-        gap: 0.5rem;
-        padding: 0.65rem 0.35rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        padding: 0.75rem 0.5rem;
         border-bottom: 1px solid var(--border);
+        max-width: 22rem;
+        margin: 0 auto;
+        width: 100%;
       }
       .task-actions {
         display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        order: 1;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.15rem;
+        flex-shrink: 0;
       }
       .task-body {
         flex: 1;
         min-width: 0;
-        order: 2;
-        text-align: right;
+        text-align: center;
       }
       .task-text {
         margin: 0;
@@ -196,8 +199,7 @@
         margin-top: 0.25rem;
         font-size: 0.8rem;
         color: var(--muted);
-        direction: ltr;
-        text-align: right;
+        text-align: center;
         unicode-bidi: isolate;
       }
       .empty {
@@ -266,9 +268,6 @@
     <div class="app">
       <header class="topbar" id="topbar" hidden>
         <h1>Tasks</h1>
-        <div class="topbar-actions">
-          <button type="button" class="ghost" id="auth-sign-out">Sign out</button>
-        </div>
       </header>
 
       <div id="auth-screen" class="screen center">
@@ -321,7 +320,6 @@
         onAuthStateChanged,
         signInWithPopup,
         GoogleAuthProvider,
-        signOut,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
       import {
         getFirestore,
@@ -378,13 +376,20 @@
       let tasksCache = [];
       let listTab = "open";
 
+      const timeFmt = new Intl.DateTimeFormat("he-IL", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
       const dateFmt = new Intl.DateTimeFormat("he-IL", {
         day: "2-digit",
         month: "2-digit",
         year: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
       });
+      const MS_DAY = 24 * 60 * 60 * 1000;
+
+      function scrollListToTop() {
+        container.scrollTop = 0;
+      }
 
       function toDate(createdAt) {
         if (!createdAt) return null;
@@ -394,7 +399,29 @@
 
       function formatWhen(createdAt) {
         const date = toDate(createdAt);
-        return date ? dateFmt.format(date) : "—";
+        if (!date) return "—";
+        const age = Date.now() - date.getTime();
+        return age < MS_DAY ? timeFmt.format(date) : dateFmt.format(date);
+      }
+
+      function iconTrash() {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("viewBox", "0 0 24 24");
+        el.innerHTML =
+          '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>';
+        return el;
+      }
+
+      function iconCheck(done) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        el.setAttribute("viewBox", "0 0 24 24");
+        if (done) {
+          el.innerHTML =
+            '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>';
+        } else {
+          el.innerHTML = '<circle cx="12" cy="12" r="9"/>';
+        }
+        return el;
       }
 
       function showAdminStatus(message, isError = false) {
@@ -496,22 +523,22 @@
           const actions = document.createElement("div");
           actions.className = "task-actions";
 
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "icon danger";
+          deleteBtn.setAttribute("aria-label", "Delete");
+          deleteBtn.appendChild(iconTrash());
+          deleteBtn.addEventListener("click", () => removeTask(task));
+
           const completeBtn = document.createElement("button");
           completeBtn.type = "button";
           completeBtn.className =
             "icon done" + (task.completed ? " is-on" : "");
           completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
-          completeBtn.textContent = "✓";
+          completeBtn.appendChild(iconCheck(task.completed));
           completeBtn.addEventListener("click", () => toggleComplete(task));
 
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "icon danger";
-          deleteBtn.setAttribute("aria-label", "Delete");
-          deleteBtn.textContent = "🗑";
-          deleteBtn.addEventListener("click", () => removeTask(task));
-
-          actions.append(completeBtn, deleteBtn);
+          actions.append(deleteBtn, completeBtn);
 
           const body = document.createElement("div");
           body.className = "task-body";
@@ -531,6 +558,7 @@
           item.append(actions, body);
           container.appendChild(item);
         });
+        scrollListToTop();
       }
 
       async function loadTasks() {
@@ -562,7 +590,8 @@
           showTaskStatus("");
           setListTab("open");
           await loadTasks();
-          input.focus();
+          scrollListToTop();
+          input.focus({ preventScroll: true });
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not save.", true);
@@ -658,10 +687,6 @@
           showAuthStatus(err.message ?? "Sign-in failed.", true);
         }
       });
-
-      document.getElementById("auth-sign-out").addEventListener("click", () =>
-        signOut(auth),
-      );
 
       taskForm.addEventListener("submit", (e) => {
         e.preventDefault();
