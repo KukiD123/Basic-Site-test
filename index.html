@@ -8,11 +8,11 @@
     />
     <meta name="theme-color" content="#2563eb" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="KTasks" />
+    <meta name="apple-mobile-web-app-title" content="Tasks" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon.svg" />
-    <title>KTasks</title>
+    <title>Tasks</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -631,7 +631,7 @@
           hidden
           aria-label="Home"
         ></button>
-        <h1 id="topbar-title">KTasks</h1>
+        <h1 id="topbar-title">Tasks</h1>
         <button
           type="button"
           class="icon topbar-times"
@@ -643,7 +643,7 @@
       </header>
 
       <div id="auth-screen" class="screen center">
-        <h1>KTasks</h1>
+        <h1>Tasks</h1>
         <p class="status">Sign in with Google. New users need admin approval.</p>
         <button type="button" class="primary" id="auth-google">Sign in with Google</button>
         <p id="auth-status" class="status" hidden></p>
@@ -930,7 +930,7 @@
         homeScreen.hidden = false;
         listScreen.hidden = true;
         taskForm.hidden = true;
-        topbarTitle.textContent = "KTasks";
+        topbarTitle.textContent = "Tasks";
         navBack.hidden = true;
         syncTimeToggleUi();
         syncComposerHeight();

@@ -1,6 +1,6 @@
 {
-  "name": "KTasks",
-  "short_name": "KTasks",
+  "name": "Tasks",
+  "short_name": "Tasks",
   "description": "Shared tasks",
   "start_url": "./",
   "display": "standalone",
