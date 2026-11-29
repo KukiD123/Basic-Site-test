@@ -32,7 +32,9 @@ Create a test user with **Create account** on the site, or use Google.
 
 ## Firestore (tasks + user approval)
 
-**`lines`** — tasks: `text`, `listId` (`shopping` | `todo` | `bookmarks`; legacy `chores` maps to `todo`), `images` (`[{ path, url, thumbPath, thumbUrl }]`), `createdAt`, `authorId`, `authorEmail`, `completed`, `deleted` (soft hide), `deletedAt`.
+**`lines`** — tasks: `text`, `listId` (category document id; legacy `chores` maps to `todo`), `images` (`[{ path, url, thumbPath, thumbUrl }]`), `createdAt`, `authorId`, `authorEmail`, `completed`, `deleted` (soft hide), `deletedAt`.
+
+**`categories`** — home lists: document id = `listId` on tasks. Fields: `title`, `icon` (app icon key), `titleUpper` (bool), `order` (number), `createdAt`, optional `createdBy`. On first load, if the collection is empty, the app seeds Shopping / TO-DO / BOOKMARKS. Tap a card to open; long-press to edit name or icon or delete (delete is blocked while the category still has visible tasks).
 
 **Storage** — path `task-images/{listId}/{taskId}/{fileName}`; rules require approved users; images ≤ 3 MB.
 
@@ -72,6 +74,10 @@ service cloud.firestore {
     }
 
     match /lines/{lineId} {
+      allow read, create, update, delete: if isApproved();
+    }
+
+    match /categories/{categoryId} {
       allow read, create, update, delete: if isApproved();
     }
   }

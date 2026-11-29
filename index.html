@@ -47,6 +47,8 @@
         --type-caption: 13px;
         --figma-thumb: #d9d9d9;
         --figma-pill: rgba(217, 217, 217, 0.54);
+        --figma-home-card: #fbfbfb;
+        --figma-add-blue: #0084ff;
         --figma-field-border: #e8e8e8;
         --figma-placeholder: #919191;
         --select-blue: #2563eb;
@@ -138,62 +140,152 @@
         color: var(--text);
       }
       #home-screen.screen {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        flex: 1;
         padding-top: var(--below-header-gap);
-        padding-bottom: calc(1rem + var(--safe-b));
+        padding-bottom: 0;
+      }
+      .home-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
       }
       .categories {
-        padding: 1rem;
+        flex: 1;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 10px 19px 16px;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
+        gap: 18px 22px;
         margin: 0;
         width: 100%;
         box-sizing: border-box;
         align-content: start;
       }
-      .categories .category-card:nth-child(1) {
-        grid-row: 1;
-        grid-column: 1;
-      }
-      .categories .category-card:nth-child(2) {
-        grid-row: 1;
-        grid-column: 2;
-      }
-      .categories .category-card:nth-child(3) {
-        grid-row: 2;
-        grid-column: 2;
-      }
       button.category-card {
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         width: 100%;
         aspect-ratio: 1;
         height: auto;
-        padding: 1.15rem 0.75rem 1rem;
+        padding: 24px 10px 16px;
         border: none;
         border-radius: 4px;
-        background: var(--surface);
-        color: var(--text);
+        background: var(--figma-home-card);
+        color: #000;
         box-shadow: none;
-        font-weight: 500;
+        font-weight: 400;
+        touch-action: manipulation;
       }
       button.category-card:active {
         opacity: 0.88;
       }
+      .category-card__icon-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 0;
+      }
       .category-card__title {
         display: block;
-        margin-top: 0.85rem;
-        font-size: var(--type-ui);
-        font-weight: 500;
+        margin: 0;
+        font-size: 12px;
+        font-weight: 400;
         text-align: center;
-        line-height: 1.25;
+        line-height: normal;
+        color: #000;
       }
       .category-card__title.is-upper {
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        font-size: 0.82rem;
+        letter-spacing: 0.02em;
+      }
+      .home-add-category {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 8px auto calc(18px + var(--safe-b));
+        padding: 10px 14px;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: var(--figma-add-blue);
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: normal;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .home-add-category__icon {
+        width: 24px;
+        height: 24px;
+        display: block;
+        flex-shrink: 0;
+      }
+      .category-field {
+        width: 100%;
+        margin-bottom: 0.85rem;
+      }
+      .category-field label {
+        display: block;
+        margin-bottom: 0.35rem;
+        font-size: var(--type-caption);
+        color: var(--muted);
+      }
+      .category-field input[type="text"] {
+        width: 100%;
+        padding: 0.55rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: var(--type-ui);
+        font-family: inherit;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .category-field--row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .category-field--row label {
+        margin: 0;
+        font-size: var(--type-ui);
+        color: var(--text);
+      }
+      .category-icon-picker {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.45rem;
+      }
+      .category-icon-picker button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1;
+        padding: 0.35rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: #000;
+      }
+      .category-icon-picker button.is-picked {
+        border-color: var(--figma-add-blue);
+        box-shadow: 0 0 0 1px var(--figma-add-blue);
+      }
+      .category-icon-picker .icon-ui {
+        width: 1.5rem;
+        height: 1.5rem;
       }
       .icon-ui {
         flex-shrink: 0;
@@ -260,10 +352,14 @@
         mask-image: url("icons/figma-checklist.svg");
         -webkit-mask-image: url("icons/figma-checklist.svg");
       }
+      .icon-ui--add {
+        mask-image: url("icons/figma-add.svg");
+        -webkit-mask-image: url("icons/figma-add.svg");
+      }
       .category-card .icon-ui {
-        width: clamp(2.75rem, 22vw, 4.25rem);
-        height: clamp(2.75rem, 22vw, 4.25rem);
-        color: var(--text);
+        width: clamp(3.25rem, 24vw, 4.5rem);
+        height: clamp(3.25rem, 24vw, 4.5rem);
+        color: #000;
       }
       button {
         font: inherit;
@@ -937,6 +1033,9 @@
         color: var(--muted);
         line-height: 1.4;
       }
+      .confirm-dialog__hint.error {
+        color: var(--danger);
+      }
       .confirm-dialog__actions {
         display: flex;
         flex-direction: column;
@@ -1092,7 +1191,19 @@
           <p id="admin-status" class="status" hidden></p>
           <div id="pending-users"></div>
         </div>
-        <div id="category-list" class="categories"></div>
+        <div class="home-body">
+          <div id="category-list" class="categories"></div>
+          <button type="button" id="home-add-category" class="home-add-category">
+            <img
+              class="home-add-category__icon"
+              src="icons/figma-add.svg"
+              width="24"
+              height="24"
+              alt=""
+            />
+            <span>Add category</span>
+          </button>
+        </div>
       </div>
 
       <div id="list-screen" class="screen" hidden>
@@ -1160,6 +1271,46 @@
       <button type="button" class="icon done" id="floater-complete" aria-label="Toggle completed"></button>
       <button type="button" class="icon" id="floater-edit" aria-label="Edit"></button>
       <button type="button" class="icon" id="floater-delete" aria-label="Delete"></button>
+    </div>
+
+    <div id="category-editor-dialog" class="confirm-dialog" hidden>
+      <div class="confirm-dialog__backdrop" id="category-editor-backdrop"></div>
+      <div
+        class="confirm-dialog__panel category-editor-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="category-editor-title"
+      >
+        <h2 id="category-editor-title">Add category</h2>
+        <p id="category-editor-status" class="confirm-dialog__hint" hidden></p>
+        <div class="category-field">
+          <label for="category-name-input">Name</label>
+          <input
+            id="category-name-input"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            placeholder="Category name"
+          />
+        </div>
+        <div class="category-field category-field--row">
+          <label for="category-upper-toggle">ALL CAPS label</label>
+          <input id="category-upper-toggle" type="checkbox" />
+        </div>
+        <div class="category-field">
+          <label>Icon</label>
+          <div id="category-icon-picker" class="category-icon-picker"></div>
+        </div>
+        <div class="confirm-dialog__actions">
+          <button type="button" id="category-editor-save" class="primary-soft">
+            Save
+          </button>
+          <button type="button" id="category-editor-delete" class="danger" hidden>
+            Delete category
+          </button>
+          <button type="button" id="category-editor-cancel">Cancel</button>
+        </div>
+      </div>
     </div>
 
     <div id="task-delete-dialog" class="confirm-dialog" hidden>
@@ -1250,12 +1401,42 @@
       const storage = getStorage(app);
       const tasksRef = collection(db, "lines");
       const usersRef = collection(db, "users");
+      const categoriesRef = collection(db, "categories");
       const googleProvider = new GoogleAuthProvider();
 
-      const CATEGORIES = [
-        { id: "shopping", title: "Shopping", icon: "shopping" },
-        { id: "todo", title: "To-Do", icon: "todo", titleClass: "is-upper" },
-        { id: "bookmarks", title: "Bookmarks", icon: "bookmarks", titleClass: "is-upper" },
+      const DEFAULT_CATEGORIES = [
+        {
+          id: "shopping",
+          title: "Shopping",
+          icon: "shopping",
+          titleUpper: false,
+          order: 0,
+        },
+        {
+          id: "todo",
+          title: "TO-DO",
+          icon: "todo",
+          titleUpper: true,
+          order: 1,
+        },
+        {
+          id: "bookmarks",
+          title: "BOOKMARKS",
+          icon: "bookmarks",
+          titleUpper: true,
+          order: 2,
+        },
+      ];
+
+      const CATEGORY_ICON_OPTIONS = [
+        "shopping",
+        "todo",
+        "bookmarks",
+        "tasks-tab",
+        "home",
+        "time",
+        "check",
+        "attach",
       ];
 
       const pendingScreen = document.getElementById("pending-screen");
@@ -1269,6 +1450,31 @@
       const toggleTimes = document.getElementById("toggle-times");
       const SHOW_TIMES_KEY = "ktasks-show-times";
       const categoryList = document.getElementById("category-list");
+      const homeAddCategory = document.getElementById("home-add-category");
+      const categoryEditorDialog = document.getElementById(
+        "category-editor-dialog",
+      );
+      const categoryEditorBackdrop = document.getElementById(
+        "category-editor-backdrop",
+      );
+      const categoryEditorTitle = document.getElementById(
+        "category-editor-title",
+      );
+      const categoryEditorStatus = document.getElementById(
+        "category-editor-status",
+      );
+      const categoryNameInput = document.getElementById("category-name-input");
+      const categoryUpperToggle = document.getElementById(
+        "category-upper-toggle",
+      );
+      const categoryIconPicker = document.getElementById("category-icon-picker");
+      const categoryEditorSave = document.getElementById("category-editor-save");
+      const categoryEditorDelete = document.getElementById(
+        "category-editor-delete",
+      );
+      const categoryEditorCancel = document.getElementById(
+        "category-editor-cancel",
+      );
       const taskForm = document.getElementById("task-form");
       const authStatus = document.getElementById("auth-status");
       const adminSection = document.getElementById("admin-section");
@@ -1357,6 +1563,12 @@
       const busyTaskIds = new Set();
       let editingTaskId = null;
       let tasksUnsub = null;
+      let categoriesCache = [];
+      let categoriesUnsub = null;
+      let categoriesSeedAttempted = false;
+      let categoryEditorTarget = null;
+      let categoryEditorIcon = "shopping";
+      const CATEGORY_LONG_PRESS_MS = 520;
 
       const authBoot = document.getElementById("auth-boot");
       const authScreen = document.getElementById("auth-screen");
@@ -1681,24 +1893,285 @@
       attachBtn.appendChild(iconUi("attach"));
 
       function categoryById(id) {
-        return CATEGORIES.find((c) => c.id === id);
+        return categoriesCache.find((c) => c.id === id);
+      }
+
+      function sortedCategories() {
+        return [...categoriesCache].sort(
+          (a, b) => (a.order ?? 0) - (b.order ?? 0),
+        );
+      }
+
+      function displayCategoryTitle(cat) {
+        if (!cat) return "Tasks";
+        return cat.titleUpper ? cat.title.toUpperCase() : cat.title;
+      }
+
+      function slugCategoryId(title) {
+        const base =
+          title
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "") || "category";
+        if (!categoriesCache.some((c) => c.id === base)) return base;
+        let n = 2;
+        while (categoriesCache.some((c) => c.id === `${base}-${n}`)) n += 1;
+        return `${base}-${n}`;
+      }
+
+      async function seedDefaultCategoriesIfNeeded() {
+        if (categoriesSeedAttempted) return;
+        categoriesSeedAttempted = true;
+        try {
+          await Promise.all(
+            DEFAULT_CATEGORIES.map((cat) =>
+              setDoc(doc(db, "categories", cat.id), {
+                title: cat.title,
+                icon: cat.icon,
+                titleUpper: cat.titleUpper,
+                order: cat.order,
+                createdAt: serverTimestamp(),
+              }),
+            ),
+          );
+        } catch (err) {
+          categoriesSeedAttempted = false;
+          console.error(err);
+        }
+      }
+
+      function stopCategoriesListener() {
+        if (categoriesUnsub) {
+          categoriesUnsub();
+          categoriesUnsub = null;
+        }
+        categoriesCache = [];
+        categoriesSeedAttempted = false;
+      }
+
+      function applyCategoriesSnapshot(docs) {
+        categoriesCache = docs.map((d) => ({
+          id: d.id,
+          title: d.data().title ?? d.id,
+          icon: d.data().icon ?? "todo",
+          titleUpper: Boolean(d.data().titleUpper),
+          order: Number(d.data().order ?? 0),
+        }));
+        if (!homeScreen.hidden) renderCategories();
+        if (currentCategoryId && !categoryById(currentCategoryId)) {
+          showHome();
+        } else if (currentCategoryId && !listScreen.hidden) {
+          topbarTitle.textContent = displayCategoryTitle(
+            categoryById(currentCategoryId),
+          );
+        }
+      }
+
+      function startCategoriesListener() {
+        if (categoriesUnsub) return;
+        categoriesUnsub = onSnapshot(
+          categoriesRef,
+          async (snap) => {
+            if (snap.empty) {
+              categoriesCache = [];
+              if (!homeScreen.hidden) renderCategories();
+              await seedDefaultCategoriesIfNeeded();
+              return;
+            }
+            applyCategoriesSnapshot(snap.docs);
+          },
+          async (err) => {
+            console.error(err);
+            if (categoriesCache.length === 0) {
+              categoriesCache = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
+              if (!homeScreen.hidden) renderCategories();
+            }
+            categoryEditorStatus.textContent =
+              "Categories sync failed. Check Firestore rules for /categories.";
+            categoryEditorStatus.hidden = false;
+            categoryEditorStatus.classList.add("error");
+          },
+        );
+      }
+
+      function bindLongPress(el, onLongPress) {
+        let timer = null;
+        let startX = 0;
+        let startY = 0;
+        const clear = () => {
+          if (timer) clearTimeout(timer);
+          timer = null;
+        };
+        el.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          clear();
+          timer = setTimeout(() => {
+            timer = null;
+            el.dataset.suppressClick = "1";
+            onLongPress();
+          }, CATEGORY_LONG_PRESS_MS);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (!timer) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 14) clear();
+        });
+        el.addEventListener("pointerup", clear);
+        el.addEventListener("pointercancel", clear);
+        el.addEventListener("pointerleave", clear);
       }
 
       function renderCategories() {
         categoryList.textContent = "";
-        CATEGORIES.forEach((cat) => {
+        const cats = sortedCategories();
+        if (!cats.length) {
+          const empty = document.createElement("p");
+          empty.className = "status";
+          empty.style.gridColumn = "1 / -1";
+          empty.textContent = "No categories yet. Tap Add category below.";
+          categoryList.appendChild(empty);
+          return;
+        }
+        cats.forEach((cat) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "category-card";
-          btn.appendChild(iconUi(cat.icon));
+          const iconWrap = document.createElement("div");
+          iconWrap.className = "category-card__icon-wrap";
+          iconWrap.appendChild(iconUi(cat.icon));
+          btn.appendChild(iconWrap);
           const title = document.createElement("span");
           title.className =
-            "category-card__title" + (cat.titleClass ? ` ${cat.titleClass}` : "");
-          title.textContent = cat.title;
+            "category-card__title" + (cat.titleUpper ? " is-upper" : "");
+          title.textContent = cat.titleUpper ? cat.title.toUpperCase() : cat.title;
           btn.appendChild(title);
-          btn.addEventListener("click", () => openCategory(cat.id));
+          btn.addEventListener("click", () => {
+            if (btn.dataset.suppressClick === "1") {
+              btn.dataset.suppressClick = "";
+              return;
+            }
+            openCategory(cat.id);
+          });
+          bindLongPress(btn, () => openCategoryEditor(cat));
           categoryList.appendChild(btn);
         });
+      }
+
+      function setCategoryEditorStatus(message, isError = false) {
+        categoryEditorStatus.textContent = message;
+        categoryEditorStatus.hidden = !message;
+        categoryEditorStatus.classList.toggle("error", isError);
+      }
+
+      function renderCategoryIconPicker(picked) {
+        categoryIconPicker.textContent = "";
+        categoryEditorIcon = picked;
+        CATEGORY_ICON_OPTIONS.forEach((iconId) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.classList.toggle("is-picked", iconId === picked);
+          btn.setAttribute("aria-label", iconId);
+          btn.appendChild(iconUi(iconId));
+          btn.addEventListener("click", () => {
+            renderCategoryIconPicker(iconId);
+          });
+          categoryIconPicker.appendChild(btn);
+        });
+      }
+
+      function closeCategoryEditor() {
+        categoryEditorDialog.hidden = true;
+        categoryEditorTarget = null;
+        setCategoryEditorStatus("");
+        categoryNameInput.value = "";
+      }
+
+      function openCategoryEditor(cat) {
+        categoryEditorTarget = cat;
+        categoryEditorTitle.textContent = cat ? "Edit category" : "Add category";
+        categoryEditorDelete.hidden = !cat;
+        setCategoryEditorStatus("");
+        categoryNameInput.value = cat?.title ?? "";
+        categoryUpperToggle.checked = Boolean(cat?.titleUpper);
+        renderCategoryIconPicker(cat?.icon ?? "shopping");
+        categoryEditorDialog.hidden = false;
+        categoryNameInput.focus();
+      }
+
+      async function countTasksInCategory(categoryId) {
+        const q = query(tasksRef, where("listId", "==", categoryId));
+        const snap = await getDocs(q);
+        return snap.docs.filter((d) => isVisibleTask(d.data())).length;
+      }
+
+      async function saveCategoryEditor() {
+        const title = categoryNameInput.value.trim();
+        if (!title) {
+          setCategoryEditorStatus("Enter a category name.", true);
+          return;
+        }
+        const payload = {
+          title,
+          icon: categoryEditorIcon,
+          titleUpper: categoryUpperToggle.checked,
+        };
+        categoryEditorSave.disabled = true;
+        setCategoryEditorStatus("Saving…");
+        try {
+          if (categoryEditorTarget) {
+            await updateDoc(doc(db, "categories", categoryEditorTarget.id), payload);
+          } else {
+            const id = slugCategoryId(title);
+            const order = categoriesCache.length
+              ? Math.max(...categoriesCache.map((c) => c.order ?? 0)) + 1
+              : 0;
+            await setDoc(doc(db, "categories", id), {
+              ...payload,
+              order,
+              createdAt: serverTimestamp(),
+              createdBy: currentUser?.uid ?? null,
+            });
+          }
+          closeCategoryEditor();
+        } catch (err) {
+          console.error(err);
+          setCategoryEditorStatus("Could not save category.", true);
+        } finally {
+          categoryEditorSave.disabled = false;
+        }
+      }
+
+      async function deleteCategoryFromEditor() {
+        if (!categoryEditorTarget) return;
+        const cat = categoryEditorTarget;
+        if (
+          !confirm(
+            `Delete “${displayCategoryTitle(cat)}”? This cannot be undone.`,
+          )
+        ) {
+          return;
+        }
+        categoryEditorDelete.disabled = true;
+        setCategoryEditorStatus("Checking tasks…");
+        try {
+          const n = await countTasksInCategory(cat.id);
+          if (n > 0) {
+            setCategoryEditorStatus(
+              `This category has ${n} task(s). Delete or move them first.`,
+              true,
+            );
+            return;
+          }
+          await deleteDoc(doc(db, "categories", cat.id));
+          closeCategoryEditor();
+        } catch (err) {
+          console.error(err);
+          setCategoryEditorStatus("Could not delete category.", true);
+        } finally {
+          categoryEditorDelete.disabled = false;
+        }
       }
 
       function showHome() {
@@ -1719,6 +2192,7 @@
         tasksCache = [];
         container.textContent = "";
         showTaskStatus("");
+        renderCategories();
       }
 
       function openCategory(id) {
@@ -1730,7 +2204,7 @@
         taskForm.hidden = false;
         listNav.hidden = false;
         appRoot.classList.add("is-list");
-        topbarTitle.textContent = cat?.title ?? "Tasks";
+        topbarTitle.textContent = displayCategoryTitle(cat);
         topbarTitle.classList.remove("is-home");
         syncTimeToggleUi();
         resizeTaskInput();
@@ -2536,6 +3010,8 @@
 
       function showSignedOut() {
         stopTasksListener();
+        stopCategoriesListener();
+        closeCategoryEditor();
         editingTaskId = null;
         currentUser = null;
         userProfile = null;
@@ -2576,7 +3052,7 @@
           }
 
           if (userProfile.approved) {
-            renderCategories();
+            startCategoriesListener();
             showHome();
           } else {
             pendingScreen.hidden = false;
@@ -2677,6 +3153,12 @@
       });
 
       navBack.addEventListener("click", showHome);
+
+      homeAddCategory.addEventListener("click", () => openCategoryEditor(null));
+      categoryEditorSave.addEventListener("click", saveCategoryEditor);
+      categoryEditorDelete.addEventListener("click", deleteCategoryFromEditor);
+      categoryEditorCancel.addEventListener("click", closeCategoryEditor);
+      categoryEditorBackdrop.addEventListener("click", closeCategoryEditor);
 
       toggleTimes.addEventListener("click", () => {
         setShowTaskTimes(!showTaskTimes);
