@@ -261,6 +261,59 @@
       .status.error {
         color: var(--danger);
       }
+      .spinner {
+        width: 1.65rem;
+        height: 1.65rem;
+        border: 2px solid #ececec;
+        border-top-color: #cdcdcd;
+        border-radius: 50%;
+        animation: ktasks-spin 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+      .spinner--lg {
+        width: 2.25rem;
+        height: 2.25rem;
+        border-width: 3px;
+      }
+      @keyframes ktasks-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .auth-boot {
+        gap: 0;
+      }
+      .auth-screen__signin {
+        min-height: 2.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .auth-screen__signin .spinner {
+        margin: 0.55rem auto;
+      }
+      .list-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+      }
+      .list-loading[hidden] {
+        display: none !important;
+      }
+      .task-card.is-busy {
+        pointer-events: none;
+      }
+      .task-card__busy {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: rgba(251, 251, 251, 0.82);
+      }
       .tabs {
         display: flex;
         border-bottom: 1px solid var(--border);
@@ -291,6 +344,7 @@
         gap: 0.65rem;
       }
       .task-card {
+        position: relative;
         background: #fbfbfb;
         border: none;
         border-radius: 14px;
@@ -642,10 +696,19 @@
         ></button>
       </header>
 
-      <div id="auth-screen" class="screen center">
+      <div id="auth-boot" class="screen center auth-boot" aria-live="polite">
+        <div class="spinner spinner--lg" role="status" aria-label="Loading"></div>
+      </div>
+
+      <div id="auth-screen" class="screen center" hidden>
         <h1>Tasks</h1>
         <p class="status">Sign in with Google. New users need admin approval.</p>
-        <button type="button" class="primary" id="auth-google">Sign in with Google</button>
+        <div class="auth-screen__signin">
+          <button type="button" class="primary" id="auth-google">
+            Sign in with Google
+          </button>
+          <div id="auth-signin-spinner" class="spinner" hidden role="status" aria-label="Signing in"></div>
+        </div>
         <p id="auth-status" class="status" hidden></p>
       </div>
 
@@ -670,6 +733,9 @@
         </nav>
 
         <p id="task-status" class="status" hidden></p>
+        <div id="list-loading" class="list-loading" hidden>
+          <div class="spinner spinner--lg" role="status" aria-label="Loading tasks"></div>
+        </div>
         <div id="tasks" class="list"></div>
       </div>
 
@@ -799,7 +865,6 @@
         { id: "bookmarks", title: "Bookmarks", icon: "bookmarks", titleClass: "is-upper" },
       ];
 
-      const authScreen = document.getElementById("auth-screen");
       const pendingScreen = document.getElementById("pending-screen");
       const homeScreen = document.getElementById("home-screen");
       const listScreen = document.getElementById("list-screen");
@@ -862,6 +927,37 @@
       let currentCategoryId = null;
       let pendingFiles = [];
       let showTaskTimes = false;
+      const busyTaskIds = new Set();
+
+      const authBoot = document.getElementById("auth-boot");
+      const authScreen = document.getElementById("auth-screen");
+      const authGoogle = document.getElementById("auth-google");
+      const authSigninSpinner = document.getElementById("auth-signin-spinner");
+      const listLoading = document.getElementById("list-loading");
+
+      function createSpinner(large = false) {
+        const el = document.createElement("div");
+        el.className = "spinner" + (large ? " spinner--lg" : "");
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-label", "Loading");
+        return el;
+      }
+
+      function setTaskBusy(taskId, busy) {
+        if (busy) busyTaskIds.add(taskId);
+        else busyTaskIds.delete(taskId);
+      }
+
+      function setListLoading(show) {
+        listLoading.hidden = !show;
+        container.hidden = show;
+      }
+
+      function setAuthSigningIn(busy) {
+        authGoogle.hidden = busy;
+        authSigninSpinner.hidden = !busy;
+        authGoogle.disabled = busy;
+      }
 
       function iconUi(name) {
         const el = document.createElement("span");
@@ -951,13 +1047,13 @@
         resizeTaskInput();
         syncComposerHeight();
         setListTab("open");
-        showTaskStatus("Loading…");
+        setListLoading(true);
         loadTasks()
-          .then(() => showTaskStatus(""))
           .catch((err) => {
             console.error(err);
             showTaskStatus("Could not load.", true);
-          });
+          })
+          .finally(() => setListLoading(false));
       }
 
       function taskBelongsToCategory(data, categoryId) {
@@ -1323,7 +1419,12 @@
 
         filtered.forEach((task) => {
           const card = document.createElement("article");
-          card.className = "task-card" + (task.completed ? " is-done" : "");
+          const busy = busyTaskIds.has(task.id);
+          card.className =
+            "task-card" +
+            (task.completed ? " is-done" : "") +
+            (busy ? " is-busy" : "");
+          card.dataset.taskId = task.id;
 
           const row = document.createElement("div");
           row.className = "task-card__main";
@@ -1389,6 +1490,12 @@
 
           row.append(completeBtn, body, deleteBtn);
           card.appendChild(row);
+          if (busy) {
+            const overlay = document.createElement("div");
+            overlay.className = "task-card__busy";
+            overlay.appendChild(createSpinner(false));
+            card.appendChild(overlay);
+          }
           container.appendChild(card);
         });
         scrollListToTop();
@@ -1484,44 +1591,63 @@
       }
 
       async function toggleComplete(task) {
-        showTaskStatus("Updating…");
+        if (busyTaskIds.has(task.id)) return;
+        setTaskBusy(task.id, true);
+        render();
+        const nextCompleted = !task.completed;
         try {
           await updateDoc(doc(db, "lines", task.id), {
-            completed: !task.completed,
+            completed: nextCompleted,
           });
-          showTaskStatus("");
-          await loadTasks();
+          const idx = tasksCache.findIndex((t) => t.id === task.id);
+          if (idx >= 0) {
+            tasksCache[idx] = { ...tasksCache[idx], completed: nextCompleted };
+          }
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not update.", true);
+        } finally {
+          setTaskBusy(task.id, false);
+          render();
         }
       }
 
       async function hideTaskFromList(task) {
-        showTaskStatus("Removing…");
+        if (busyTaskIds.has(task.id)) return;
+        setTaskBusy(task.id, true);
+        render();
         try {
           await updateDoc(doc(db, "lines", task.id), {
             deleted: true,
             deletedAt: serverTimestamp(),
           });
-          showTaskStatus("");
-          await loadTasks();
+          const idx = tasksCache.findIndex((t) => t.id === task.id);
+          if (idx >= 0) {
+            tasksCache[idx] = { ...tasksCache[idx], deleted: true };
+          }
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not remove.", true);
+        } finally {
+          setTaskBusy(task.id, false);
+          render();
         }
       }
 
       async function removeTaskPermanently(task) {
-        showTaskStatus("Deleting permanently…");
+        if (busyTaskIds.has(task.id)) return;
+        setTaskBusy(task.id, true);
+        render();
         try {
           await deleteAllTaskImages(task);
           await deleteDoc(doc(db, "lines", task.id));
-          showTaskStatus("");
-          await loadTasks();
+          tasksCache = tasksCache.filter((t) => t.id !== task.id);
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not delete permanently.", true);
+        } finally {
+          setTaskBusy(task.id, false);
+          render();
         }
       }
 
@@ -1554,9 +1680,7 @@
         topbar.hidden = false;
 
         try {
-          showAuthStatus("Checking access…");
           userProfile = await ensureUserProfile(user);
-          showAuthStatus("");
 
           if (userProfile.isAdmin) {
             adminSection.hidden = false;
@@ -1577,13 +1701,16 @@
         }
       }
 
-      document.getElementById("auth-google").addEventListener("click", async () => {
-        showAuthStatus("Opening Google…");
+      authGoogle.addEventListener("click", async () => {
+        showAuthStatus("");
+        setAuthSigningIn(true);
         try {
           await signInWithPopup(auth, googleProvider);
         } catch (err) {
           console.error(err);
           showAuthStatus(err.message ?? "Sign-in failed.", true);
+        } finally {
+          setAuthSigningIn(false);
         }
       });
 
@@ -1660,9 +1787,14 @@
       tabOpen.addEventListener("click", () => setListTab("open"));
       tabClosed.addEventListener("click", () => setListTab("closed"));
 
-      onAuthStateChanged(auth, (user) => {
-        if (user) setSignedIn(user);
-        else showSignedOut();
+      onAuthStateChanged(auth, async (user) => {
+        try {
+          if (user) await setSignedIn(user);
+          else showSignedOut();
+        } finally {
+          authBoot.hidden = true;
+          setAuthSigningIn(false);
+        }
       });
 
       resizeTaskInput();
