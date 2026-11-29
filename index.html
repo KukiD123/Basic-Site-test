@@ -457,12 +457,54 @@
       .task-card.is-editing .task-card__main {
         align-items: flex-start;
       }
-      .task-actions {
+      .task-card.is-selected {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+      .task-floater {
+        position: fixed;
+        left: 50%;
+        z-index: 150;
+        transform: translateX(-50%);
+        bottom: calc(var(--composer-h) + var(--safe-b) + 0.65rem);
         display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
+        align-items: center;
+        gap: 0.15rem;
+        padding: 0.35rem 0.55rem;
+        background: #fbfbfb;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.14);
+        max-width: calc(100% - 1.5rem);
+      }
+      .task-floater[hidden] {
+        display: none !important;
+      }
+      .task-floater__count {
+        font-size: 0.72rem;
+        color: var(--muted);
+        padding: 0 0.35rem;
+        min-width: 3.25rem;
+        text-align: center;
         flex-shrink: 0;
-        align-self: center;
+      }
+      .task-floater button.icon {
+        width: 2.65rem;
+        height: 2.65rem;
+      }
+      .task-floater button.icon:disabled {
+        opacity: 0.35;
+      }
+      .task-floater-close {
+        font-size: 0.8rem;
+        padding: 0 0.55rem;
+        min-width: auto;
+        width: auto;
+        height: 2.25rem;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
       }
       .empty {
         padding: 2.5rem 1rem;
@@ -856,6 +898,14 @@
       </form>
     </div>
 
+    <div id="task-floater" class="task-floater" hidden>
+      <button type="button" class="icon" id="floater-edit" aria-label="Edit"></button>
+      <button type="button" class="icon" id="floater-delete" aria-label="Delete"></button>
+      <span id="floater-count" class="task-floater__count"></span>
+      <button type="button" class="icon done" id="floater-complete" aria-label="Toggle completed"></button>
+      <button type="button" class="task-floater-close" id="floater-close">Done</button>
+    </div>
+
     <div id="task-delete-dialog" class="confirm-dialog" hidden>
       <div class="confirm-dialog__backdrop" id="task-delete-backdrop"></div>
       <div
@@ -1002,7 +1052,8 @@
       const taskDeletePermanent = document.getElementById("task-delete-permanent");
 
       let lightboxTarget = null;
-      let pendingDeleteTask = null;
+      let pendingDeleteTasks = [];
+      const selectedTaskIds = new Set();
       const container = document.getElementById("tasks");
       const status = document.getElementById("task-status");
       const tabOpen = document.getElementById("tab-open");
@@ -1025,6 +1076,12 @@
       const authGoogle = document.getElementById("auth-google");
       const authSigninSpinner = document.getElementById("auth-signin-spinner");
       const listLoading = document.getElementById("list-loading");
+      const taskFloater = document.getElementById("task-floater");
+      const floaterEdit = document.getElementById("floater-edit");
+      const floaterDelete = document.getElementById("floater-delete");
+      const floaterComplete = document.getElementById("floater-complete");
+      const floaterClose = document.getElementById("floater-close");
+      const floaterCount = document.getElementById("floater-count");
 
       function createSpinner(large = false) {
         const el = document.createElement("div");
@@ -1110,7 +1167,41 @@
       const LONG_PRESS_MS = 450;
       const LONG_PRESS_MOVE_PX = 14;
 
-      function bindLongPressEdit(el, task) {
+      function clearSelection() {
+        selectedTaskIds.clear();
+        syncSelectionUi();
+      }
+
+      function syncSelectionUi() {
+        const n = selectedTaskIds.size;
+        taskFloater.hidden = n === 0 || editingTaskId !== null;
+        floaterEdit.disabled = n !== 1;
+        floaterCount.textContent = n === 1 ? "1" : String(n);
+        const onOpenTab = listTab === "open";
+        floaterComplete.setAttribute(
+          "aria-label",
+          onOpenTab ? "Mark completed" : "Reopen",
+        );
+        floaterComplete.classList.toggle("is-on", !onOpenTab);
+      }
+
+      function startSelection(task) {
+        if (editingTaskId || busyTaskIds.has(task.id)) return;
+        selectedTaskIds.clear();
+        selectedTaskIds.add(task.id);
+        syncSelectionUi();
+        render();
+      }
+
+      function toggleTaskSelection(taskId) {
+        if (selectedTaskIds.has(taskId)) selectedTaskIds.delete(taskId);
+        else selectedTaskIds.add(taskId);
+        if (selectedTaskIds.size === 0) clearSelection();
+        else syncSelectionUi();
+        render();
+      }
+
+      function bindTaskSelection(card, body, task) {
         let timer = null;
         let startX = 0;
         let startY = 0;
@@ -1122,8 +1213,11 @@
           }
         };
 
-        el.addEventListener("pointerdown", (e) => {
+        const inSelection = () => selectedTaskIds.size > 0;
+
+        body.addEventListener("pointerdown", (e) => {
           if (editingTaskId || busyTaskIds.has(task.id)) return;
+          if (inSelection()) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
           if (e.target.closest("button, a, input, textarea, label")) return;
           startX = e.clientX;
@@ -1131,11 +1225,11 @@
           clearTimer();
           timer = setTimeout(() => {
             timer = null;
-            beginEditTask(task);
+            startSelection(task);
           }, LONG_PRESS_MS);
         });
 
-        el.addEventListener("pointermove", (e) => {
+        body.addEventListener("pointermove", (e) => {
           if (timer === null) return;
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
@@ -1144,14 +1238,22 @@
           }
         });
 
-        el.addEventListener("pointerup", clearTimer);
-        el.addEventListener("pointercancel", clearTimer);
-        el.addEventListener("pointerleave", clearTimer);
-        el.addEventListener("contextmenu", (e) => e.preventDefault());
+        body.addEventListener("pointerup", clearTimer);
+        body.addEventListener("pointercancel", clearTimer);
+        body.addEventListener("pointerleave", clearTimer);
+        body.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        card.addEventListener("click", (e) => {
+          if (!inSelection()) return;
+          if (e.target.closest("button.done")) return;
+          e.preventDefault();
+          toggleTaskSelection(task.id);
+        });
       }
 
       function beginEditTask(task) {
         if (busyTaskIds.has(task.id)) return;
+        clearSelection();
         revokeEditPendingPreviews();
         editPendingFiles = [];
         editFileInput.value = "";
@@ -1315,6 +1417,7 @@
 
       function showHome() {
         stopTasksListener();
+        clearSelection();
         cancelEditTask();
         setListLoading(false);
         currentCategoryId = null;
@@ -1331,6 +1434,7 @@
       }
 
       function openCategory(id) {
+        clearSelection();
         currentCategoryId = id;
         const cat = categoryById(id);
         homeScreen.hidden = true;
@@ -1449,14 +1553,63 @@
         await Promise.all(images.map((img) => deleteImageFiles(img)));
       }
 
-      function openTaskDeleteDialog(task) {
-        pendingDeleteTask = task;
+      function openTaskDeleteDialog(tasks) {
+        pendingDeleteTasks = Array.isArray(tasks) ? tasks : [tasks];
         taskDeleteDialog.hidden = false;
       }
 
       function closeTaskDeleteDialog() {
-        pendingDeleteTask = null;
+        pendingDeleteTasks = [];
         taskDeleteDialog.hidden = true;
+      }
+
+      async function completeSelectedTasks() {
+        if (selectedTaskIds.size === 0) return;
+        const markComplete = listTab === "open";
+        const ids = [...selectedTaskIds];
+        clearSelection();
+        render();
+        await Promise.all(
+          ids.map(async (id) => {
+            const task = tasksCache.find((t) => t.id === id);
+            if (!task || busyTaskIds.has(id)) return;
+            if (markComplete && task.completed) return;
+            if (!markComplete && !task.completed) return;
+            setTaskBusy(id, true);
+            render();
+            try {
+              await updateDoc(doc(db, "lines", id), {
+                completed: markComplete,
+              });
+            } catch (err) {
+              console.error(err);
+              showTaskStatus("Could not update.", true);
+            } finally {
+              setTaskBusy(id, false);
+              render();
+            }
+          }),
+        );
+      }
+
+      function runFloaterEdit() {
+        if (selectedTaskIds.size !== 1) return;
+        const id = [...selectedTaskIds][0];
+        const task = tasksCache.find((t) => t.id === id);
+        if (!task) return;
+        clearSelection();
+        render();
+        beginEditTask(task);
+      }
+
+      function runFloaterDelete() {
+        const tasks = [...selectedTaskIds]
+          .map((id) => tasksCache.find((t) => t.id === id))
+          .filter(Boolean);
+        if (tasks.length === 0) return;
+        clearSelection();
+        render();
+        openTaskDeleteDialog(tasks);
       }
 
       async function makeThumbPreviewUrl(file) {
@@ -1609,6 +1762,7 @@
         listTab = tab;
         tabOpen.classList.toggle("active", tab === "open");
         tabClosed.classList.toggle("active", tab === "closed");
+        clearSelection();
         render();
       }
 
@@ -1697,6 +1851,10 @@
             (listTab === "open" ? !t.completed : t.completed),
         );
         container.textContent = "";
+        for (const id of [...selectedTaskIds]) {
+          if (!filtered.some((t) => t.id === id)) selectedTaskIds.delete(id);
+        }
+        syncSelectionUi();
 
         if (filtered.length === 0) {
           const empty = document.createElement("p");
@@ -1711,11 +1869,13 @@
           const card = document.createElement("article");
           const busy = busyTaskIds.has(task.id);
           const isEditing = editingTaskId === task.id;
+          const isSelected = selectedTaskIds.has(task.id);
           card.className =
             "task-card" +
             (task.completed ? " is-done" : "") +
             (busy ? " is-busy" : "") +
-            (isEditing ? " is-editing" : "");
+            (isEditing ? " is-editing" : "") +
+            (isSelected ? " is-selected" : "");
           card.dataset.taskId = task.id;
 
           const row = document.createElement("div");
@@ -1733,7 +1893,7 @@
           body.className = "task-card__content";
           if (!isEditing) {
             body.classList.add("is-editable");
-            bindLongPressEdit(body, task);
+            bindTaskSelection(card, body, task);
           }
 
           if (isEditing) {
@@ -1801,7 +1961,14 @@
               el.fetchPriority = index === 0 ? "high" : "auto";
               markThumbLoaded(el);
               btn.appendChild(el);
-              btn.addEventListener("click", () => openLightbox(task, index));
+              btn.addEventListener("click", (e) => {
+                if (selectedTaskIds.size > 0) {
+                  e.preventDefault();
+                  toggleTaskSelection(task.id);
+                  return;
+                }
+                openLightbox(task, index);
+              });
               thumbs.appendChild(btn);
             });
             body.appendChild(thumbs);
@@ -1815,14 +1982,7 @@
             body.appendChild(when);
           }
 
-          const deleteBtn = document.createElement("button");
-          deleteBtn.type = "button";
-          deleteBtn.className = "icon task-side";
-          deleteBtn.setAttribute("aria-label", "Delete task");
-          deleteBtn.appendChild(iconUi("delete"));
-          deleteBtn.addEventListener("click", () => openTaskDeleteDialog(task));
-
-          row.append(completeBtn, body, deleteBtn);
+          row.append(completeBtn, body);
           card.appendChild(row);
           if (busy) {
             const overlay = document.createElement("div");
@@ -2054,15 +2214,26 @@
 
       taskDeleteCancel.addEventListener("click", closeTaskDeleteDialog);
       taskDeleteBackdrop.addEventListener("click", closeTaskDeleteDialog);
+      floaterEdit.appendChild(iconUi("edit"));
+      floaterDelete.appendChild(iconUi("delete"));
+      floaterComplete.appendChild(iconUi("check"));
+      floaterEdit.addEventListener("click", runFloaterEdit);
+      floaterDelete.addEventListener("click", runFloaterDelete);
+      floaterComplete.addEventListener("click", completeSelectedTasks);
+      floaterClose.addEventListener("click", () => {
+        clearSelection();
+        render();
+      });
+
       taskDeleteHide.addEventListener("click", async () => {
-        const task = pendingDeleteTask;
+        const tasks = [...pendingDeleteTasks];
         closeTaskDeleteDialog();
-        if (task) await hideTaskFromList(task);
+        for (const task of tasks) await hideTaskFromList(task);
       });
       taskDeletePermanent.addEventListener("click", async () => {
-        const task = pendingDeleteTask;
+        const tasks = [...pendingDeleteTasks];
         closeTaskDeleteDialog();
-        if (task) await removeTaskPermanently(task);
+        for (const task of tasks) await removeTaskPermanently(task);
       });
 
       editFileInput.addEventListener("change", () => {
