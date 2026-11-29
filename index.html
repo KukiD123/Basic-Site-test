@@ -436,6 +436,19 @@
         border: 1px solid var(--border);
         color: var(--text);
       }
+      .task-edit-attach-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+        justify-content: flex-end;
+        margin-top: 0.45rem;
+        width: 100%;
+      }
+      .task-edit-pending {
+        margin-top: 0.45rem;
+        justify-content: flex-end;
+      }
       .task-card.is-editing .task-card__main {
         align-items: flex-start;
       }
@@ -737,6 +750,13 @@
     </style>
   </head>
   <body>
+    <input
+      id="task-edit-file"
+      type="file"
+      accept="image/*"
+      multiple
+      hidden
+    />
     <div class="app">
       <header class="topbar" id="topbar" hidden>
         <button
@@ -962,6 +982,7 @@
       const submit = document.getElementById("task-submit");
       const attachBtn = document.getElementById("task-attach");
       const fileInput = document.getElementById("task-file");
+      const editFileInput = document.getElementById("task-edit-file");
       const composerPending = document.getElementById("composer-pending");
       const lightbox = document.getElementById("image-lightbox");
       const lightboxImg = document.getElementById("lightbox-img");
@@ -988,6 +1009,7 @@
       let listTab = "open";
       let currentCategoryId = null;
       let pendingFiles = [];
+      let editPendingFiles = [];
       let showTaskTimes = false;
       const busyTaskIds = new Set();
       let editingTaskId = null;
@@ -1070,8 +1092,21 @@
         el.style.height = `${el.scrollHeight}px`;
       }
 
+      function revokeEditPendingPreviews() {
+        editPendingFiles.forEach((item) => {
+          if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        });
+      }
+
+      function countTaskImages(task) {
+        return (task.images ?? []).filter((img) => img?.url).length;
+      }
+
       function beginEditTask(task) {
         if (busyTaskIds.has(task.id)) return;
+        revokeEditPendingPreviews();
+        editPendingFiles = [];
+        editFileInput.value = "";
         editingTaskId = task.id;
         render();
         queueMicrotask(() => {
@@ -1088,30 +1123,79 @@
       }
 
       function cancelEditTask() {
+        revokeEditPendingPreviews();
+        editPendingFiles = [];
+        editFileInput.value = "";
         editingTaskId = null;
         render();
       }
 
-      async function saveTaskText(task, text) {
+      function appendEditPendingPreviews(container) {
+        if (editPendingFiles.length === 0) return;
+        const wrap = document.createElement("div");
+        wrap.className = "task-edit-pending composer-pending";
+        editPendingFiles.forEach((item, index) => {
+          const img = document.createElement("img");
+          img.src = item.previewUrl ?? "";
+          img.alt = "";
+          img.title = item.previewUrl ? "Tap to remove" : "Preparing…";
+          if (item.previewUrl) {
+            img.addEventListener(
+              "click",
+              () => {
+                URL.revokeObjectURL(item.previewUrl);
+                editPendingFiles.splice(index, 1);
+                render();
+              },
+              { once: true },
+            );
+          }
+          wrap.appendChild(img);
+        });
+        container.appendChild(wrap);
+      }
+
+      async function saveTaskEdit(task, text) {
         const trimmed = text.trim();
-        const hasImages = (task.images ?? []).some((img) => img?.url);
+        const existingImages = task.images ?? [];
+        const hasImages =
+          countTaskImages(task) > 0 || editPendingFiles.length > 0;
         if (!trimmed && !hasImages) {
           showTaskStatus("Task needs text or an image.", true);
           return;
         }
-        if (trimmed === (task.text ?? "").trim()) {
-          editingTaskId = null;
-          render();
+        const textChanged = trimmed !== (task.text ?? "").trim();
+        const hasUploads = editPendingFiles.length > 0;
+        if (!textChanged && !hasUploads) {
+          cancelEditTask();
           return;
         }
+
+        const filesToUpload = editPendingFiles.map((p) => p.file);
+        const previewUrlsToRevoke = editPendingFiles
+          .map((p) => p.previewUrl)
+          .filter(Boolean);
+        editPendingFiles = [];
+        editFileInput.value = "";
         editingTaskId = null;
         setTaskBusy(task.id, true);
         render();
         try {
-          await updateDoc(doc(db, "lines", task.id), { text: trimmed });
+          let patch = {};
+          if (hasUploads) {
+            showTaskStatus("Uploading images…");
+            const uploaded = await uploadTaskImages(task.id, filesToUpload);
+            patch.images = [...existingImages, ...uploaded];
+          }
+          if (textChanged) patch.text = trimmed;
+          if (Object.keys(patch).length > 0) {
+            await updateDoc(doc(db, "lines", task.id), patch);
+          }
+          showTaskStatus("");
+          previewUrlsToRevoke.forEach((u) => URL.revokeObjectURL(u));
         } catch (err) {
           console.error(err);
-          showTaskStatus("Could not save.", true);
+          showTaskStatus(err.message ?? "Could not save.", true);
           editingTaskId = task.id;
         } finally {
           setTaskBusy(task.id, false);
@@ -1183,7 +1267,7 @@
 
       function showHome() {
         stopTasksListener();
-        editingTaskId = null;
+        cancelEditTask();
         setListLoading(false);
         currentCategoryId = null;
         homeScreen.hidden = false;
@@ -1622,7 +1706,20 @@
             saveBtn.type = "button";
             saveBtn.className = "task-edit-save primary";
             saveBtn.textContent = "Save";
-            saveBtn.addEventListener("click", () => saveTaskText(task, ta.value));
+            saveBtn.addEventListener("click", () => saveTaskEdit(task, ta.value));
+            appendEditPendingPreviews(body);
+
+            const attachRow = document.createElement("div");
+            attachRow.className = "task-edit-attach-row";
+            const attach = document.createElement("button");
+            attach.type = "button";
+            attach.className = "composer-attach task-edit-attach";
+            attach.setAttribute("aria-label", "Attach images");
+            attach.innerHTML = attachBtn.innerHTML;
+            attach.addEventListener("click", () => editFileInput.click());
+            attachRow.appendChild(attach);
+            body.appendChild(attachRow);
+
             editBar.append(cancelBtn, saveBtn);
             body.appendChild(editBar);
           } else if (task.text) {
@@ -1926,6 +2023,47 @@
         const task = pendingDeleteTask;
         closeTaskDeleteDialog();
         if (task) await removeTaskPermanently(task);
+      });
+
+      editFileInput.addEventListener("change", () => {
+        if (!editingTaskId) {
+          editFileInput.value = "";
+          return;
+        }
+        const task = tasksCache.find((t) => t.id === editingTaskId);
+        if (!task) return;
+        const picked = Array.from(editFileInput.files ?? []);
+        const room =
+          MAX_IMAGES_PER_TASK -
+          countTaskImages(task) -
+          editPendingFiles.length;
+        if (room <= 0) {
+          showTaskStatus(`Max ${MAX_IMAGES_PER_TASK} images per task.`, true);
+          editFileInput.value = "";
+          return;
+        }
+        const batch = picked.slice(0, room);
+        editPendingFiles.push(...batch.map((file) => ({ file, previewUrl: null })));
+        editFileInput.value = "";
+        showTaskStatus("");
+        render();
+        batch.forEach((file, offset) => {
+          const slot = editPendingFiles.length - batch.length + offset;
+          makeThumbPreviewUrl(file)
+            .then((previewUrl) => {
+              const item = editPendingFiles[slot];
+              if (!item || item.file !== file) {
+                URL.revokeObjectURL(previewUrl);
+                return;
+              }
+              item.previewUrl = previewUrl;
+              if (editingTaskId === task.id) render();
+            })
+            .catch((err) => {
+              console.error(err);
+              showTaskStatus(err.message ?? "Could not preview image.", true);
+            });
+        });
       });
 
       fileInput.addEventListener("change", () => {
