@@ -414,6 +414,31 @@
         outline: 2px solid var(--accent);
         outline-offset: 1px;
       }
+      .task-edit-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        justify-content: flex-end;
+        margin-top: 0.5rem;
+        width: 100%;
+      }
+      .task-edit-actions button {
+        min-height: 2.5rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.95rem;
+        border-radius: 8px;
+      }
+      .task-edit-save {
+        border: none;
+      }
+      .task-edit-cancel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+      }
+      .task-card.is-editing .task-card__main {
+        align-items: flex-start;
+      }
       .task-actions {
         display: flex;
         flex-direction: column;
@@ -1514,7 +1539,9 @@
         try {
           await deleteImageFiles(removed);
           await updateDoc(doc(db, "lines", task.id), { images });
-          const updated = tasksCache.find((t) => t.id === task.id);
+          const idx = tasksCache.findIndex((t) => t.id === task.id);
+          if (idx >= 0) tasksCache[idx] = { ...tasksCache[idx], images };
+          const updated = tasksCache[idx];
           if (!updated?.images?.length) {
             closeLightbox();
           } else {
@@ -1551,10 +1578,12 @@
         filtered.forEach((task) => {
           const card = document.createElement("article");
           const busy = busyTaskIds.has(task.id);
+          const isEditing = editingTaskId === task.id;
           card.className =
             "task-card" +
             (task.completed ? " is-done" : "") +
-            (busy ? " is-busy" : "");
+            (busy ? " is-busy" : "") +
+            (isEditing ? " is-editing" : "");
           card.dataset.taskId = task.id;
 
           const row = document.createElement("div");
@@ -1571,27 +1600,31 @@
           const body = document.createElement("div");
           body.className = "task-card__content";
 
-          if (editingTaskId === task.id) {
+          if (isEditing) {
             const ta = document.createElement("textarea");
             ta.className = "task-edit";
             ta.lang = "he";
             ta.dir = "auto";
-            ta.rows = 1;
+            ta.rows = 2;
             ta.value = task.text ?? "";
+            ta.setAttribute("enterkeyhint", "enter");
             ta.addEventListener("input", () => resizeTaskEdit(ta));
-            ta.addEventListener("keydown", (e) => {
-              if (e.key === "Escape") {
-                e.preventDefault();
-                cancelEditTask();
-              } else if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                saveTaskText(task, ta.value);
-              }
-            });
-            ta.addEventListener("blur", () => {
-              if (editingTaskId === task.id) saveTaskText(task, ta.value);
-            });
             body.appendChild(ta);
+
+            const editBar = document.createElement("div");
+            editBar.className = "task-edit-actions";
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "task-edit-cancel";
+            cancelBtn.textContent = "Cancel";
+            cancelBtn.addEventListener("click", () => cancelEditTask());
+            const saveBtn = document.createElement("button");
+            saveBtn.type = "button";
+            saveBtn.className = "task-edit-save primary";
+            saveBtn.textContent = "Save";
+            saveBtn.addEventListener("click", () => saveTaskText(task, ta.value));
+            editBar.append(cancelBtn, saveBtn);
+            body.appendChild(editBar);
           } else if (task.text) {
             const text = document.createElement("p");
             text.className = "task-text";
