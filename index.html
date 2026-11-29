@@ -112,8 +112,14 @@
       button.icon {
         color: #9ca3af;
       }
+      button.icon.done .check-stroke {
+        opacity: 0.45;
+      }
       button.icon.done.is-on {
         color: #6b7280;
+      }
+      button.icon.done.is-on .check-stroke {
+        opacity: 1;
       }
       .screen {
         flex: 1;
@@ -407,15 +413,12 @@
         return el;
       }
 
-      function iconCheck(done) {
+      function iconCheck() {
         const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         el.setAttribute("viewBox", "0 0 24 24");
-        if (done) {
-          el.innerHTML =
-            '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>';
-        } else {
-          el.innerHTML = '<circle cx="12" cy="12" r="9"/>';
-        }
+        el.innerHTML =
+          '<circle cx="12" cy="12" r="9"/>' +
+          '<path class="check-stroke" d="M8.5 12.2 10.8 14.5 15.5 9.8"/>';
         return el;
       }
 
@@ -520,7 +523,7 @@
           completeBtn.className =
             "icon done task-side" + (task.completed ? " is-on" : "");
           completeBtn.setAttribute("aria-label", task.completed ? "Reopen" : "Complete");
-          completeBtn.appendChild(iconCheck(task.completed));
+          completeBtn.appendChild(iconCheck());
           completeBtn.addEventListener("click", () => toggleComplete(task));
 
           const body = document.createElement("div");
