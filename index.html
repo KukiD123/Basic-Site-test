@@ -331,7 +331,7 @@
       .composer-row {
         display: flex;
         gap: 0.5rem;
-        align-items: center;
+        align-items: flex-end;
       }
       .composer-attach {
         width: 2.75rem;
@@ -544,8 +544,20 @@
       .composer-row #task-input {
         flex: 1;
         min-width: 0;
+        min-height: 2.75rem;
+        max-height: min(40dvh, 14rem);
+        resize: none;
+        overflow-y: auto;
+        line-height: 1.4;
+        field-sizing: content;
       }
-      .composer input {
+      @supports not (field-sizing: content) {
+        .composer-row #task-input {
+          height: 2.75rem;
+        }
+      }
+      .composer input,
+      .composer textarea {
         padding: 0.75rem 0.85rem;
         font-size: 1rem;
         border: 1px solid var(--border);
@@ -554,8 +566,10 @@
         color: var(--text);
         text-align: right;
         unicode-bidi: plaintext;
+        font: inherit;
       }
-      .composer input:focus {
+      .composer input:focus,
+      .composer textarea:focus {
         outline: 2px solid var(--accent);
         outline-offset: 1px;
       }
@@ -655,14 +669,14 @@
               multiple
               hidden
             />
-            <input
+            <textarea
               id="task-input"
-              type="text"
+              rows="1"
               placeholder="Insert task"
               autocomplete="off"
               lang="he"
               dir="auto"
-            />
+            ></textarea>
             <button type="submit" class="primary" id="task-submit">Add</button>
           </div>
         </div>
@@ -781,6 +795,22 @@
       const adminStatus = document.getElementById("admin-status");
 
       const input = document.getElementById("task-input");
+      const MIN_INPUT_H = 44;
+
+      function syncComposerHeight() {
+        const root = document.documentElement;
+        const h = taskForm.hidden ? 0 : taskForm.getBoundingClientRect().height;
+        root.style.setProperty("--composer-h", h ? `${Math.ceil(h)}px` : "5.5rem");
+      }
+
+      function resizeTaskInput() {
+        if (!CSS.supports("field-sizing", "content")) {
+          input.style.height = "auto";
+          const next = Math.max(MIN_INPUT_H, input.scrollHeight);
+          input.style.height = `${next}px`;
+        }
+        syncComposerHeight();
+      }
       const submit = document.getElementById("task-submit");
       const attachBtn = document.getElementById("task-attach");
       const fileInput = document.getElementById("task-file");
@@ -881,6 +911,7 @@
         topbarTitle.textContent = "KTasks";
         navBack.hidden = true;
         syncTimeToggleUi();
+        syncComposerHeight();
         tasksCache = [];
         container.textContent = "";
         showTaskStatus("");
@@ -895,6 +926,8 @@
         topbarTitle.textContent = cat?.title ?? "Tasks";
         navBack.hidden = false;
         syncTimeToggleUi();
+        resizeTaskInput();
+        syncComposerHeight();
         setListTab("open");
         showTaskStatus("Loading…");
         loadTasks()
@@ -1071,6 +1104,7 @@
           }
           composerPending.appendChild(img);
         });
+        syncComposerHeight();
       }
 
       async function uploadOneTaskImage(taskId, raw) {
@@ -1377,6 +1411,7 @@
           });
 
           input.value = "";
+          resizeTaskInput();
           fileInput.value = "";
           setListTab("open");
 
@@ -1530,6 +1565,14 @@
         }
       });
 
+      input.addEventListener("input", resizeTaskInput);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          taskForm.requestSubmit();
+        }
+      });
+
       taskForm.addEventListener("submit", (e) => {
         e.preventDefault();
         addTask();
@@ -1599,6 +1642,8 @@
         if (user) setSignedIn(user);
         else showSignedOut();
       });
+
+      resizeTaskInput();
     </script>
   </body>
 </html>
