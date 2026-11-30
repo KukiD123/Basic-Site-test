@@ -3416,16 +3416,12 @@
       let pendingSharedContent = null;
       let shareContentWaiting = false;
 
-      function handleSharedContent() {
+      function captureSharedParams() {
         const params = new URLSearchParams(window.location.search);
         const sharedText = params.get("text") || "";
         const sharedUrl = params.get("url") || "";
         const sharedTitle = params.get("title") || "";
-        if (!sharedText && !sharedUrl) return;
-        if (categoriesCache.length === 0) {
-          shareContentWaiting = true;
-          return;
-        }
+        if (!sharedText && !sharedUrl) return null;
         let content = "";
         if (sharedTitle && sharedUrl) {
           content = `${sharedTitle} ${sharedUrl}`;
@@ -3434,8 +3430,19 @@
         } else {
           content = sharedText;
         }
-        pendingSharedContent = content.trim();
-        window.history.replaceState({}, "", window.location.pathname);
+        return content.trim();
+      }
+
+      const capturedShareContent = captureSharedParams();
+
+      function handleSharedContent() {
+        if (!capturedShareContent) return;
+        if (categoriesCache.length === 0) {
+          shareContentWaiting = true;
+          return;
+        }
+        if (pendingSharedContent) return;
+        pendingSharedContent = capturedShareContent;
         showShareCategoryDialog();
       }
 
