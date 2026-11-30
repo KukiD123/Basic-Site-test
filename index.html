@@ -646,6 +646,14 @@
       .task-lead-thumb__badge:empty {
         display: none;
       }
+      .task-lead-thumb--link {
+        border: 1px solid var(--border);
+        background: var(--bg-secondary);
+      }
+      .task-lead-thumb--link img {
+        object-fit: contain;
+        padding: 2px;
+      }
       .task-card__thumb-spacer {
         flex-shrink: 0;
         width: 39px;
@@ -1390,6 +1398,10 @@
         getDownloadURL,
         deleteObject,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+      import {
+        getFunctions,
+        httpsCallable,
+      } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
 
       const MAX_IMAGES_PER_TASK = 8;
       const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
@@ -1407,6 +1419,8 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
       const storage = getStorage(app);
+      const functions = getFunctions(app);
+      const linkPreviewFn = httpsCallable(functions, "linkPreview");
       const tasksRef = collection(db, "lines");
       const usersRef = collection(db, "users");
       const categoriesRef = collection(db, "categories");
@@ -1847,6 +1861,11 @@
           if (textChanged) patch.text = trimmed;
           if (Object.keys(patch).length > 0) {
             await updateDoc(doc(db, "lines", task.id), patch);
+          }
+          if (textChanged && TASK_URL_RE.test(trimmed)) {
+            linkPreviewFn({ taskId: task.id, text: trimmed }).catch((err) =>
+              console.warn("linkPreview error:", err)
+            );
           }
           showTaskStatus("");
           previewUrlsToRevoke.forEach((u) => URL.revokeObjectURL(u));
@@ -2916,6 +2935,27 @@
               openLightbox(task, 0);
             });
             leadThumb = btn;
+          } else if (task.linkPreview && (task.linkPreview.image || task.linkPreview.icon)) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "task-lead-thumb task-lead-thumb--link";
+            btn.setAttribute("aria-label", task.linkPreview.title || "Open link");
+            const el = document.createElement("img");
+            el.src = task.linkPreview.image || task.linkPreview.icon;
+            el.alt = "";
+            el.loading = "eager";
+            el.decoding = "async";
+            markThumbLoaded(el);
+            btn.appendChild(el);
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (selectedTaskIds.size > 0) {
+                toggleTaskSelection(task.id);
+                return;
+              }
+              window.open(task.linkPreview.url, "_blank", "noopener,noreferrer");
+            });
+            leadThumb = btn;
           }
 
           if (showTaskTimes) {
@@ -3011,6 +3051,12 @@
             showTaskStatus("Uploading images…");
             const uploaded = await uploadTaskImages(docRef.id, filesToUpload);
             await updateDoc(docRef, { images: uploaded });
+          }
+
+          if (text && TASK_URL_RE.test(text)) {
+            linkPreviewFn({ taskId: docRef.id, text }).catch((err) =>
+              console.warn("linkPreview error:", err)
+            );
           }
 
           showTaskStatus("");
