@@ -101,22 +101,22 @@
         min-height: 3rem;
         padding: calc(0.85rem + var(--safe-t)) 20px 0.4rem;
         border-bottom: none;
-        background: var(--figma-bar);
+        background: transparent;
         box-sizing: border-box;
         direction: ltr;
       }
-      .topbar::after {
-        content: "";
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        height: calc(12px + 36px);
+      .top-bg {
+        position: fixed;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(100%, var(--figma-frame));
+        height: calc(var(--topbar-h) + 12px + 36px + 1px);
         background: var(--figma-bar);
-        z-index: -1;
+        z-index: 89;
       }
-      .topbar.is-home::after {
-        display: none;
+      .top-bg[hidden] {
+        display: none !important;
       }
       .topbar-leading {
         display: inline-flex;
@@ -152,9 +152,6 @@
         text-transform: none;
         letter-spacing: -0.02em;
         font-size: 1.5rem;
-      }
-      .topbar.is-home {
-        background: transparent;
       }
       .topbar.is-home .topbar-trailing {
         display: none;
@@ -576,7 +573,7 @@
         left: 50%;
         transform: translateX(-50%);
         top: calc(var(--topbar-h) + 12px);
-        z-index: 90;
+        z-index: 101;
         width: min(100%, var(--figma-frame));
         height: 36px;
         display: flex;
@@ -1263,6 +1260,7 @@
       hidden
     />
     <div class="app" id="app-root">
+      <div class="top-bg" id="top-bg" hidden></div>
       <header class="topbar" id="topbar" hidden>
         <div class="topbar-leading" id="topbar-leading" hidden>
           <button
@@ -1593,6 +1591,7 @@
       const listScreen = document.getElementById("list-screen");
       const appRoot = document.getElementById("app-root");
       const topbar = document.getElementById("topbar");
+      const topBg = document.getElementById("top-bg");
       const topbarTitle = document.getElementById("topbar-title");
       const topbarLeading = document.getElementById("topbar-leading");
       const navBack = document.getElementById("nav-back");
@@ -2414,6 +2413,7 @@
         topbarTitle.textContent = "Syncer";
         topbarTitle.classList.add("is-home");
         topbar.classList.add("is-home");
+        topBg.hidden = true;
         if (pushState && window.history.state?.view !== "home") {
           window.history.pushState({ view: "home" }, "", window.location.pathname);
         }
@@ -2439,6 +2439,7 @@
         topbarTitle.textContent = displayCategoryTitle(cat);
         topbarTitle.classList.remove("is-home");
         topbar.classList.remove("is-home");
+        topBg.hidden = false;
         if (pushState) {
           window.history.pushState({ view: "category", categoryId: id }, "");
         }
