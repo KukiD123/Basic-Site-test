@@ -35,6 +35,36 @@ function extractFirstUrl(text) {
   }
 }
 
+function getYouTubeVideoId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "youtu.be") {
+      return u.pathname.slice(1).split("/")[0];
+    }
+    if (u.hostname.includes("youtube.com")) {
+      if (u.pathname === "/watch") {
+        return u.searchParams.get("v");
+      }
+      if (u.pathname.startsWith("/embed/") || u.pathname.startsWith("/v/")) {
+        return u.pathname.split("/")[2];
+      }
+      if (u.pathname.startsWith("/shorts/")) {
+        return u.pathname.split("/")[2];
+      }
+    }
+  } catch {}
+  return null;
+}
+
+function getYouTubePreview(url, videoId) {
+  return {
+    url,
+    image: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+    icon: "https://www.youtube.com/favicon.ico",
+    title: "YouTube video",
+  };
+}
+
 async function fetchPreview(url) {
   try {
     const res = await fetchWithTimeout(url, {
@@ -125,7 +155,10 @@ exports.linkPreview = functions.https.onCall(
       return { taskId, linkPreview: null };
     }
 
-    const preview = await fetchPreview(url);
+    const youtubeId = getYouTubeVideoId(url);
+    const preview = youtubeId
+      ? getYouTubePreview(url, youtubeId)
+      : await fetchPreview(url);
 
     await db.collection("lines").doc(taskId).update({
       linkPreview: preview,
