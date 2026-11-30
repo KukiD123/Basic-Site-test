@@ -1,16 +1,16 @@
 {
-  "name": "Tasks",
-  "short_name": "Tasks",
-  "description": "Shared tasks",
+  "name": "Syncer",
+  "short_name": "Syncer",
+  "description": "Sync and manage tasks",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f4f5f7",
-  "theme_color": "#2563eb",
+  "theme_color": "#AC00E5",
   "lang": "en",
   "dir": "rtl",
   "icons": [
     {
-      "src": "icons/icon.svg",
+      "src": "icons/syncer.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
