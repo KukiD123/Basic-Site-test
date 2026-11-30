@@ -673,6 +673,14 @@
         word-break: break-word;
         unicode-bidi: plaintext;
       }
+      .task-text__link {
+        color: var(--figma-add-blue);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+      .task-card.is-done .task-text__link {
+        color: var(--figma-add-blue);
+      }
       .task-card.is-done .task-text {
         text-decoration: line-through;
         opacity: 0.55;
@@ -2270,6 +2278,57 @@
         return `${dateFmt.format(date)} · ${timeFmt.format(date)}`;
       }
 
+      const TASK_URL_RE =
+        /(\bhttps?:\/\/[^\s<>"']+[^\s<>"'.,;:!?\])]|\bwww\.[^\s<>"']+[^\s<>"'.,;:!?\])])/gi;
+
+      function taskUrlHref(raw) {
+        const candidate = /^www\./i.test(raw) ? `https://${raw}` : raw;
+        try {
+          const u = new URL(candidate);
+          if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+          return u.href;
+        } catch {
+          return null;
+        }
+      }
+
+      function linkifyTaskTextFragment(text) {
+        const frag = document.createDocumentFragment();
+        if (!text) return frag;
+        let last = 0;
+        TASK_URL_RE.lastIndex = 0;
+        let match = TASK_URL_RE.exec(text);
+        while (match) {
+          if (match.index > last) {
+            frag.appendChild(document.createTextNode(text.slice(last, match.index)));
+          }
+          const raw = match[0];
+          const href = taskUrlHref(raw);
+          if (href) {
+            const a = document.createElement("a");
+            a.href = href;
+            a.className = "task-text__link";
+            a.textContent = raw;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.addEventListener("click", (e) => e.stopPropagation());
+            frag.appendChild(a);
+          } else {
+            frag.appendChild(document.createTextNode(raw));
+          }
+          last = TASK_URL_RE.lastIndex;
+          match = TASK_URL_RE.exec(text);
+        }
+        if (last < text.length) {
+          frag.appendChild(document.createTextNode(text.slice(last)));
+        }
+        return frag;
+      }
+
+      function setLinkifiedTaskText(el, text) {
+        el.replaceChildren(linkifyTaskTextFragment(text));
+      }
+
       async function loadImageBitmap(file) {
         if (!file.type.startsWith("image/")) {
           throw new Error("Not an image");
@@ -2821,7 +2880,7 @@
             text.className = "task-text";
             text.lang = "he";
             text.dir = "auto";
-            text.textContent = task.text;
+            setLinkifiedTaskText(text, task.text);
             body.appendChild(text);
           }
 
