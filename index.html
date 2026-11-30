@@ -1329,6 +1329,21 @@
       </div>
     </div>
 
+    <div id="share-category-dialog" class="confirm-dialog" hidden>
+      <div class="confirm-dialog__backdrop" id="share-category-backdrop"></div>
+      <div
+        class="confirm-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="share-category-title"
+      >
+        <h2 id="share-category-title">Add to category</h2>
+        <p id="share-category-preview" class="confirm-dialog__hint"></p>
+        <div id="share-category-list" class="confirm-dialog__actions"></div>
+        <button type="button" id="share-category-cancel" style="margin-top: 0.5rem; width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);">Cancel</button>
+      </div>
+    </div>
+
     <div id="task-delete-dialog" class="confirm-dialog" hidden>
       <div class="confirm-dialog__backdrop" id="task-delete-backdrop"></div>
       <div
@@ -1565,6 +1580,11 @@
       const taskDeleteCancel = document.getElementById("task-delete-cancel");
       const taskDeleteHide = document.getElementById("task-delete-hide");
       const taskDeletePermanent = document.getElementById("task-delete-permanent");
+      const shareCategoryDialog = document.getElementById("share-category-dialog");
+      const shareCategoryBackdrop = document.getElementById("share-category-backdrop");
+      const shareCategoryCancel = document.getElementById("share-category-cancel");
+      const shareCategoryList = document.getElementById("share-category-list");
+      const shareCategoryPreview = document.getElementById("share-category-preview");
 
       let lightboxTarget = null;
       let pendingDeleteTasks = [];
@@ -3163,6 +3183,8 @@
         showAdminStatus("");
       }
 
+      let pendingSharedContent = null;
+
       function handleSharedContent() {
         const params = new URLSearchParams(window.location.search);
         const sharedText = params.get("text") || "";
@@ -3177,9 +3199,60 @@
         } else {
           content = sharedText;
         }
-        input.value = content.trim();
-        resizeTaskInput();
+        pendingSharedContent = content.trim();
         window.history.replaceState({}, "", window.location.pathname);
+        showShareCategoryDialog();
+      }
+
+      function showShareCategoryDialog() {
+        if (!pendingSharedContent) return;
+        const preview = pendingSharedContent.length > 60
+          ? pendingSharedContent.substring(0, 60) + "…"
+          : pendingSharedContent;
+        shareCategoryPreview.textContent = preview;
+        shareCategoryList.textContent = "";
+        categoriesCache.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "primary-soft";
+          btn.textContent = cat.titleUpper ? cat.title.toUpperCase() : cat.title;
+          btn.addEventListener("click", () => createSharedTask(cat.id));
+          shareCategoryList.appendChild(btn);
+        });
+        shareCategoryDialog.hidden = false;
+      }
+
+      function closeShareCategoryDialog() {
+        shareCategoryDialog.hidden = true;
+        pendingSharedContent = null;
+      }
+
+      async function createSharedTask(categoryId) {
+        if (!pendingSharedContent || !currentUser) return;
+        const text = pendingSharedContent;
+        closeShareCategoryDialog();
+        showTaskStatus("Saving…");
+        try {
+          const docRef = await addDoc(tasksRef, {
+            text,
+            images: [],
+            listId: categoryId,
+            createdAt: serverTimestamp(),
+            authorId: currentUser.uid,
+            authorEmail: currentUser.email ?? "",
+            completed: false,
+            deleted: false,
+          });
+          if (TASK_URL_RE.test(text)) {
+            linkPreviewFn({ taskId: docRef.id, text }).catch((err) =>
+              console.warn("linkPreview error:", err)
+            );
+          }
+          showTaskStatus("");
+        } catch (err) {
+          console.error(err);
+          showTaskStatus(err.message ?? "Could not save.", true);
+        }
       }
 
       async function setSignedIn(user) {
@@ -3265,6 +3338,8 @@
 
       taskDeleteCancel.addEventListener("click", closeTaskDeleteDialog);
       taskDeleteBackdrop.addEventListener("click", closeTaskDeleteDialog);
+      shareCategoryCancel.addEventListener("click", closeShareCategoryDialog);
+      shareCategoryBackdrop.addEventListener("click", closeShareCategoryDialog);
       floaterEdit.appendChild(iconUi("edit"));
       floaterDelete.appendChild(iconUi("delete"));
       floaterComplete.appendChild(iconUi("check"));
