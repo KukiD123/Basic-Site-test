@@ -1028,6 +1028,30 @@
       .thumb-btn img.is-ready {
         opacity: 1;
       }
+      .attach-menu {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        margin-bottom: 8px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+        overflow: hidden;
+        z-index: 200;
+      }
+      .attach-menu__item {
+        display: block;
+        width: 100%;
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        font-size: 15px;
+        text-align: right;
+        cursor: pointer;
+      }
+      .attach-menu__item:hover {
+        background: #f5f5f5;
+      }
       .lightbox {
         position: fixed;
         inset: 0;
@@ -1357,6 +1381,17 @@
                 multiple
                 hidden
               />
+              <input
+                id="task-camera"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                hidden
+              />
+              <div id="attach-menu" class="attach-menu" hidden>
+                <button type="button" class="attach-menu__item" id="attach-camera">Camera</button>
+                <button type="button" class="attach-menu__item" id="attach-gallery">Gallery</button>
+              </div>
               <textarea
                 id="task-input"
                 rows="1"
@@ -3503,7 +3538,36 @@
         addTask();
       });
 
-      attachBtn.addEventListener("click", () => fileInput.click());
+      const attachMenu = document.getElementById("attach-menu");
+      const attachCamera = document.getElementById("attach-camera");
+      const attachGallery = document.getElementById("attach-gallery");
+      const cameraInput = document.getElementById("task-camera");
+
+      attachBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        attachMenu.hidden = !attachMenu.hidden;
+      });
+
+      attachCamera.addEventListener("click", () => {
+        attachMenu.hidden = true;
+        cameraInput.click();
+      });
+
+      attachGallery.addEventListener("click", () => {
+        attachMenu.hidden = true;
+        fileInput.click();
+      });
+
+      cameraInput.addEventListener("change", (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach((file) => addPendingFile(file));
+        cameraInput.value = "";
+      });
+
+      document.addEventListener("click", () => {
+        attachMenu.hidden = true;
+      });
 
       lightboxClose.addEventListener("click", closeLightbox);
       lightboxBackdrop.addEventListener("click", closeLightbox);
