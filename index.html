@@ -140,6 +140,12 @@
         letter-spacing: -0.02em;
         font-size: 1.5rem;
       }
+      .topbar.is-home {
+        background: transparent;
+      }
+      .topbar.is-home .topbar-trailing {
+        display: none;
+      }
       .topbar-trailing {
         display: inline-flex;
         align-items: center;
@@ -565,7 +571,7 @@
         justify-content: stretch;
         gap: 0;
         padding: 0;
-        background: var(--surface);
+        background: var(--figma-bar);
         box-sizing: border-box;
         direction: ltr;
         border-bottom: 1px solid var(--border);
@@ -2394,6 +2400,7 @@
         taskForm.hidden = true;
         topbarTitle.textContent = "Syncer";
         topbarTitle.classList.add("is-home");
+        topbar.classList.add("is-home");
         if (pushState && window.history.state?.view !== "home") {
           window.history.pushState({ view: "home" }, "", window.location.pathname);
         }
@@ -2418,6 +2425,7 @@
         appRoot.classList.add("is-list");
         topbarTitle.textContent = displayCategoryTitle(cat);
         topbarTitle.classList.remove("is-home");
+        topbar.classList.remove("is-home");
         if (pushState) {
           window.history.pushState({ view: "category", categoryId: id }, "");
         }
