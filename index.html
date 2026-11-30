@@ -3488,14 +3488,12 @@
 
       window.addEventListener("popstate", (e) => {
         const state = e.state;
-        if (!state || state.view === "home") {
-          if (!homeScreen.hidden) {
-            window.history.pushState({ view: "home" }, "", window.location.pathname);
-          } else {
-            showHome(false);
-          }
-        } else if (state.view === "category" && state.categoryId) {
+        if (state?.view === "category" && state.categoryId) {
           openCategory(state.categoryId, false);
+        } else if (!homeScreen.hidden) {
+          // Already on home, let browser handle back (exit app)
+        } else {
+          showHome(false);
         }
       });
 
