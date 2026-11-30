@@ -671,6 +671,8 @@
       }
       .task-card__content.is-editable {
         cursor: default;
+        -webkit-user-select: none;
+        user-select: none;
       }
       .task-side {
         flex-shrink: 0;
@@ -1821,6 +1823,14 @@
         body.addEventListener("pointercancel", clearTimer);
         body.addEventListener("pointerleave", clearTimer);
         body.addEventListener("contextmenu", (e) => e.preventDefault());
+        body.addEventListener("touchstart", (e) => {
+          if (editingTaskId || busyTaskIds.has(task.id)) return;
+          if (inSelection()) return;
+          if (e.target.closest("button, a, input, textarea, label")) return;
+        }, { passive: true });
+        body.addEventListener("selectstart", (e) => {
+          if (timer !== null || inSelection()) e.preventDefault();
+        });
 
         card.addEventListener("click", (e) => {
           if (!inSelection()) return;
