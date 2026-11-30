@@ -576,6 +576,15 @@
         direction: ltr;
         border-bottom: 1px solid var(--border);
       }
+      .bottom-nav::before {
+        content: "";
+        position: absolute;
+        top: -4px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--figma-bar);
+      }
       .bottom-nav[hidden] {
         display: none !important;
       }
