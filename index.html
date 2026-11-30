@@ -96,35 +96,31 @@
         z-index: 100;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        gap: 16px;
         min-height: 3rem;
-        padding: calc(0.85rem + var(--safe-t)) 1.25rem 0.4rem;
+        padding: calc(0.85rem + var(--safe-t)) 20px 0.4rem;
         border-bottom: none;
         background: var(--figma-bar);
         box-sizing: border-box;
       }
       .topbar-leading {
-        position: absolute;
-        left: 30px;
-        top: 50%;
-        transform: translateY(-50%);
         display: inline-flex;
         align-items: center;
-        gap: 28px;
         direction: ltr;
       }
       .topbar-leading[hidden] {
         display: none !important;
       }
       .topbar-leading .icon {
-        width: 1.25rem;
-        height: 1.25rem;
-        color: #000;
+        width: 24px;
+        height: 24px;
+        color: #686868;
         padding: 0;
       }
       .topbar-leading .icon .icon-ui {
-        width: 1.25rem;
-        height: 1.25rem;
+        width: 24px;
+        height: 24px;
       }
       .topbar h1 {
         margin: 0;
@@ -134,7 +130,7 @@
         letter-spacing: 0;
         line-height: normal;
         text-transform: uppercase;
-        text-align: center;
+        text-align: left;
         flex: 1;
         color: #686868;
       }
@@ -142,6 +138,20 @@
         text-transform: none;
         letter-spacing: -0.02em;
         font-size: 1.5rem;
+      }
+      .topbar-trailing {
+        display: inline-flex;
+        align-items: center;
+      }
+      .topbar-trailing .icon {
+        width: 24px;
+        height: 24px;
+        color: #686868;
+        padding: 0;
+      }
+      .topbar-trailing .icon .icon-ui {
+        width: 24px;
+        height: 24px;
       }
       .topbar-times.is-on {
         color: var(--text);
@@ -546,10 +556,10 @@
         width: min(100%, var(--figma-frame));
         height: 36px;
         display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 48px;
-        padding: 0 20px;
+        align-items: stretch;
+        justify-content: stretch;
+        gap: 0;
+        padding: 0;
         background: var(--surface);
         box-sizing: border-box;
         direction: ltr;
@@ -560,6 +570,7 @@
       }
       .bottom-nav__item {
         position: relative;
+        flex: 1;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -578,7 +589,7 @@
       .bottom-nav__item.active::after {
         content: "";
         position: absolute;
-        bottom: 0;
+        bottom: -1px;
         left: 0;
         right: 0;
         height: 2px;
@@ -1236,6 +1247,9 @@
             id="nav-back"
             aria-label="Home"
           ></button>
+        </div>
+        <h1 id="topbar-title">Tasks</h1>
+        <div class="topbar-trailing" id="topbar-trailing">
           <button
             type="button"
             class="icon topbar-times"
@@ -1244,7 +1258,6 @@
             aria-pressed="false"
           ></button>
         </div>
-        <h1 id="topbar-title">Tasks</h1>
       </header>
 
       <div id="auth-boot" class="screen center auth-boot" aria-live="polite">
