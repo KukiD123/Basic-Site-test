@@ -2328,7 +2328,7 @@
         }
       }
 
-      function showHome() {
+      function showHome(pushState = true) {
         stopTasksListener();
         clearSelection();
         cancelEditTask();
@@ -2337,8 +2337,11 @@
         homeScreen.hidden = false;
         listScreen.hidden = true;
         taskForm.hidden = true;
-        topbarTitle.textContent = "Tasks";
+        topbarTitle.textContent = "Syncer";
         topbarTitle.classList.add("is-home");
+        if (pushState && window.history.state?.view !== "home") {
+          window.history.pushState({ view: "home" }, "", window.location.pathname);
+        }
         appRoot.classList.remove("is-list");
         listNav.hidden = true;
         syncTimeToggleUi();
@@ -2349,7 +2352,7 @@
         renderCategories();
       }
 
-      function openCategory(id) {
+      function openCategory(id, pushState = true) {
         clearSelection();
         currentCategoryId = id;
         const cat = categoryById(id);
@@ -2360,6 +2363,9 @@
         appRoot.classList.add("is-list");
         topbarTitle.textContent = displayCategoryTitle(cat);
         topbarTitle.classList.remove("is-home");
+        if (pushState) {
+          window.history.pushState({ view: "category", categoryId: id }, "");
+        }
         syncTimeToggleUi();
         resizeTaskInput();
         syncComposerHeight();
@@ -3370,7 +3376,8 @@
 
           if (userProfile.approved) {
             startCategoriesListener();
-            showHome();
+            window.history.replaceState({ view: "home" }, "", window.location.pathname);
+            showHome(false);
             handleSharedContent();
           } else {
             pendingScreen.hidden = false;
@@ -3477,7 +3484,20 @@
         queuePendingImages(images);
       });
 
-      navBack.addEventListener("click", showHome);
+      navBack.addEventListener("click", () => showHome());
+
+      window.addEventListener("popstate", (e) => {
+        const state = e.state;
+        if (!state || state.view === "home") {
+          if (!homeScreen.hidden) {
+            window.history.pushState({ view: "home" }, "", window.location.pathname);
+          } else {
+            showHome(false);
+          }
+        } else if (state.view === "category" && state.categoryId) {
+          openCategory(state.categoryId, false);
+        }
+      });
 
       homeAddCategory.addEventListener("click", () => openCategoryEditor(null));
       categoryEditorSave.addEventListener("click", saveCategoryEditor);
