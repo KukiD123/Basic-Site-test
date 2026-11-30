@@ -103,6 +103,7 @@
         border-bottom: none;
         background: var(--figma-bar);
         box-sizing: border-box;
+        direction: ltr;
       }
       .topbar-leading {
         display: inline-flex;
@@ -324,6 +325,10 @@
       .icon-ui--time {
         mask-image: url("icons/figma-time.svg");
         -webkit-mask-image: url("icons/figma-time.svg");
+      }
+      .icon-ui--back {
+        mask-image: url("icons/arrow-back.svg");
+        -webkit-mask-image: url("icons/arrow-back.svg");
       }
       .icon-ui--delete {
         mask-image: url("icons/figma-delete.svg");
@@ -2032,7 +2037,7 @@
       }
 
       toggleTimes.appendChild(iconUi("time"));
-      navBack.appendChild(iconUi("home"));
+      navBack.appendChild(iconUi("back"));
       syncTimeToggleUi();
 
       attachBtn.appendChild(iconUi("attach"));
