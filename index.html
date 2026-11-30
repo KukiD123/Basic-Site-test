@@ -1362,6 +1362,7 @@
         <div class="lightbox-actions">
           <button type="button" class="lightbox-close" id="lightbox-close">Close</button>
           <button type="button" class="lightbox-delete" id="lightbox-delete">Delete image</button>
+          <button type="button" class="lightbox-open-link primary" id="lightbox-open-link" hidden>Open Link</button>
         </div>
       </div>
     </div>
@@ -1556,6 +1557,7 @@
       const lightboxImg = document.getElementById("lightbox-img");
       const lightboxClose = document.getElementById("lightbox-close");
       const lightboxDelete = document.getElementById("lightbox-delete");
+      const lightboxOpenLink = document.getElementById("lightbox-open-link");
       const lightboxBackdrop = document.getElementById("lightbox-backdrop");
       const lightboxGallery = document.getElementById("lightbox-gallery");
       const taskDeleteDialog = document.getElementById("task-delete-dialog");
@@ -2746,7 +2748,20 @@
 
       function openLightbox(task, imageIndex) {
         lightbox.hidden = false;
+        lightboxDelete.hidden = false;
+        lightboxOpenLink.hidden = true;
         showLightboxImage(task, imageIndex);
+      }
+
+      function openLinkPreviewLightbox(task) {
+        const preview = task.linkPreview;
+        if (!preview) return;
+        lightbox.hidden = false;
+        lightboxDelete.hidden = true;
+        lightboxOpenLink.hidden = false;
+        lightboxImg.src = preview.image || preview.icon;
+        lightboxGallery.hidden = true;
+        lightboxTarget = { taskId: task.id, linkUrl: preview.url, type: "linkPreview" };
       }
 
       async function deleteImageFromTask() {
@@ -2939,7 +2954,7 @@
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "task-lead-thumb task-lead-thumb--link";
-            btn.setAttribute("aria-label", task.linkPreview.title || "Open link");
+            btn.setAttribute("aria-label", task.linkPreview.title || "View preview");
             const el = document.createElement("img");
             el.src = task.linkPreview.image || task.linkPreview.icon;
             el.alt = "";
@@ -2953,7 +2968,7 @@
                 toggleTaskSelection(task.id);
                 return;
               }
-              window.open(task.linkPreview.url, "_blank", "noopener,noreferrer");
+              openLinkPreviewLightbox(task);
             });
             leadThumb = btn;
           }
@@ -3222,6 +3237,11 @@
       lightboxClose.addEventListener("click", closeLightbox);
       lightboxBackdrop.addEventListener("click", closeLightbox);
       lightboxDelete.addEventListener("click", deleteImageFromTask);
+      lightboxOpenLink.addEventListener("click", () => {
+        if (lightboxTarget?.linkUrl) {
+          window.open(lightboxTarget.linkUrl, "_blank", "noopener,noreferrer");
+        }
+      });
 
       taskDeleteCancel.addEventListener("click", closeTaskDeleteDialog);
       taskDeleteBackdrop.addEventListener("click", closeTaskDeleteDialog);
