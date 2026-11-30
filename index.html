@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#AC00E5" />
+    <meta name="theme-color" content="#0FC2BF" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tasks" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -33,8 +33,9 @@
         --text: #1c1c1c;
         --muted: #757575;
         --border: #d9d9d9;
-        --accent: #1c1c1c;
-        --accent-hover: #000000;
+        --brand: #0fc2bf;
+        --accent: #0fc2bf;
+        --accent-hover: #0aa8a5;
         --danger: #b3261e;
         --done: #1c1c1c;
         --nav-indicator: #e3e3e3;
@@ -252,7 +253,7 @@
         border: none;
         border-radius: 0;
         background: transparent;
-        color: var(--figma-add-blue);
+        color: var(--brand);
         font-family: Inter, system-ui, sans-serif;
         font-size: 12px;
         font-weight: 400;
@@ -415,9 +416,9 @@
         color: var(--text);
       }
       button.primary {
-        background: var(--text);
-        border-color: var(--text);
-        color: var(--surface);
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
       }
       button.icon {
         width: 2.25rem;
@@ -605,7 +606,7 @@
         cursor: pointer;
       }
       .bottom-nav__item.active {
-        color: #665498;
+        color: var(--brand);
       }
       .bottom-nav__item.active::after {
         content: "";
@@ -614,7 +615,7 @@
         left: 0;
         right: 0;
         height: 2px;
-        background: #665498;
+        background: var(--brand);
       }
       .bottom-nav__item .icon-ui {
         display: none;
@@ -762,6 +763,10 @@
         color: var(--figma-add-blue);
         text-decoration: underline;
         text-underline-offset: 2px;
+      }
+      .task-card__content.is-editable .task-text__link {
+        -webkit-user-select: none;
+        user-select: none;
       }
       .task-card.is-done .task-text__link {
         color: var(--figma-add-blue);
@@ -1857,6 +1862,7 @@
 
       const LONG_PRESS_MS = 450;
       const LONG_PRESS_MOVE_PX = 14;
+      let suppressTaskLinkClick = false;
 
       function clearSelection() {
         selectedTaskIds.clear();
@@ -1911,12 +1917,13 @@
           if (editingTaskId || busyTaskIds.has(task.id)) return;
           if (inSelection()) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
-          if (e.target.closest("button, a, input, textarea, label")) return;
+          if (e.target.closest("button, input, textarea, label")) return;
           startX = e.clientX;
           startY = e.clientY;
           clearTimer();
           timer = setTimeout(() => {
             timer = null;
+            suppressTaskLinkClick = true;
             startSelection(task);
           }, LONG_PRESS_MS);
         });
@@ -1937,7 +1944,7 @@
         body.addEventListener("touchstart", (e) => {
           if (editingTaskId || busyTaskIds.has(task.id)) return;
           if (inSelection()) return;
-          if (e.target.closest("button, a, input, textarea, label")) return;
+          if (e.target.closest("button, input, textarea, label")) return;
         }, { passive: true });
         body.addEventListener("selectstart", (e) => {
           if (timer !== null || inSelection()) e.preventDefault();
@@ -2582,7 +2589,19 @@
             a.textContent = raw;
             a.target = "_blank";
             a.rel = "noopener noreferrer";
-            a.addEventListener("click", (e) => e.stopPropagation());
+            a.addEventListener("contextmenu", (e) => e.preventDefault());
+            a.addEventListener("click", (e) => {
+              if (suppressTaskLinkClick) {
+                e.preventDefault();
+                suppressTaskLinkClick = false;
+                return;
+              }
+              if (selectedTaskIds.size > 0) {
+                e.preventDefault();
+                return;
+              }
+              e.stopPropagation();
+            });
             frag.appendChild(a);
           } else {
             frag.appendChild(document.createTextNode(raw));
