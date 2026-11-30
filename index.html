@@ -456,9 +456,9 @@
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         background: var(--surface);
-        padding-top: var(--below-header-gap);
+        padding-top: calc(var(--below-header-gap) + var(--bottom-nav-h));
         padding-bottom: calc(
-          var(--composer-h) + var(--bottom-nav-h) + var(--composer-nav-gap) +
+          var(--composer-h) + var(--composer-nav-gap) +
             var(--safe-b) + 0.15rem
         );
       }
@@ -534,17 +534,18 @@
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
-        bottom: 0;
+        top: var(--topbar-h);
         z-index: 90;
         width: min(100%, var(--figma-frame));
         height: var(--bottom-nav-h);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 68px calc(var(--safe-b));
+        padding: 0 68px;
         background: var(--surface);
         box-sizing: border-box;
         direction: ltr;
+        border-bottom: 1px solid var(--border);
       }
       .bottom-nav[hidden] {
         display: none !important;
@@ -838,9 +839,7 @@
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
-        bottom: calc(
-          var(--bottom-nav-h) + var(--safe-b) + var(--composer-nav-gap)
-        );
+        bottom: calc(var(--safe-b) + var(--composer-nav-gap));
         z-index: 91;
         width: min(100%, var(--figma-frame));
         padding: 0;
