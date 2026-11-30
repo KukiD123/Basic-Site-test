@@ -3575,7 +3575,7 @@
       cameraInput.addEventListener("change", (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
-        files.forEach((file) => addPendingFile(file));
+        queuePendingImages(files);
         cameraInput.value = "";
       });
 
