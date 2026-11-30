@@ -2220,6 +2220,10 @@
             categoryById(currentCategoryId),
           );
         }
+        if (shareContentWaiting) {
+          shareContentWaiting = false;
+          handleSharedContent();
+        }
       }
 
       function startCategoriesListener() {
@@ -3410,6 +3414,7 @@
       }
 
       let pendingSharedContent = null;
+      let shareContentWaiting = false;
 
       function handleSharedContent() {
         const params = new URLSearchParams(window.location.search);
@@ -3417,6 +3422,10 @@
         const sharedUrl = params.get("url") || "";
         const sharedTitle = params.get("title") || "";
         if (!sharedText && !sharedUrl) return;
+        if (categoriesCache.length === 0) {
+          shareContentWaiting = true;
+          return;
+        }
         let content = "";
         if (sharedTitle && sharedUrl) {
           content = `${sharedTitle} ${sharedUrl}`;
@@ -3562,14 +3571,16 @@
         attachMenu.hidden = !attachMenu.hidden;
       });
 
-      attachCamera.addEventListener("click", () => {
+      attachCamera.addEventListener("click", (e) => {
+        e.stopPropagation();
         attachMenu.hidden = true;
-        cameraInput.click();
+        setTimeout(() => cameraInput.click(), 50);
       });
 
-      attachGallery.addEventListener("click", () => {
+      attachGallery.addEventListener("click", (e) => {
+        e.stopPropagation();
         attachMenu.hidden = true;
-        fileInput.click();
+        setTimeout(() => fileInput.click(), 50);
       });
 
       cameraInput.addEventListener("change", (e) => {
