@@ -348,6 +348,10 @@
         mask-image: url("icons/figma-attach.svg");
         -webkit-mask-image: url("icons/figma-attach.svg");
       }
+      .icon-ui--mic {
+        mask-image: url("icons/figma-mic.svg");
+        -webkit-mask-image: url("icons/figma-mic.svg");
+      }
       .icon-ui--tasks-tab {
         mask-image: url("icons/figma-checklist.svg");
         -webkit-mask-image: url("icons/figma-checklist.svg");
@@ -884,6 +888,30 @@
         width: 24px;
         height: 24px;
       }
+      .composer-mic {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+        border-radius: 0;
+        border: none;
+        background: transparent;
+        color: #000;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .composer-mic .icon-ui {
+        width: 22px;
+        height: 22px;
+      }
+      .composer-mic.is-recording {
+        color: var(--danger);
+        animation: mic-pulse 1s ease-in-out infinite;
+      }
+      @keyframes mic-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
       .composer-pending {
         display: flex;
         flex-wrap: wrap;
@@ -1241,6 +1269,13 @@
                 id="task-attach"
                 aria-label="Attach images"
               ></button>
+              <button
+                type="button"
+                class="composer-mic"
+                id="task-mic"
+                aria-label="Voice input"
+                hidden
+              ></button>
               <input
                 id="task-file"
                 type="file"
@@ -1565,6 +1600,7 @@
       }
       const submit = document.getElementById("task-submit");
       const attachBtn = document.getElementById("task-attach");
+      const micBtn = document.getElementById("task-mic");
       const fileInput = document.getElementById("task-file");
       const editFileInput = document.getElementById("task-edit-file");
       const composerPending = document.getElementById("composer-pending");
@@ -1940,6 +1976,54 @@
       syncTimeToggleUi();
 
       attachBtn.appendChild(iconUi("attach"));
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let isRecording = false;
+
+      if (SpeechRecognition) {
+        micBtn.hidden = false;
+        micBtn.appendChild(iconUi("mic"));
+        recognition = new SpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.lang = "he-IL";
+
+        recognition.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const current = input.value;
+          const spacer = current && !current.endsWith(" ") ? " " : "";
+          input.value = current + spacer + transcript;
+          resizeTaskInput();
+        };
+
+        recognition.onend = () => {
+          isRecording = false;
+          micBtn.classList.remove("is-recording");
+        };
+
+        recognition.onerror = (event) => {
+          console.warn("Speech recognition error:", event.error);
+          isRecording = false;
+          micBtn.classList.remove("is-recording");
+          if (event.error === "not-allowed") {
+            showTaskStatus("Microphone access denied", true);
+          }
+        };
+
+        micBtn.addEventListener("click", () => {
+          if (isRecording) {
+            recognition.stop();
+          } else {
+            isRecording = true;
+            micBtn.classList.add("is-recording");
+            recognition.start();
+          }
+        });
+      }
 
       function categoryById(id) {
         return categoriesCache.find((c) => c.id === id);
