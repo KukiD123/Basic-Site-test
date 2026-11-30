@@ -6,8 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Tasks" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -79,9 +81,27 @@
         margin: 0;
         min-height: 100dvh;
         font-family: Inter, system-ui, -apple-system, sans-serif;
-        background: var(--bg);
+        background: #ffffff;
         color: var(--text);
         line-height: 1.45;
+      }
+      body::before,
+      body::after {
+        content: "";
+        position: fixed;
+        left: 0;
+        right: 0;
+        background: #ffffff;
+        z-index: 9999;
+        pointer-events: none;
+      }
+      body::before {
+        top: 0;
+        height: var(--safe-t);
+      }
+      body::after {
+        bottom: 0;
+        height: var(--safe-b);
       }
       .app {
         max-width: var(--figma-frame);
@@ -157,12 +177,40 @@
         letter-spacing: -0.02em;
         font-size: 1.5rem;
       }
-      .topbar.is-home .topbar-trailing {
-        display: none;
+      .topbar.is-home .topbar-times {
+        display: none !important;
       }
       .topbar-trailing {
         display: inline-flex;
         align-items: center;
+        gap: 8px;
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+      .topbar-add-category {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 0;
+        border: none;
+        background: transparent;
+        color: var(--brand);
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .topbar.is-home .topbar-add-category {
+        display: inline-flex;
+      }
+      .topbar-add-category__icon {
+        width: 20px;
+        height: 20px;
+        display: block;
+        flex-shrink: 0;
       }
       .topbar-trailing .icon {
         width: 24px;
@@ -244,31 +292,6 @@
       .category-card__title.is-upper {
         text-transform: uppercase;
         letter-spacing: 0.02em;
-      }
-      .home-add-category {
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin: 0 auto 12px;
-        padding: 6px 14px;
-        border: none;
-        border-radius: 0;
-        background: transparent;
-        color: var(--brand);
-        font-family: Inter, system-ui, sans-serif;
-        font-size: 12px;
-        font-weight: 400;
-        line-height: normal;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
-      }
-      .home-add-category__icon {
-        width: 24px;
-        height: 24px;
-        display: block;
-        flex-shrink: 0;
       }
       .category-field {
         width: 100%;
@@ -1306,6 +1329,21 @@
         <div class="topbar-trailing" id="topbar-trailing">
           <button
             type="button"
+            id="home-add-category"
+            class="topbar-add-category"
+            aria-label="Add category"
+          >
+            <img
+              class="topbar-add-category__icon"
+              src="icons/figma-add.svg"
+              width="20"
+              height="20"
+              alt=""
+            />
+            <span>Add category</span>
+          </button>
+          <button
+            type="button"
             class="icon topbar-times"
             id="toggle-times"
             aria-label="Show dates and times"
@@ -1342,16 +1380,6 @@
           <div id="pending-users"></div>
         </div>
         <div class="home-body">
-          <button type="button" id="home-add-category" class="home-add-category">
-            <img
-              class="home-add-category__icon"
-              src="icons/figma-add.svg"
-              width="24"
-              height="24"
-              alt=""
-            />
-            <span>Add category</span>
-          </button>
           <div id="category-list" class="categories"></div>
         </div>
       </div>
@@ -1536,6 +1564,10 @@
     </div>
 
     <script type="module">
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+        meta.setAttribute("content", "#ffffff");
+      });
+
       import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
       import {
         getAuth,
