@@ -39,7 +39,7 @@
         --done: #1c1c1c;
         --nav-indicator: #e3e3e3;
         --composer-h: 56px;
-        --bottom-nav-h: 56px;
+        --bottom-nav-h: 36px;
         --composer-nav-gap: 14px;
         --figma-frame: 402px;
         --figma-bar: #fafafa;
@@ -129,14 +129,14 @@
       .topbar h1 {
         margin: 0;
         font-family: Inter, system-ui, sans-serif;
-        font-size: var(--type-ui);
+        font-size: 16px;
         font-weight: 700;
         letter-spacing: 0;
         line-height: normal;
         text-transform: uppercase;
         text-align: center;
         flex: 1;
-        color: #000;
+        color: #686868;
       }
       .topbar h1.is-home {
         text-transform: none;
@@ -544,11 +544,12 @@
         top: var(--topbar-h);
         z-index: 90;
         width: min(100%, var(--figma-frame));
-        height: var(--bottom-nav-h);
+        height: 36px;
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding: 0 68px;
+        justify-content: center;
+        gap: 48px;
+        padding: 0 20px;
         background: var(--surface);
         box-sizing: border-box;
         direction: ltr;
@@ -557,7 +558,37 @@
       .bottom-nav[hidden] {
         display: none !important;
       }
+      .bottom-nav__item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 4px;
+        border: none;
+        background: transparent;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 400;
+        color: #686868;
+        cursor: pointer;
+      }
+      .bottom-nav__item.active {
+        color: #665498;
+      }
+      .bottom-nav__item.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #665498;
+      }
+      .bottom-nav__item .icon-ui {
+        display: none;
+      }
       .bottom-nav__pill {
+        display: none;
         position: absolute;
         top: 0;
         height: 40px;
