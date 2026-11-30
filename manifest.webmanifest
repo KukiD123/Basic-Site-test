@@ -1,8 +1,9 @@
 {
+  "id": "/",
   "name": "Syncer",
   "short_name": "Syncer",
   "description": "Sync and manage tasks",
-  "start_url": "./",
+  "start_url": "./?v=2",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
