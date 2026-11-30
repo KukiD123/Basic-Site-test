@@ -105,6 +105,19 @@
         box-sizing: border-box;
         direction: ltr;
       }
+      .topbar::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        height: calc(12px + 36px);
+        background: var(--figma-bar);
+        z-index: -1;
+      }
+      .topbar.is-home::after {
+        display: none;
+      }
       .topbar-leading {
         display: inline-flex;
         align-items: center;
@@ -484,7 +497,7 @@
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         background: var(--surface);
-        padding-top: calc(var(--topbar-h) + var(--bottom-nav-h) + var(--below-header-gap));
+        padding-top: calc(var(--topbar-h) + 12px + var(--bottom-nav-h) + var(--below-header-gap));
         padding-bottom: calc(
           var(--composer-h) + var(--composer-nav-gap) +
             var(--safe-b) + 0.15rem
@@ -562,7 +575,7 @@
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
-        top: var(--topbar-h);
+        top: calc(var(--topbar-h) + 12px);
         z-index: 90;
         width: min(100%, var(--figma-frame));
         height: 36px;
@@ -571,19 +584,10 @@
         justify-content: stretch;
         gap: 0;
         padding: 0;
-        background: var(--figma-bar);
+        background: transparent;
         box-sizing: border-box;
         direction: ltr;
         border-bottom: 1px solid var(--border);
-      }
-      .bottom-nav::before {
-        content: "";
-        position: absolute;
-        top: -4px;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: var(--figma-bar);
       }
       .bottom-nav[hidden] {
         display: none !important;
