@@ -1484,6 +1484,7 @@
         <h2 id="share-category-title">Add to category</h2>
         <p id="share-category-preview" class="confirm-dialog__hint"></p>
         <div id="share-category-list" class="confirm-dialog__actions"></div>
+        <button type="button" id="share-category-new" style="margin-top: 0.5rem; width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px dashed var(--accent); background: var(--bg); color: var(--accent); font-weight: 500;">+ Create new category</button>
         <button type="button" id="share-category-cancel" style="margin-top: 0.5rem; width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);">Cancel</button>
       </div>
     </div>
@@ -1729,6 +1730,7 @@
       const shareCategoryDialog = document.getElementById("share-category-dialog");
       const shareCategoryBackdrop = document.getElementById("share-category-backdrop");
       const shareCategoryCancel = document.getElementById("share-category-cancel");
+      const shareCategoryNew = document.getElementById("share-category-new");
       const shareCategoryList = document.getElementById("share-category-list");
       const shareCategoryPreview = document.getElementById("share-category-preview");
 
@@ -1758,6 +1760,7 @@
       let categoriesSeedAttempted = false;
       let categoryEditorTarget = null;
       let categoryEditorIcon = "shopping";
+      let categoryEditorForShare = false;
       const CATEGORY_LONG_PRESS_MS = 520;
 
       const authBoot = document.getElementById("auth-boot");
@@ -2333,10 +2336,15 @@
       }
 
       function closeCategoryEditor() {
+        const wasForShare = categoryEditorForShare;
         categoryEditorDialog.hidden = true;
         categoryEditorTarget = null;
+        categoryEditorForShare = false;
         setCategoryEditorStatus("");
         categoryNameInput.value = "";
+        if (wasForShare && pendingSharedContent) {
+          showShareCategoryDialog();
+        }
       }
 
       function openCategoryEditor(cat) {
@@ -2380,11 +2388,13 @@
         };
         categoryEditorSave.disabled = true;
         setCategoryEditorStatus("Saving…");
+        let newCategoryId = null;
         try {
           if (categoryEditorTarget) {
             await updateDoc(doc(db, "categories", categoryEditorTarget.id), payload);
           } else {
             const id = slugCategoryId(title);
+            newCategoryId = id;
             const order = categoriesCache.length
               ? Math.max(...categoriesCache.map((c) => c.order ?? 0)) + 1
               : 0;
@@ -2395,7 +2405,11 @@
               createdBy: currentUser?.uid ?? null,
             });
           }
+          const wasForShare = categoryEditorForShare;
           closeCategoryEditor();
+          if (wasForShare && newCategoryId && pendingSharedContent) {
+            await createSharedTask(newCategoryId);
+          }
         } catch (err) {
           console.error(err);
           setCategoryEditorStatus("Could not save category.", true);
@@ -3582,6 +3596,11 @@
       taskDeleteBackdrop.addEventListener("click", closeTaskDeleteDialog);
       shareCategoryCancel.addEventListener("click", closeShareCategoryDialog);
       shareCategoryBackdrop.addEventListener("click", closeShareCategoryDialog);
+      shareCategoryNew.addEventListener("click", () => {
+        shareCategoryDialog.hidden = true;
+        categoryEditorForShare = true;
+        openCategoryEditor(null);
+      });
       floaterEdit.appendChild(iconUi("edit"));
       floaterDelete.appendChild(iconUi("delete"));
       floaterComplete.appendChild(iconUi("check"));
