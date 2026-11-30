@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0FC2BF" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tasks" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -43,7 +43,7 @@
         --bottom-nav-h: 36px;
         --composer-nav-gap: 14px;
         --figma-frame: 402px;
-        --figma-bar: #fafafa;
+        --figma-bar: #ffffff;
         --type-ui: 15px;
         --type-caption: 13px;
         --figma-thumb: #d9d9d9;
@@ -71,6 +71,9 @@
       }
       * {
         box-sizing: border-box;
+      }
+      html {
+        background: #ffffff;
       }
       body {
         margin: 0;
@@ -192,7 +195,7 @@
         flex: 1;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
-        padding: 10px 19px 16px;
+        padding: 0 19px calc(16px + var(--safe-b));
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px 22px;
@@ -248,8 +251,8 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        margin: 8px auto calc(18px + var(--safe-b));
-        padding: 10px 14px;
+        margin: 0 auto 12px;
+        padding: 6px 14px;
         border: none;
         border-radius: 0;
         background: transparent;
@@ -1339,7 +1342,6 @@
           <div id="pending-users"></div>
         </div>
         <div class="home-body">
-          <div id="category-list" class="categories"></div>
           <button type="button" id="home-add-category" class="home-add-category">
             <img
               class="home-add-category__icon"
@@ -1350,6 +1352,7 @@
             />
             <span>Add category</span>
           </button>
+          <div id="category-list" class="categories"></div>
         </div>
       </div>
 
