@@ -3163,6 +3163,25 @@
         showAdminStatus("");
       }
 
+      function handleSharedContent() {
+        const params = new URLSearchParams(window.location.search);
+        const sharedText = params.get("text") || "";
+        const sharedUrl = params.get("url") || "";
+        const sharedTitle = params.get("title") || "";
+        if (!sharedText && !sharedUrl) return;
+        let content = "";
+        if (sharedTitle && sharedUrl) {
+          content = `${sharedTitle} ${sharedUrl}`;
+        } else if (sharedUrl) {
+          content = sharedUrl;
+        } else {
+          content = sharedText;
+        }
+        input.value = content.trim();
+        resizeTaskInput();
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+
       async function setSignedIn(user) {
         currentUser = user;
         authScreen.hidden = true;
@@ -3185,6 +3204,7 @@
           if (userProfile.approved) {
             startCategoriesListener();
             showHome();
+            handleSharedContent();
           } else {
             pendingScreen.hidden = false;
           }
