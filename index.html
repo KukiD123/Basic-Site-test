@@ -1826,8 +1826,28 @@
       .board-create-submit:disabled {
         opacity: 0.65;
       }
-      #board-create-status {
+      #board-create-status,
+      #board-edit-status {
         margin-bottom: 0.75rem;
+      }
+      .board-sheet-danger {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.25);
+      }
+      .board-sheet-danger button {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 16px;
+        border: 1px solid rgba(242, 106, 75, 0.35);
+        background: #fef2f2;
+        color: var(--syncer-coral);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .board-sheet-danger button:disabled {
+        opacity: 0.65;
       }
       .bottom-nav__count {
         display: inline-flex;
@@ -2201,42 +2221,38 @@
       </div>
     </div>
 
-    <div id="category-editor-dialog" class="confirm-dialog" hidden>
-      <div class="confirm-dialog__backdrop" id="category-editor-backdrop"></div>
+    <div id="board-edit-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
+      <div class="confirm-dialog__backdrop" id="board-edit-backdrop"></div>
       <div
-        class="confirm-dialog__panel category-editor-panel"
+        class="confirm-dialog__panel"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="category-editor-title"
+        aria-labelledby="board-edit-title"
       >
-        <h2 id="category-editor-title">Add board</h2>
-        <p id="category-editor-status" class="confirm-dialog__hint" hidden></p>
-        <div class="category-field">
-          <label for="category-name-input">Board name</label>
-          <input
-            id="category-name-input"
-            type="text"
-            maxlength="40"
-            autocomplete="off"
-            placeholder="Board name"
-          />
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="board-create-head">
+          <h2 id="board-edit-title">Edit Board</h2>
+          <button type="button" id="board-edit-close" aria-label="Close">✕</button>
         </div>
-        <div class="category-field category-field--row">
-          <label for="category-upper-toggle">ALL CAPS label</label>
-          <input id="category-upper-toggle" type="checkbox" />
-        </div>
-        <div class="category-field">
-          <label>Icon</label>
-          <div id="category-icon-picker" class="category-icon-picker"></div>
-        </div>
-        <div class="confirm-dialog__actions">
-          <button type="button" id="category-editor-save" class="primary-soft">
-            Save
+        <p id="board-edit-status" class="confirm-dialog__hint" hidden></p>
+        <form id="board-edit-form">
+          <div class="board-create-field">
+            <label for="board-edit-name-input">Board name</label>
+            <input
+              id="board-edit-name-input"
+              type="text"
+              maxlength="16"
+              required
+              autocomplete="off"
+              placeholder="Board name"
+            />
+          </div>
+          <button type="submit" class="board-create-submit" id="board-edit-submit">
+            Save Board
           </button>
-          <button type="button" id="category-editor-delete" class="danger" hidden>
-            Delete board
-          </button>
-          <button type="button" id="category-editor-cancel">Cancel</button>
+        </form>
+        <div class="board-sheet-danger">
+          <button type="button" id="board-edit-delete">Delete board</button>
         </div>
       </div>
     </div>
@@ -2428,17 +2444,6 @@
         },
       ];
 
-      const CATEGORY_ICON_OPTIONS = [
-        "shopping",
-        "todo",
-        "bookmarks",
-        "tasks-tab",
-        "home",
-        "time",
-        "check",
-        "attach",
-      ];
-
       const pendingScreen = document.getElementById("pending-screen");
       const mainStage = document.getElementById("main-stage");
       const homeScreen = document.getElementById("home-screen");
@@ -2494,30 +2499,14 @@
       );
       const boardCreateSubmit = document.getElementById("board-create-submit");
       const boardCreateStatus = document.getElementById("board-create-status");
-      const categoryEditorDialog = document.getElementById(
-        "category-editor-dialog",
-      );
-      const categoryEditorBackdrop = document.getElementById(
-        "category-editor-backdrop",
-      );
-      const categoryEditorTitle = document.getElementById(
-        "category-editor-title",
-      );
-      const categoryEditorStatus = document.getElementById(
-        "category-editor-status",
-      );
-      const categoryNameInput = document.getElementById("category-name-input");
-      const categoryUpperToggle = document.getElementById(
-        "category-upper-toggle",
-      );
-      const categoryIconPicker = document.getElementById("category-icon-picker");
-      const categoryEditorSave = document.getElementById("category-editor-save");
-      const categoryEditorDelete = document.getElementById(
-        "category-editor-delete",
-      );
-      const categoryEditorCancel = document.getElementById(
-        "category-editor-cancel",
-      );
+      const boardEditModal = document.getElementById("board-edit-modal");
+      const boardEditBackdrop = document.getElementById("board-edit-backdrop");
+      const boardEditClose = document.getElementById("board-edit-close");
+      const boardEditForm = document.getElementById("board-edit-form");
+      const boardEditNameInput = document.getElementById("board-edit-name-input");
+      const boardEditSubmit = document.getElementById("board-edit-submit");
+      const boardEditDelete = document.getElementById("board-edit-delete");
+      const boardEditStatus = document.getElementById("board-edit-status");
       const taskForm = document.getElementById("task-form");
       const authStatus = document.getElementById("auth-status");
       const adminSection = document.getElementById("admin-section");
@@ -2667,8 +2656,6 @@
         },
       };
       let categoryEditorTarget = null;
-      let categoryEditorIcon = "shopping";
-      let categoryEditorForShare = false;
       let boardCreateForShare = false;
       const CATEGORY_LONG_PRESS_MS = 520;
 
@@ -3261,10 +3248,9 @@
               categoriesCache = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
               if (isHomeVisible()) renderCategories();
             }
-            categoryEditorStatus.textContent =
-              "Categories sync failed. Check Firestore rules for /categories.";
-            categoryEditorStatus.hidden = false;
-            categoryEditorStatus.classList.add("error");
+            console.warn(
+              "Boards sync failed. Check Firestore rules for /categories.",
+            );
           },
         );
       }
@@ -3355,38 +3341,26 @@
         });
       }
 
-      function setCategoryEditorStatus(message, isError = false) {
-        categoryEditorStatus.textContent = message;
-        categoryEditorStatus.hidden = !message;
-        categoryEditorStatus.classList.toggle("error", isError);
+      function boardTitleUpperFlag(title) {
+        return (
+          title.length > 0 &&
+          title === title.toUpperCase() &&
+          /[A-Z]/.test(title)
+        );
       }
 
-      function renderCategoryIconPicker(picked) {
-        categoryIconPicker.textContent = "";
-        categoryEditorIcon = picked;
-        CATEGORY_ICON_OPTIONS.forEach((iconId) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.classList.toggle("is-picked", iconId === picked);
-          btn.setAttribute("aria-label", iconId);
-          btn.appendChild(iconUi(iconId));
-          btn.addEventListener("click", () => {
-            renderCategoryIconPicker(iconId);
-          });
-          categoryIconPicker.appendChild(btn);
-        });
+      function setBoardEditStatus(message, isError = false) {
+        if (!boardEditStatus) return;
+        boardEditStatus.textContent = message;
+        boardEditStatus.hidden = !message;
+        boardEditStatus.classList.toggle("error", isError);
       }
 
-      function closeCategoryEditor() {
-        const wasForShare = categoryEditorForShare;
-        categoryEditorDialog.hidden = true;
+      function closeBoardEditModal() {
+        if (boardEditModal) boardEditModal.hidden = true;
         categoryEditorTarget = null;
-        categoryEditorForShare = false;
-        setCategoryEditorStatus("");
-        categoryNameInput.value = "";
-        if (wasForShare && pendingSharedContent) {
-          showShareCategoryDialog();
-        }
+        setBoardEditStatus("");
+        if (boardEditNameInput) boardEditNameInput.value = "";
       }
 
       function setBoardCreateStatus(message, isError = false) {
@@ -3421,21 +3395,17 @@
           return;
         }
         categoryEditorTarget = cat;
-        categoryEditorTitle.textContent = "Edit board";
-        categoryEditorDelete.hidden = false;
-        setCategoryEditorStatus("");
-        categoryNameInput.value = cat.title ?? "";
-        categoryUpperToggle.checked = Boolean(cat.titleUpper);
-        renderCategoryIconPicker(cat.icon ?? "shopping");
-        categoryEditorDialog.hidden = false;
-        categoryNameInput.focus();
+        setBoardEditStatus("");
+        if (boardEditNameInput) boardEditNameInput.value = cat.title ?? "";
+        if (boardEditModal) boardEditModal.hidden = false;
+        boardEditNameInput?.focus();
       }
 
       async function createBoardWithTitle(title) {
         const payload = {
           title,
           icon: "folder",
-          titleUpper: false,
+          titleUpper: boardTitleUpperFlag(title),
         };
         const id = slugCategoryId(title);
         const order = categoriesCache.length
@@ -3495,43 +3465,45 @@
         return total;
       }
 
-      async function saveCategoryEditor() {
-        const title = categoryNameInput.value.trim();
+      async function handleSaveBoardEdit(e) {
+        e.preventDefault();
+        if (!categoryEditorTarget) return;
+        const title = boardEditNameInput?.value.trim() ?? "";
         if (!title) {
-          setCategoryEditorStatus("Enter a board name.", true);
+          setBoardEditStatus("Enter a board name.", true);
           return;
         }
         const payload = {
           title,
-          icon: categoryEditorIcon,
-          titleUpper: categoryUpperToggle.checked,
+          titleUpper: boardTitleUpperFlag(title),
         };
-        categoryEditorSave.disabled = true;
-        setCategoryEditorStatus("Saving…");
+        if (boardEditSubmit) boardEditSubmit.disabled = true;
+        setBoardEditStatus("Saving…");
         try {
-          if (!categoryEditorTarget) {
-            setCategoryEditorStatus("Nothing to save.", true);
-            return;
+          const editedId = categoryEditorTarget.id;
+          await updateDoc(doc(db, "categories", editedId), payload);
+          if (currentCategoryId === editedId) {
+            const nextCat = { ...categoryEditorTarget, ...payload };
+            topbarTitle.textContent = displayCategoryTitle(nextCat);
           }
-          await updateDoc(doc(db, "categories", categoryEditorTarget.id), payload);
-          closeCategoryEditor();
+          closeBoardEditModal();
         } catch (err) {
           console.error(err);
-          setCategoryEditorStatus("Could not save board.", true);
+          setBoardEditStatus("Could not save board.", true);
         } finally {
-          categoryEditorSave.disabled = false;
+          if (boardEditSubmit) boardEditSubmit.disabled = false;
         }
       }
 
-      async function deleteCategoryFromEditor() {
+      async function deleteBoardFromEditor() {
         if (!categoryEditorTarget) return;
         const cat = categoryEditorTarget;
-        categoryEditorDelete.disabled = true;
-        setCategoryEditorStatus("Checking tasks…");
+        if (boardEditDelete) boardEditDelete.disabled = true;
+        setBoardEditStatus("Checking tasks…");
         try {
           const n = await countActiveTasksInCategory(cat.id);
           if (n > 0) {
-            setCategoryEditorStatus(
+            setBoardEditStatus(
               `Cannot delete: ${n} active task(s) still open in this board. Complete or remove them first (completed and hidden tasks are OK).`,
               true,
             );
@@ -3542,16 +3514,18 @@
               `Delete “${displayCategoryTitle(cat)}”? This cannot be undone.`,
             )
           ) {
-            setCategoryEditorStatus("");
+            setBoardEditStatus("");
             return;
           }
           await deleteDoc(doc(db, "categories", cat.id));
-          closeCategoryEditor();
+          const wasOpen = currentCategoryId === cat.id;
+          closeBoardEditModal();
+          if (wasOpen) showHome(false);
         } catch (err) {
           console.error(err);
-          setCategoryEditorStatus("Could not delete board.", true);
+          setBoardEditStatus("Could not delete board.", true);
         } finally {
-          categoryEditorDelete.disabled = false;
+          if (boardEditDelete) boardEditDelete.disabled = false;
         }
       }
 
@@ -4851,7 +4825,7 @@
         closeBoardCreateModal();
         stopTasksListener();
         stopCategoriesListener();
-        closeCategoryEditor();
+        closeBoardEditModal();
         editingTaskId = null;
         currentUser = null;
         userProfile = null;
@@ -5151,10 +5125,10 @@
       userSettingsClose?.addEventListener("click", closeUserSettingsModal);
       userSettingsBackdrop?.addEventListener("click", closeUserSettingsModal);
       userSettingsLogout?.addEventListener("click", handleUserLogout);
-      categoryEditorSave.addEventListener("click", saveCategoryEditor);
-      categoryEditorDelete.addEventListener("click", deleteCategoryFromEditor);
-      categoryEditorCancel.addEventListener("click", closeCategoryEditor);
-      categoryEditorBackdrop.addEventListener("click", closeCategoryEditor);
+      boardEditForm?.addEventListener("submit", handleSaveBoardEdit);
+      boardEditClose?.addEventListener("click", closeBoardEditModal);
+      boardEditBackdrop?.addEventListener("click", closeBoardEditModal);
+      boardEditDelete?.addEventListener("click", deleteBoardFromEditor);
 
       toggleTimes.addEventListener("click", () => {
         setShowTaskTimes(!showTaskTimes);
