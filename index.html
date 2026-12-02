@@ -535,7 +535,8 @@
         color: #94a3b8;
         background: #ffffff;
       }
-      .task-side.done .icon-ui {
+      .task-side.done .icon-ui,
+      .task-side.done .icon-stroke {
         width: 14px;
         height: 14px;
       }
@@ -558,7 +559,8 @@
         place-items: center;
         box-shadow: 0 6px 16px -4px rgba(46, 72, 160, 0.45);
       }
-      .composer-send .icon-ui {
+      .composer-send .icon-ui,
+      .composer-send .icon-stroke {
         width: 20px;
         height: 20px;
       }
@@ -1053,9 +1055,10 @@
         background: rgba(23, 32, 58, 0.06);
         color: var(--syncer-cobalt);
       }
-      .composer-attach .icon-ui {
-        width: 24px;
-        height: 24px;
+      .composer-attach .icon-ui,
+      .composer-attach .icon-stroke {
+        width: 18px;
+        height: 18px;
       }
       .composer-mic {
         width: 32px;
@@ -1073,9 +1076,10 @@
         background: rgba(23, 32, 58, 0.06);
         color: var(--syncer-coral);
       }
-      .composer-mic .icon-ui {
-        width: 22px;
-        height: 22px;
+      .composer-mic .icon-ui,
+      .composer-mic .icon-stroke {
+        width: 18px;
+        height: 18px;
       }
       .composer-mic.is-recording {
         color: var(--danger);
@@ -1381,6 +1385,165 @@
       [hidden] {
         display: none !important;
       }
+      .spaces-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 22px 12px;
+        direction: ltr;
+      }
+      .spaces-heading[hidden] {
+        display: none !important;
+      }
+      .spaces-heading__label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--syncer-muted);
+      }
+      .spaces-heading__count {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--syncer-muted);
+      }
+      .bottom-nav__count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.25rem;
+        padding: 2px 6px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.2;
+        background: #f1f5f9;
+        color: var(--syncer-muted);
+      }
+      .bottom-nav__item.active .bottom-nav__count {
+        background: rgba(25, 182, 168, 0.14);
+        color: var(--syncer-teal);
+      }
+      .bottom-nav__underline {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 50%;
+        height: 2.5px;
+        background: var(--syncer-teal);
+        border-radius: 2px 2px 0 0;
+        transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+      }
+      .bottom-nav__item.active::after {
+        display: none;
+      }
+      #nav-pill {
+        display: none !important;
+      }
+      .icon-stroke {
+        flex-shrink: 0;
+        display: block;
+        width: 1.35rem;
+        height: 1.35rem;
+        color: currentColor;
+      }
+      .icon-stroke svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .icon-stroke--fill svg {
+        fill: currentColor;
+      }
+      .task-side.done:not(.is-on) .icon-stroke {
+        opacity: 0.65;
+      }
+      .task-side.done.is-on.check-burst {
+        animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes checkPop {
+        0% {
+          transform: scale(0.8);
+        }
+        50% {
+          transform: scale(1.2);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes micWave {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.22);
+        }
+      }
+      .composer-mic.is-recording {
+        animation: micWave 0.9s infinite ease-in-out;
+      }
+      .undo-snackbar {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 120;
+        bottom: calc(
+          var(--composer-h) + var(--composer-nav-gap) + var(--safe-b) + 12px
+        );
+        width: min(calc(var(--figma-frame) - 32px), calc(100% - 32px));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 16px;
+        background: var(--syncer-ink);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 500;
+        box-shadow: 0 12px 28px rgba(17, 25, 54, 0.28);
+        direction: ltr;
+      }
+      .undo-snackbar[hidden] {
+        display: none !important;
+      }
+      .undo-snackbar__action {
+        flex-shrink: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: #5ce0c8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .undo-snackbar__action:hover {
+        text-decoration: underline;
+      }
+      .confirm-dialog__backdrop {
+        transition: opacity 0.25s ease;
+      }
+      .confirm-dialog__panel {
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .confirm-dialog:not([hidden]) .confirm-dialog__panel {
+        animation: sheetIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes sheetIn {
+        from {
+          transform: translateY(12px);
+          opacity: 0.92;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1451,6 +1614,10 @@
           <div id="pending-users"></div>
         </div>
         <div class="home-body">
+          <div class="spaces-heading" id="spaces-heading">
+            <span class="spaces-heading__label">Spaces</span>
+            <span class="spaces-heading__count" id="spaces-board-count">0 boards</span>
+          </div>
           <div id="category-list" class="categories"></div>
         </div>
       </div>
@@ -1514,7 +1681,6 @@
               id="task-submit"
               aria-label="Add task"
             >
-              <span class="icon-ui icon-ui--send" aria-hidden="true"></span>
             </button>
           </div>
         </div>
@@ -1523,14 +1689,26 @@
       <nav class="bottom-nav" id="list-nav" aria-label="Task lists" hidden>
         <div class="bottom-nav__pill" id="nav-pill" aria-hidden="true"></div>
         <button type="button" id="tab-closed" class="bottom-nav__item">
-          <span class="icon-ui icon-ui--check-tab" aria-hidden="true"></span>
           <span>Completed</span>
+          <span class="bottom-nav__count" id="tab-closed-count">0</span>
         </button>
         <button type="button" id="tab-open" class="bottom-nav__item active">
-          <span class="icon-ui icon-ui--tasks-tab" aria-hidden="true"></span>
           <span>Tasks</span>
+          <span class="bottom-nav__count" id="tab-open-count">0</span>
         </button>
+        <div
+          class="bottom-nav__underline"
+          id="tab-underline"
+          aria-hidden="true"
+        ></div>
       </nav>
+
+      <div id="undo-snackbar" class="undo-snackbar" hidden role="status">
+        <span id="undo-message"></span>
+        <button type="button" id="undo-btn" class="undo-snackbar__action">
+          Undo
+        </button>
+      </div>
     </div>
 
     <div id="task-floater" class="task-floater" hidden>
@@ -1855,8 +2033,18 @@
       const status = document.getElementById("task-status");
       const tabOpen = document.getElementById("tab-open");
       const tabClosed = document.getElementById("tab-closed");
+      const tabOpenCount = document.getElementById("tab-open-count");
+      const tabClosedCount = document.getElementById("tab-closed-count");
+      const tabUnderline = document.getElementById("tab-underline");
       const listNav = document.getElementById("list-nav");
       const navPill = document.getElementById("nav-pill");
+      const spacesBoardCount = document.getElementById("spaces-board-count");
+      const undoSnackbar = document.getElementById("undo-snackbar");
+      const undoMessage = document.getElementById("undo-message");
+      const undoBtn = document.getElementById("undo-btn");
+
+      let undoSnackbarTimeout = null;
+      let lastCompleteUndo = null;
 
       let currentUser = null;
       let userProfile = null;
@@ -2174,7 +2362,32 @@
         }
       }
 
+      const STROKE_ICONS = {
+        back:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        attach:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        mic:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        send:
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>',
+        "check-circle":
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M8 12.5 10.5 15 16 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        check:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        time:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      };
+
       function iconUi(name) {
+        if (STROKE_ICONS[name]) {
+          const el = document.createElement("span");
+          el.className =
+            "icon-stroke" + (name === "send" ? " icon-stroke--fill" : "");
+          el.innerHTML = STROKE_ICONS[name];
+          el.setAttribute("aria-hidden", "true");
+          return el;
+        }
         const el = document.createElement("span");
         el.className = `icon-ui icon-ui--${name}`;
         el.setAttribute("aria-hidden", "true");
@@ -2212,6 +2425,7 @@
       navBack.appendChild(iconUi("back"));
       syncTimeToggleUi();
 
+      submit.appendChild(iconUi("send"));
       attachBtn.appendChild(iconUi("attach"));
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2400,6 +2614,11 @@
       function renderCategories() {
         categoryList.textContent = "";
         const cats = sortedCategories();
+        if (spacesBoardCount) {
+          const n = cats.length;
+          spacesBoardCount.textContent =
+            n === 1 ? "1 board" : `${n} boards`;
+        }
         if (!cats.length) {
           const empty = document.createElement("p");
           empty.className = "status";
@@ -2588,6 +2807,7 @@
         }
         appRoot.classList.remove("is-list");
         listNav.hidden = true;
+        hideUndoSnackbar();
         syncTimeToggleUi();
         syncComposerHeight();
         tasksCache = [];
@@ -3073,10 +3293,29 @@
         }
       }
 
+      function syncTabCounts() {
+        if (!tabOpenCount || !tabClosedCount) return;
+        let open = 0;
+        let closed = 0;
+        tasksCache.forEach((t) => {
+          if (!isVisibleTask(t)) return;
+          if (t.completed) closed += 1;
+          else open += 1;
+        });
+        tabOpenCount.textContent = String(open);
+        tabClosedCount.textContent = String(closed);
+      }
+
+      function syncTabUnderline() {
+        if (!tabUnderline) return;
+        tabUnderline.style.left = listTab === "open" ? "50%" : "0%";
+      }
+
       function setListTab(tab) {
         listTab = tab;
         tabOpen.classList.toggle("active", tab === "open");
         tabClosed.classList.toggle("active", tab === "closed");
+        syncTabUnderline();
         clearSelection();
         render();
         requestAnimationFrame(syncNavPill);
@@ -3174,6 +3413,7 @@
       }
 
       function render() {
+        syncTabCounts();
         const filtered = tasksCache.filter(
           (t) =>
             isVisibleTask(t) &&
@@ -3226,14 +3466,18 @@
                 : "Complete",
           );
           completeBtn.setAttribute("aria-pressed", picked ? "true" : "false");
-          completeBtn.appendChild(iconUi(picked ? "check" : "check-circle"));
+          completeBtn.appendChild(
+            iconUi(
+              picked || task.completed ? "check" : "check-circle",
+            ),
+          );
           completeBtn.addEventListener("click", (e) => {
             if (selectedTaskIds.size > 0) {
               e.stopPropagation();
               toggleTaskSelection(task.id);
               return;
             }
-            toggleComplete(task);
+            toggleComplete(task, completeBtn);
           });
 
           const body = document.createElement("div");
@@ -3465,11 +3709,79 @@
         }
       }
 
-      async function toggleComplete(task) {
-        if (busyTaskIds.has(task.id)) return;
-        setTaskBusy(task.id, true);
+      function truncateForUndo(text, max = 42) {
+        const t = (text ?? "").trim();
+        if (t.length <= max) return t;
+        return `${t.slice(0, max - 1)}…`;
+      }
+
+      function hideUndoSnackbar() {
+        if (undoSnackbarTimeout) {
+          clearTimeout(undoSnackbarTimeout);
+          undoSnackbarTimeout = null;
+        }
+        if (undoSnackbar) undoSnackbar.hidden = true;
+        lastCompleteUndo = null;
+      }
+
+      function showUndoSnackbar(task, movedToCompleted) {
+        if (!undoSnackbar || !undoMessage) return;
+        const label = truncateForUndo(task.text ?? "Task");
+        undoMessage.textContent = movedToCompleted
+          ? `"${label}" moved to Completed`
+          : `"${label}" moved back to Tasks`;
+        undoSnackbar.hidden = false;
+        lastCompleteUndo = {
+          taskId: task.id,
+          revertToCompleted: !movedToCompleted,
+        };
+        if (undoSnackbarTimeout) clearTimeout(undoSnackbarTimeout);
+        undoSnackbarTimeout = setTimeout(hideUndoSnackbar, 3400);
+      }
+
+      async function undoLastComplete() {
+        if (!lastCompleteUndo) return;
+        const { taskId, revertToCompleted } = lastCompleteUndo;
+        const task = tasksCache.find((t) => t.id === taskId);
+        hideUndoSnackbar();
+        if (!task || busyTaskIds.has(taskId)) return;
+        setTaskBusy(taskId, true);
         render();
+        try {
+          await updateDoc(doc(db, "lines", taskId), {
+            completed: revertToCompleted,
+          });
+          const idx = tasksCache.findIndex((t) => t.id === taskId);
+          if (idx >= 0) {
+            tasksCache[idx] = {
+              ...tasksCache[idx],
+              completed: revertToCompleted,
+            };
+          }
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not undo.", true);
+        } finally {
+          setTaskBusy(taskId, false);
+          render();
+        }
+      }
+
+      async function toggleComplete(task, completeBtn = null) {
+        if (busyTaskIds.has(task.id)) return;
         const nextCompleted = !task.completed;
+        if (completeBtn) {
+          completeBtn.classList.remove("check-burst");
+          void completeBtn.offsetWidth;
+          completeBtn.classList.add("check-burst");
+        }
+        setTaskBusy(task.id, true);
+        const idx = tasksCache.findIndex((t) => t.id === task.id);
+        if (idx >= 0) {
+          tasksCache[idx] = { ...tasksCache[idx], completed: nextCompleted };
+        }
+        render();
+        showUndoSnackbar(task, nextCompleted);
         try {
           await updateDoc(doc(db, "lines", task.id), {
             completed: nextCompleted,
@@ -3477,6 +3789,11 @@
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not update.", true);
+          if (idx >= 0) {
+            tasksCache[idx] = { ...tasksCache[idx], completed: !nextCompleted };
+          }
+          hideUndoSnackbar();
+          render();
         } finally {
           setTaskBusy(task.id, false);
           render();
@@ -3815,6 +4132,7 @@
 
       tabOpen.addEventListener("click", () => setListTab("open"));
       tabClosed.addEventListener("click", () => setListTab("closed"));
+      undoBtn.addEventListener("click", () => undoLastComplete());
 
       onAuthStateChanged(auth, async (user) => {
         try {
