@@ -4,34 +4,51 @@ service cloud.firestore {
     function signedIn() {
       return request.auth != null;
     }
-    function isSelf(uid) {
-      return signedIn() && request.auth.uid == uid;
-    }
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    function myUser() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
     }
     function isApproved() {
-      return signedIn() && userDoc().approved == true;
+      return signedIn() && myUser().data.approved == true;
     }
     function isAdmin() {
-      return signedIn() && userDoc().isAdmin == true;
+      return signedIn() && myUser().data.isAdmin == true;
     }
 
-    match /users/{userId} {
-      allow read: if isSelf(userId) || isAdmin();
-      allow create: if isSelf(userId);
-      allow update: if isSelf(userId) || isAdmin();
+  match /users/{userId} {
+    allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+
+    allow create: if signedIn()
+      && request.auth.uid == userId
+      && request.resource.data.approved == false
+      && request.resource.data.isAdmin == false
+      && request.resource.data.email is string
+      && (
+        !("nickname" in request.resource.data)
+        || request.resource.data.nickname is string
+      );
+
+    // Admins can approve users and change any user field.
+    allow update: if isAdmin();
+
+    // Signed-in users can update their own profile (e.g. nickname),
+    // but cannot change approval, admin flag, or email.
+    allow update: if signedIn()
+      && request.auth.uid == userId
+      && request.resource.data.approved == resource.data.approved
+      && request.resource.data.isAdmin == resource.data.isAdmin
+      && request.resource.data.email == resource.data.email
+      && (
+        !("nickname" in request.resource.data)
+        || request.resource.data.nickname is string
+      );
+  }
+
+    match /lines/{lineId} {
+      allow read, create, update, delete: if isApproved();
     }
 
     match /categories/{categoryId} {
-      allow read: if isApproved() || isAdmin();
-      allow write: if isApproved() || isAdmin();
-    }
-
-    match /lines/{lineId} {
-      allow read: if isApproved() || isAdmin();
-      allow create: if isApproved();
-      allow update, delete: if isApproved() || isAdmin();
+      allow read, create, update, delete: if isApproved();
     }
   }
 }
