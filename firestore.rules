@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isApproved() {
+      return signedIn() && userDoc().approved == true;
+    }
+    function isAdmin() {
+      return signedIn() && userDoc().isAdmin == true;
+    }
+
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isAdmin();
+      allow create: if isSelf(userId);
+      allow update: if isSelf(userId) || isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isApproved() || isAdmin();
+      allow write: if isApproved() || isAdmin();
+    }
+
+    match /lines/{lineId} {
+      allow read: if isApproved() || isAdmin();
+      allow create: if isApproved();
+      allow update, delete: if isApproved() || isAdmin();
+    }
+  }
+}

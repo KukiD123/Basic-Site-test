@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#F4F7FC" />
     <meta name="theme-color" content="#F4F7FC" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#F4F7FC" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="color-scheme" content="light" />
@@ -3183,7 +3184,10 @@
             });
             if (!homeScreen.hidden) renderCategories();
           },
-          (err) => console.error(err),
+          (err) => {
+            console.warn("Home task counts unavailable:", err);
+            stopHomeCountsListener();
+          },
         );
       }
 
@@ -3196,17 +3200,9 @@
       }
 
       function startUsersNicknamesListener() {
-        if (usersNicknamesUnsub) return;
-        usersNicknamesUnsub = onSnapshot(
-          usersRef,
-          (snap) => {
-            snap.docs.forEach((d) => {
-              nicknamesByUid[d.id] = nicknameFromUserDoc(d.data());
-            });
-            if (!listScreen.hidden) render();
-          },
-          (err) => console.error(err),
-        );
+        stopUsersNicknamesListener();
+        if (!currentUser) return;
+        nicknamesByUid[currentUser.uid] = myNickname();
       }
 
       function syncNicknameHomeUi() {
@@ -3622,30 +3618,34 @@
       async function ensureUserProfile(user) {
         const userRef = doc(db, "users", user.uid);
         const snap = await getDoc(userRef);
+        const suggested = suggestNickname(user);
         if (snap.exists()) {
           const data = snap.data();
           if (!(data.nickname ?? "").trim()) {
-            const nickname = suggestNickname(user);
-            await updateDoc(userRef, { nickname });
-            return { ...data, nickname };
+            try {
+              await updateDoc(userRef, { nickname: suggested });
+            } catch (err) {
+              console.warn("Nickname not saved (check Firestore rules):", err);
+            }
+            return { ...data, nickname: suggested };
           }
           return data;
         }
 
-        const nickname = suggestNickname(user);
-        await setDoc(userRef, {
+        const base = {
           email: user.email ?? "",
-          nickname,
           approved: false,
           isAdmin: false,
           createdAt: serverTimestamp(),
-        });
-        return {
-          email: user.email ?? "",
-          nickname,
-          approved: false,
-          isAdmin: false,
         };
+        try {
+          await setDoc(userRef, { ...base, nickname: suggested });
+        } catch (err) {
+          console.warn("Profile create with nickname failed:", err);
+          await setDoc(userRef, base);
+          return { ...base, nickname: suggested };
+        }
+        return { ...base, nickname: suggested };
       }
 
       async function loadPendingUsers() {
