@@ -259,13 +259,48 @@
       .topbar-times.is-on {
         color: var(--text);
       }
-      #home-screen.screen {
+      .main-stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .screen.view-panel {
+        position: absolute;
+        inset: 0;
+        transition:
+          transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.28s ease;
+        will-change: transform, opacity;
+      }
+      #home-screen.screen.view-panel {
         display: flex;
         flex-direction: column;
         min-height: 0;
-        flex: 1;
         padding-top: calc(var(--topbar-h) + var(--below-header-gap));
         padding-bottom: 0;
+        z-index: 1;
+      }
+      #list-screen.screen.view-panel {
+        display: block;
+        z-index: 1;
+      }
+      #home-screen.view-panel--active,
+      #list-screen.view-panel--active {
+        transform: translateX(0);
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 2;
+      }
+      #home-screen.view-panel--off {
+        transform: translateX(-2rem);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #list-screen.view-panel--off {
+        transform: translateX(100%);
+        opacity: 0;
+        pointer-events: none;
       }
       .home-body {
         flex: 1;
@@ -576,49 +611,67 @@
         color: var(--text);
         opacity: 1;
       }
-      .task-side.done {
+      button.task-check.task-side {
         width: 28px;
         height: 28px;
+        min-width: 28px;
+        min-height: 28px;
         padding: 0;
+        margin: 0;
         display: grid;
         place-items: center;
-        border: 2px solid #d1d5db;
-        border-radius: 999px;
-        color: #c4cdd9;
-        background: #ffffff;
+        border: 2px solid #cbd5e1 !important;
+        border-radius: 999px !important;
+        background: #ffffff !important;
+        color: #94a3b8;
         opacity: 1;
+        box-shadow: none;
         transition:
           border-color 0.15s ease,
           color 0.15s ease,
           background 0.15s ease,
-          box-shadow 0.15s ease;
+          box-shadow 0.15s ease,
+          transform 0.15s ease;
       }
-      .task-side.done .icon-ui,
-      .task-side.done .icon-stroke {
+      button.task-check.task-side .icon-stroke,
+      button.task-check.task-side .icon-stroke svg {
         width: 14px;
         height: 14px;
+        display: block;
       }
-      .task-side.done:not(.is-on):not(.is-picked) .icon-stroke svg path {
+      button.task-check.task-side:not(.is-on):not(.is-picked) .icon-stroke svg path {
+        stroke: currentColor;
         stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        vector-effect: non-scaling-stroke;
       }
-      .task-side.done:not(.is-on):not(.is-picked) .icon-stroke {
-        opacity: 0.55;
+      button.task-check.task-side:not(.is-on):not(.is-picked) .icon-stroke {
+        opacity: 0.65;
       }
-      .task-side.done:not(.is-on):not(.is-picked):hover {
-        border-color: var(--syncer-teal);
+      button.task-check.task-side:not(.is-on):not(.is-picked):hover {
+        border-color: var(--syncer-teal) !important;
         color: var(--syncer-teal);
       }
-      .task-side.done:not(.is-on):not(.is-picked):hover .icon-stroke {
+      button.task-check.task-side:not(.is-on):not(.is-picked):hover .icon-stroke {
         opacity: 1;
       }
-      .task-side.done.is-on {
+      button.task-check.task-side.is-on {
         color: #ffffff;
-        background: var(--syncer-teal);
-        border-color: var(--syncer-teal);
+        background: var(--syncer-teal) !important;
+        border-color: var(--syncer-teal) !important;
         box-shadow: 0 2px 8px rgba(25, 182, 168, 0.35);
       }
-      .task-side.done.is-on .icon-stroke {
+      button.task-check.task-side.is-on .icon-stroke {
         opacity: 1;
+      }
+      button.task-check.task-side.is-on .icon-stroke svg path {
+        stroke: #ffffff;
+        stroke-width: 2.6;
+      }
+      button.task-check.task-side:active:not(.is-picked) {
+        transform: scale(0.9);
       }
       .composer-send {
         flex-shrink: 0;
@@ -897,6 +950,8 @@
       .task-card__content {
         flex: 1;
         min-width: 0;
+        padding-inline-end: 4px;
+        overflow: visible;
         text-align: right;
         touch-action: pan-y;
         -webkit-touch-callout: none;
@@ -1678,7 +1733,8 @@
         <p class="status">Your account is waiting for an administrator.</p>
       </div>
 
-      <div id="home-screen" class="screen" hidden>
+      <div id="main-stage" class="main-stage" hidden>
+      <div id="home-screen" class="screen view-panel view-panel--off" hidden>
         <div id="admin-section" class="admin-panel" hidden>
           <h2>Approve users</h2>
           <p id="admin-status" class="status" hidden></p>
@@ -1702,12 +1758,13 @@
         </div>
       </div>
 
-      <div id="list-screen" class="screen" hidden>
+      <div id="list-screen" class="screen view-panel view-panel--off" hidden>
         <p id="task-status" class="status" hidden></p>
         <div id="list-loading" class="list-loading" hidden>
           <div class="spinner spinner--lg" role="status" aria-label="Loading tasks"></div>
         </div>
         <div id="tasks" class="list"></div>
+      </div>
       </div>
 
       <form id="task-form" class="composer" hidden>
@@ -2025,8 +2082,32 @@
       ];
 
       const pendingScreen = document.getElementById("pending-screen");
+      const mainStage = document.getElementById("main-stage");
       const homeScreen = document.getElementById("home-screen");
       const listScreen = document.getElementById("list-screen");
+
+      function isHomeVisible() {
+        return homeScreen.classList.contains("view-panel--active");
+      }
+
+      function isListVisible() {
+        return listScreen.classList.contains("view-panel--active");
+      }
+
+      function revealMainStage() {
+        if (mainStage) mainStage.hidden = false;
+        homeScreen.hidden = false;
+        listScreen.hidden = false;
+      }
+
+      function setMainView(view) {
+        revealMainStage();
+        const home = view === "home";
+        homeScreen.classList.toggle("view-panel--active", home);
+        homeScreen.classList.toggle("view-panel--off", !home);
+        listScreen.classList.toggle("view-panel--active", !home);
+        listScreen.classList.toggle("view-panel--off", home);
+      }
       const appRoot = document.getElementById("app-root");
       const topbar = document.getElementById("topbar");
       const topBg = document.getElementById("top-bg");
@@ -2547,7 +2628,7 @@
       }
 
       function syncTimeToggleUi() {
-        topbarLeading.hidden = listScreen.hidden;
+        topbarLeading.hidden = !isListVisible();
         toggleTimes.classList.toggle("is-on", showTaskTimes);
         toggleTimes.setAttribute("aria-pressed", showTaskTimes ? "true" : "false");
         toggleTimes.setAttribute(
@@ -2564,7 +2645,7 @@
           /* ignore */
         }
         syncTimeToggleUi();
-        if (!listScreen.hidden) render();
+        if (isListVisible()) render();
       }
 
       try {
@@ -2694,10 +2775,10 @@
           titleUpper: Boolean(d.data().titleUpper),
           order: Number(d.data().order ?? 0),
         }));
-        if (!homeScreen.hidden) renderCategories();
+        if (isHomeVisible()) renderCategories();
         if (currentCategoryId && !categoryById(currentCategoryId)) {
           showHome();
-        } else if (currentCategoryId && !listScreen.hidden) {
+        } else if (currentCategoryId && isListVisible()) {
           topbarTitle.textContent = displayCategoryTitle(
             categoryById(currentCategoryId),
           );
@@ -2715,7 +2796,7 @@
           async (snap) => {
             if (snap.empty) {
               categoriesCache = [];
-              if (!homeScreen.hidden) renderCategories();
+              if (isHomeVisible()) renderCategories();
               await seedDefaultCategoriesIfNeeded();
               return;
             }
@@ -2725,7 +2806,7 @@
             console.error(err);
             if (categoriesCache.length === 0) {
               categoriesCache = DEFAULT_CATEGORIES.map((c) => ({ ...c }));
-              if (!homeScreen.hidden) renderCategories();
+              if (isHomeVisible()) renderCategories();
             }
             categoryEditorStatus.textContent =
               "Categories sync failed. Check Firestore rules for /categories.";
@@ -2964,8 +3045,7 @@
         cancelEditTask();
         setListLoading(false);
         currentCategoryId = null;
-        homeScreen.hidden = false;
-        listScreen.hidden = true;
+        setMainView("home");
         taskForm.hidden = true;
         topbarTitle.textContent = "Syncer";
         topbarTitle.classList.add("is-home");
@@ -2992,8 +3072,7 @@
         clearSelection();
         currentCategoryId = id;
         const cat = categoryById(id);
-        homeScreen.hidden = true;
-        listScreen.hidden = false;
+        setMainView("list");
         taskForm.hidden = false;
         listNav.hidden = false;
         appRoot.classList.add("is-list");
@@ -3228,7 +3307,7 @@
               activeCountByListId[listId] =
                 (activeCountByListId[listId] ?? 0) + 1;
             });
-            if (!homeScreen.hidden) renderCategories();
+            if (isHomeVisible()) renderCategories();
           },
           (err) => {
             console.warn("Home task counts unavailable:", err);
@@ -3253,7 +3332,7 @@
 
       function syncNicknameHomeUi() {
         if (!editNicknameBtn || !nicknameDisplay) return;
-        const onHome = !homeScreen.hidden && userProfile?.approved;
+        const onHome = isHomeVisible() && userProfile?.approved;
         editNicknameBtn.hidden = !onHome;
         if (onHome) nicknameDisplay.textContent = myNickname();
       }
@@ -3292,7 +3371,7 @@
           }
           syncNicknameHomeUi();
           closeNicknameDialog();
-          if (!listScreen.hidden) render();
+          if (isListVisible()) render();
           if (!cloudOk) {
             showAuthStatus(
               "Nickname saved on this device only. Add it in Firebase (see below) or fix Rules.",
@@ -3307,7 +3386,7 @@
           userProfile = { ...userProfile, nickname };
           syncNicknameHomeUi();
           closeNicknameDialog();
-          if (!listScreen.hidden) render();
+          if (isListVisible()) render();
           showAuthStatus(
             "Nickname saved on this device only. Add it in Firebase (see below) or fix Rules.",
             true,
@@ -3914,7 +3993,7 @@
           completeBtn.type = "button";
           const picked = isSelected && selectedTaskIds.size > 0;
           completeBtn.className =
-            "icon done task-side" +
+            "task-check task-side done" +
             (picked ? " is-picked" : "") +
             (!picked && task.completed ? " is-on" : "");
           completeBtn.setAttribute(
@@ -4325,8 +4404,11 @@
         topbar.hidden = true;
         authScreen.hidden = false;
         pendingScreen.hidden = true;
+        if (mainStage) mainStage.hidden = true;
         homeScreen.hidden = true;
         listScreen.hidden = true;
+        homeScreen.classList.remove("view-panel--active", "view-panel--off");
+        listScreen.classList.remove("view-panel--active", "view-panel--off");
         taskForm.hidden = true;
         listNav.hidden = true;
         adminSection.hidden = true;
@@ -4597,7 +4679,7 @@
         const state = e.state;
         if (state?.view === "category" && state.categoryId) {
           openCategory(state.categoryId, false);
-        } else if (!homeScreen.hidden) {
+        } else if (isHomeVisible()) {
           // Already on home, let browser handle back (exit app)
         } else {
           showHome(false);
