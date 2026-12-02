@@ -291,9 +291,9 @@
         align-items: center;
         justify-content: flex-start;
         width: 100%;
-        aspect-ratio: 1;
+        min-height: 168px;
         height: auto;
-        padding: 20px 14px 16px;
+        padding: 16px 14px 18px;
         border: 1px solid #ffffff;
         border-radius: 24px;
         background: var(--figma-home-card);
@@ -312,18 +312,34 @@
           transform: translateY(-2px);
         }
       }
-      .category-card__icon-wrap {
-        flex: 1;
+      .category-card__top {
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 10px;
+        margin-bottom: 10px;
+        direction: ltr;
+      }
+      .category-card__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+      .category-card__letter {
+        display: grid;
+        place-items: center;
         width: 56px;
         height: 56px;
-        min-height: 56px;
         margin-bottom: 12px;
         border-radius: 18px;
-        background: linear-gradient(135deg, #64e6ce 0%, #19b6a8 100%);
-        box-shadow: 0 2px 8px rgba(25, 182, 168, 0.25);
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 800;
+        color: #ffffff;
+        box-shadow: 0 2px 10px rgba(23, 32, 58, 0.12);
+        line-height: 1;
       }
       .category-card__title {
         display: block;
@@ -334,6 +350,14 @@
         text-align: center;
         line-height: normal;
         color: var(--syncer-ink);
+      }
+      .category-card__active {
+        display: block;
+        margin: 6px 0 0;
+        font-size: 11px;
+        font-weight: 500;
+        text-align: center;
+        color: var(--syncer-muted);
       }
       .category-card__title.is-upper {
         text-transform: uppercase;
@@ -472,10 +496,34 @@
         mask-image: url("icons/figma-add.svg");
         -webkit-mask-image: url("icons/figma-add.svg");
       }
-      .category-card .icon-ui {
-        width: 1.75rem;
-        height: 1.75rem;
-        color: #ffffff;
+      .nickname-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin: 0 20px 10px;
+        padding: 6px 12px;
+        border: 1px solid rgba(110, 122, 150, 0.2);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--syncer-muted);
+        font-size: 11px;
+        font-weight: 600;
+        direction: ltr;
+        align-self: flex-start;
+      }
+      .nickname-chip strong {
+        color: var(--syncer-ink);
+        font-weight: 700;
+      }
+      .task-meta {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: var(--type-caption);
+        font-weight: 500;
+        color: var(--syncer-muted);
+        text-align: right;
+        unicode-bidi: isolate;
+        direction: ltr;
       }
       button {
         font: inherit;
@@ -1618,6 +1666,15 @@
             <span class="spaces-heading__label">Spaces</span>
             <span class="spaces-heading__count" id="spaces-board-count">0 boards</span>
           </div>
+          <button
+            type="button"
+            class="nickname-chip"
+            id="edit-nickname-btn"
+            hidden
+          >
+            You’re <strong id="nickname-display">—</strong>
+            <span aria-hidden="true">· edit</span>
+          </button>
           <div id="category-list" class="categories"></div>
         </div>
       </div>
@@ -1754,6 +1811,36 @@
             Delete category
           </button>
           <button type="button" id="category-editor-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="nickname-dialog" class="confirm-dialog" hidden>
+      <div class="confirm-dialog__backdrop" id="nickname-dialog-backdrop"></div>
+      <div
+        class="confirm-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="nickname-dialog-title"
+      >
+        <h2 id="nickname-dialog-title">Your nickname</h2>
+        <p class="confirm-dialog__hint">
+          Shown on tasks you add (e.g. Maya · Today, 19:30).
+        </p>
+        <p id="nickname-dialog-status" class="confirm-dialog__hint" hidden></p>
+        <div class="category-field">
+          <label for="nickname-input">Nickname</label>
+          <input
+            id="nickname-input"
+            type="text"
+            maxlength="24"
+            autocomplete="nickname"
+            placeholder="e.g. Maya"
+          />
+        </div>
+        <div class="confirm-dialog__actions">
+          <button type="button" id="nickname-save" class="primary-soft">Save</button>
+          <button type="button" id="nickname-cancel">Cancel</button>
         </div>
       </div>
     </div>
@@ -2042,6 +2129,18 @@
       const undoSnackbar = document.getElementById("undo-snackbar");
       const undoMessage = document.getElementById("undo-message");
       const undoBtn = document.getElementById("undo-btn");
+      const editNicknameBtn = document.getElementById("edit-nickname-btn");
+      const nicknameDisplay = document.getElementById("nickname-display");
+      const nicknameDialog = document.getElementById("nickname-dialog");
+      const nicknameDialogBackdrop = document.getElementById(
+        "nickname-dialog-backdrop",
+      );
+      const nicknameInput = document.getElementById("nickname-input");
+      const nicknameSave = document.getElementById("nickname-save");
+      const nicknameCancel = document.getElementById("nickname-cancel");
+      const nicknameDialogStatus = document.getElementById(
+        "nickname-dialog-status",
+      );
 
       let undoSnackbarTimeout = null;
       let lastCompleteUndo = null;
@@ -2060,6 +2159,36 @@
       let categoriesCache = [];
       let categoriesUnsub = null;
       let categoriesSeedAttempted = false;
+      let homeCountsUnsub = null;
+      let usersNicknamesUnsub = null;
+      const activeCountByListId = Object.create(null);
+      const nicknamesByUid = Object.create(null);
+
+      const CATEGORY_THEME_ORDER = ["cobalt", "teal", "amber", "indigo"];
+      const CATEGORY_THEME_BY_ID = {
+        todo: "cobalt",
+        shopping: "teal",
+        funny: "amber",
+        bookmarks: "indigo",
+      };
+      const CATEGORY_THEME_STYLES = {
+        cobalt: {
+          dot: "#2e48a0",
+          grad: "linear-gradient(135deg, #5bb5ff 0%, #2e48a0 100%)",
+        },
+        teal: {
+          dot: "#19b6a8",
+          grad: "linear-gradient(135deg, #64e6ce 0%, #19b6a8 100%)",
+        },
+        amber: {
+          dot: "#f7b538",
+          grad: "linear-gradient(135deg, #ffd36e 0%, #f26a4b 100%)",
+        },
+        indigo: {
+          dot: "#3a3a9e",
+          grad: "linear-gradient(135deg, #7e88f2 0%, #3a3a9e 100%)",
+        },
+      };
       let categoryEditorTarget = null;
       let categoryEditorIcon = "shopping";
       let categoryEditorForShare = false;
@@ -2627,19 +2756,36 @@
           categoryList.appendChild(empty);
           return;
         }
-        cats.forEach((cat) => {
+        cats.forEach((cat, index) => {
+          const themeKey = categoryThemeKey(cat, index);
+          const theme = CATEGORY_THEME_STYLES[themeKey];
+          const active = activeCountForCategory(cat.id);
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "category-card";
-          const iconWrap = document.createElement("div");
-          iconWrap.className = "category-card__icon-wrap";
-          iconWrap.appendChild(iconUi(cat.icon));
-          btn.appendChild(iconWrap);
+          const top = document.createElement("div");
+          top.className = "category-card__top";
+          const dot = document.createElement("span");
+          dot.className = "category-card__dot";
+          dot.style.background = theme.dot;
+          top.appendChild(dot);
+          btn.appendChild(top);
+          const letter = document.createElement("div");
+          letter.className = "category-card__letter";
+          letter.style.background = theme.grad;
+          letter.textContent = categoryLetter(cat);
+          letter.setAttribute("aria-hidden", "true");
+          btn.appendChild(letter);
           const title = document.createElement("span");
           title.className =
             "category-card__title" + (cat.titleUpper ? " is-upper" : "");
           title.textContent = cat.titleUpper ? cat.title.toUpperCase() : cat.title;
           btn.appendChild(title);
+          const meta = document.createElement("span");
+          meta.className = "category-card__active";
+          meta.textContent =
+            active === 1 ? "1 active" : `${active} active`;
+          btn.appendChild(meta);
           btn.addEventListener("click", () => {
             if (btn.dataset.suppressClick === "1") {
               btn.dataset.suppressClick = "";
@@ -2813,10 +2959,13 @@
         tasksCache = [];
         container.textContent = "";
         showTaskStatus("");
+        startHomeCountsListener();
+        syncNicknameHomeUi();
         renderCategories();
       }
 
       function openCategory(id, pushState = true) {
+        stopHomeCountsListener();
         clearSelection();
         currentCategoryId = id;
         const cat = categoryById(id);
@@ -2855,12 +3004,19 @@
         hour: "2-digit",
         minute: "2-digit",
       });
+      const metaTimeFmt = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      });
       const dateFmt = new Intl.DateTimeFormat("he-IL", {
         day: "2-digit",
         month: "2-digit",
         year: "2-digit",
       });
       const MS_DAY = 24 * 60 * 60 * 1000;
+      const MS_MIN = 60 * 1000;
+      const MS_HOUR = 60 * MS_MIN;
 
       function scrollListToTop() {
         container.scrollTop = 0;
@@ -2883,6 +3039,198 @@
         const date = toDate(createdAt);
         if (!date) return "—";
         return `${dateFmt.format(date)} · ${timeFmt.format(date)}`;
+      }
+
+      function startOfLocalDay(d) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      }
+
+      function formatMockTaskWhen(task) {
+        const whenSrc = task.completed
+          ? task.completedAt ?? task.createdAt
+          : task.createdAt;
+        const date = toDate(whenSrc);
+        if (!date) return "—";
+        const now = Date.now();
+        const age = now - date.getTime();
+        if (task.completed) {
+          if (age < MS_MIN) return "Checked just now";
+          if (age < MS_HOUR) {
+            const m = Math.max(1, Math.round(age / MS_MIN));
+            return `Checked ${m}m ago`;
+          }
+          if (age < MS_DAY) {
+            const h = Math.max(1, Math.round(age / MS_HOUR));
+            return `Checked ${h}h ago`;
+          }
+        }
+        const timeLabel = metaTimeFmt.format(date);
+        const today0 = startOfLocalDay(new Date());
+        const day0 = startOfLocalDay(date);
+        const dayDiff = Math.round((today0 - day0) / MS_DAY);
+        if (dayDiff === 0) return `Today, ${timeLabel}`;
+        if (dayDiff === 1) return `Yesterday, ${timeLabel}`;
+        if (dayDiff === -1) return `Tomorrow, ${timeLabel}`;
+        if (dayDiff > 1 && dayDiff < 7) {
+          const weekday = new Intl.DateTimeFormat("en-US", {
+            weekday: "long",
+          }).format(date);
+          return `${weekday}, ${timeLabel}`;
+        }
+        const shortDate = new Intl.DateTimeFormat("en-GB", {
+          day: "numeric",
+          month: "short",
+        }).format(date);
+        return `${shortDate}, ${timeLabel}`;
+      }
+
+      function nicknameFromUserDoc(data) {
+        const nick = (data?.nickname ?? "").trim();
+        if (nick) return nick;
+        const email = (data?.email ?? "").trim();
+        if (email.includes("@")) return email.split("@")[0];
+        return "Friend";
+      }
+
+      function myNickname() {
+        const nick = (userProfile?.nickname ?? "").trim();
+        if (nick) return nick;
+        const email = (currentUser?.email ?? "").trim();
+        if (email.includes("@")) return email.split("@")[0];
+        return "You";
+      }
+
+      function authorLabelForTask(task) {
+        if (task.authorId && task.authorId === currentUser?.uid) return myNickname();
+        if (task.authorNickname) return task.authorNickname;
+        if (task.authorId && nicknamesByUid[task.authorId])
+          return nicknamesByUid[task.authorId];
+        if (task.authorEmail) {
+          const email = task.authorEmail.trim();
+          if (email.includes("@")) return email.split("@")[0];
+        }
+        return "Friend";
+      }
+
+      function taskMetaLine(task) {
+        return `${authorLabelForTask(task)} · ${formatMockTaskWhen(task)}`;
+      }
+
+      function categoryThemeKey(cat, index) {
+        return (
+          CATEGORY_THEME_BY_ID[cat.id] ??
+          CATEGORY_THEME_ORDER[index % CATEGORY_THEME_ORDER.length]
+        );
+      }
+
+      function categoryLetter(cat) {
+        const title = displayCategoryTitle(cat);
+        const m = title.match(/[\p{L}\p{N}]/u);
+        return m ? m[0].toUpperCase() : "?";
+      }
+
+      function activeCountForCategory(catId) {
+        return activeCountByListId[catId] ?? 0;
+      }
+
+      function stopHomeCountsListener() {
+        if (homeCountsUnsub) {
+          homeCountsUnsub();
+          homeCountsUnsub = null;
+        }
+        for (const k of Object.keys(activeCountByListId)) {
+          delete activeCountByListId[k];
+        }
+      }
+
+      function startHomeCountsListener() {
+        if (homeCountsUnsub) return;
+        homeCountsUnsub = onSnapshot(
+          tasksRef,
+          (snap) => {
+            for (const k of Object.keys(activeCountByListId)) {
+              delete activeCountByListId[k];
+            }
+            snap.docs.forEach((d) => {
+              const data = d.data();
+              if (!isActiveOpenTask(data)) return;
+              const listId =
+                data.listId === "chores" ? "todo" : data.listId ?? "shopping";
+              activeCountByListId[listId] =
+                (activeCountByListId[listId] ?? 0) + 1;
+            });
+            if (!homeScreen.hidden) renderCategories();
+          },
+          (err) => console.error(err),
+        );
+      }
+
+      function stopUsersNicknamesListener() {
+        if (usersNicknamesUnsub) {
+          usersNicknamesUnsub();
+          usersNicknamesUnsub = null;
+        }
+        for (const k of Object.keys(nicknamesByUid)) delete nicknamesByUid[k];
+      }
+
+      function startUsersNicknamesListener() {
+        if (usersNicknamesUnsub) return;
+        usersNicknamesUnsub = onSnapshot(
+          usersRef,
+          (snap) => {
+            snap.docs.forEach((d) => {
+              nicknamesByUid[d.id] = nicknameFromUserDoc(d.data());
+            });
+            if (!listScreen.hidden) render();
+          },
+          (err) => console.error(err),
+        );
+      }
+
+      function syncNicknameHomeUi() {
+        if (!editNicknameBtn || !nicknameDisplay) return;
+        const onHome = !homeScreen.hidden && userProfile?.approved;
+        editNicknameBtn.hidden = !onHome;
+        if (onHome) nicknameDisplay.textContent = myNickname();
+      }
+
+      function openNicknameDialog() {
+        if (!nicknameDialog || !nicknameInput) return;
+        nicknameDialogStatus.hidden = true;
+        nicknameInput.value = myNickname();
+        nicknameDialog.hidden = false;
+        nicknameInput.focus();
+      }
+
+      function closeNicknameDialog() {
+        if (nicknameDialog) nicknameDialog.hidden = true;
+      }
+
+      async function saveNicknameFromDialog() {
+        if (!currentUser) return;
+        const nickname = nicknameInput.value.trim().slice(0, 24);
+        if (!nickname) {
+          nicknameDialogStatus.textContent = "Enter a nickname.";
+          nicknameDialogStatus.hidden = false;
+          nicknameDialogStatus.classList.add("error");
+          return;
+        }
+        nicknameSave.disabled = true;
+        try {
+          await updateDoc(doc(db, "users", currentUser.uid), { nickname });
+          userProfile = { ...userProfile, nickname };
+          nicknamesByUid[currentUser.uid] = nickname;
+          syncNicknameHomeUi();
+          closeNicknameDialog();
+          if (!listScreen.hidden) render();
+        } catch (err) {
+          console.error(err);
+          nicknameDialogStatus.textContent = "Could not save nickname.";
+          nicknameDialogStatus.hidden = false;
+          nicknameDialogStatus.classList.add("error");
+        } finally {
+          nicknameSave.disabled = false;
+        }
       }
 
       const TASK_URL_RE =
@@ -3241,18 +3589,41 @@
         status.classList.toggle("error", isError);
       }
 
+      function suggestNickname(user) {
+        const fromName = (user.displayName ?? "").trim().split(/\s+/)[0];
+        if (fromName) return fromName.slice(0, 24);
+        const email = (user.email ?? "").trim();
+        if (email.includes("@")) return email.split("@")[0].slice(0, 24);
+        return "You";
+      }
+
       async function ensureUserProfile(user) {
         const userRef = doc(db, "users", user.uid);
         const snap = await getDoc(userRef);
-        if (snap.exists()) return snap.data();
+        if (snap.exists()) {
+          const data = snap.data();
+          if (!(data.nickname ?? "").trim()) {
+            const nickname = suggestNickname(user);
+            await updateDoc(userRef, { nickname });
+            return { ...data, nickname };
+          }
+          return data;
+        }
 
+        const nickname = suggestNickname(user);
         await setDoc(userRef, {
           email: user.email ?? "",
+          nickname,
           approved: false,
           isAdmin: false,
           createdAt: serverTimestamp(),
         });
-        return { email: user.email ?? "", approved: false, isAdmin: false };
+        return {
+          email: user.email ?? "",
+          nickname,
+          approved: false,
+          isAdmin: false,
+        };
       }
 
       async function loadPendingUsers() {
@@ -3595,6 +3966,10 @@
             leadThumb = btn;
           }
 
+          const meta = document.createElement("span");
+          meta.className = "task-meta";
+          meta.textContent = taskMetaLine(task);
+          body.appendChild(meta);
           if (showTaskTimes) {
             const when = document.createElement("time");
             when.className = "task-when";
@@ -3649,6 +4024,7 @@
             createdAt: serverTimestamp(),
             authorId: currentUser.uid,
             authorEmail: currentUser.email ?? "",
+            authorNickname: myNickname(),
             completed: false,
             deleted: false,
           });
@@ -3750,12 +4126,14 @@
         try {
           await updateDoc(doc(db, "lines", taskId), {
             completed: revertToCompleted,
+            completedAt: revertToCompleted ? serverTimestamp() : null,
           });
           const idx = tasksCache.findIndex((t) => t.id === taskId);
           if (idx >= 0) {
             tasksCache[idx] = {
               ...tasksCache[idx],
               completed: revertToCompleted,
+              completedAt: revertToCompleted ? new Date() : null,
             };
           }
         } catch (err) {
@@ -3778,14 +4156,29 @@
         setTaskBusy(task.id, true);
         const idx = tasksCache.findIndex((t) => t.id === task.id);
         if (idx >= 0) {
-          tasksCache[idx] = { ...tasksCache[idx], completed: nextCompleted };
+          tasksCache[idx] = {
+            ...tasksCache[idx],
+            completed: nextCompleted,
+            completedAt: nextCompleted ? new Date() : null,
+          };
         }
         render();
         showUndoSnackbar(task, nextCompleted);
         try {
-          await updateDoc(doc(db, "lines", task.id), {
-            completed: nextCompleted,
-          });
+          const patch = { completed: nextCompleted };
+          if (nextCompleted) {
+            patch.completedAt = serverTimestamp();
+          } else {
+            patch.completedAt = null;
+          }
+          await updateDoc(doc(db, "lines", task.id), patch);
+          if (idx >= 0) {
+            tasksCache[idx] = {
+              ...tasksCache[idx],
+              completed: nextCompleted,
+              completedAt: nextCompleted ? new Date() : null,
+            };
+          }
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not update.", true);
@@ -3841,6 +4234,8 @@
         editingTaskId = null;
         currentUser = null;
         userProfile = null;
+        stopHomeCountsListener();
+        stopUsersNicknamesListener();
         topbar.hidden = true;
         authScreen.hidden = false;
         pendingScreen.hidden = true;
@@ -3927,6 +4322,7 @@
             createdAt: serverTimestamp(),
             authorId: currentUser.uid,
             authorEmail: currentUser.email ?? "",
+            authorNickname: myNickname(),
             completed: false,
             deleted: false,
           });
@@ -3963,9 +4359,12 @@
 
           if (userProfile.approved) {
             startCategoriesListener();
+            startUsersNicknamesListener();
+            nicknamesByUid[user.uid] = myNickname();
             window.history.replaceState({ view: "home" }, "", window.location.pathname);
             showHome(false);
             handleSharedContent();
+            if (!(userProfile.nickname ?? "").trim()) openNicknameDialog();
           } else {
             pendingScreen.hidden = false;
           }
@@ -4121,6 +4520,10 @@
       });
 
       homeAddCategory.addEventListener("click", () => openCategoryEditor(null));
+      editNicknameBtn?.addEventListener("click", openNicknameDialog);
+      nicknameSave?.addEventListener("click", saveNicknameFromDialog);
+      nicknameCancel?.addEventListener("click", closeNicknameDialog);
+      nicknameDialogBackdrop?.addEventListener("click", closeNicknameDialog);
       categoryEditorSave.addEventListener("click", saveCategoryEditor);
       categoryEditorDelete.addEventListener("click", deleteCategoryFromEditor);
       categoryEditorCancel.addEventListener("click", closeCategoryEditor);
