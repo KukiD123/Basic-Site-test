@@ -1130,6 +1130,9 @@
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
+        transition:
+          transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.28s ease;
         bottom: calc(var(--safe-b) + var(--composer-nav-gap));
         z-index: 91;
         width: min(100%, var(--figma-frame));
@@ -1585,7 +1588,7 @@
       .icon-stroke--fill svg {
         fill: currentColor;
       }
-      .task-side.done.is-on.check-burst {
+      button.task-check.task-side.check-burst {
         animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       }
       @keyframes checkPop {
@@ -3261,7 +3264,14 @@
       }
 
       function taskMetaLine(task) {
-        return `${authorLabelForTask(task)} · ${formatMockTaskWhen(task)}`;
+        const who = authorLabelForTask(task);
+        const whenSrc = task.completed
+          ? task.completedAt ?? task.createdAt
+          : task.createdAt;
+        if (showTaskTimes) {
+          return `${who} · ${formatWhenWithDate(whenSrc)}`;
+        }
+        return `${who} · ${formatMockTaskWhen(task)}`;
       }
 
       function categoryThemeKey(cat, index) {
@@ -4134,13 +4144,6 @@
           meta.className = "task-meta";
           meta.textContent = taskMetaLine(task);
           body.appendChild(meta);
-          if (showTaskTimes) {
-            const when = document.createElement("time");
-            when.className = "task-when";
-            when.dateTime = toDate(task.createdAt)?.toISOString() ?? "";
-            when.textContent = formatWhenWithDate(task.createdAt);
-            body.appendChild(when);
-          }
 
           if (leadThumb) row.append(leadThumb, body, completeBtn);
           else {
