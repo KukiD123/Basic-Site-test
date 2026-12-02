@@ -3109,11 +3109,6 @@
         hour: "2-digit",
         minute: "2-digit",
       });
-      const metaTimeFmt = new Intl.DateTimeFormat("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      });
       const dateFmt = new Intl.DateTimeFormat("he-IL", {
         day: "2-digit",
         month: "2-digit",
@@ -3146,48 +3141,6 @@
         return `${dateFmt.format(date)} · ${timeFmt.format(date)}`;
       }
 
-      function startOfLocalDay(d) {
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-      }
-
-      function formatMockTaskWhen(task) {
-        const whenSrc = task.completed
-          ? task.completedAt ?? task.createdAt
-          : task.createdAt;
-        const date = toDate(whenSrc);
-        if (!date) return "—";
-        const now = Date.now();
-        const age = now - date.getTime();
-        if (task.completed) {
-          if (age < MS_MIN) return "Checked just now";
-          if (age < MS_HOUR) {
-            const m = Math.max(1, Math.round(age / MS_MIN));
-            return `Checked ${m}m ago`;
-          }
-          if (age < MS_DAY) {
-            const h = Math.max(1, Math.round(age / MS_HOUR));
-            return `Checked ${h}h ago`;
-          }
-        }
-        const timeLabel = metaTimeFmt.format(date);
-        const today0 = startOfLocalDay(new Date());
-        const day0 = startOfLocalDay(date);
-        const dayDiff = Math.round((today0 - day0) / MS_DAY);
-        if (dayDiff === 0) return `Today, ${timeLabel}`;
-        if (dayDiff === 1) return `Yesterday, ${timeLabel}`;
-        if (dayDiff === -1) return `Tomorrow, ${timeLabel}`;
-        if (dayDiff > 1 && dayDiff < 7) {
-          const weekday = new Intl.DateTimeFormat("en-US", {
-            weekday: "long",
-          }).format(date);
-          return `${weekday}, ${timeLabel}`;
-        }
-        const shortDate = new Intl.DateTimeFormat("en-GB", {
-          day: "numeric",
-          month: "short",
-        }).format(date);
-        return `${shortDate}, ${timeLabel}`;
-      }
 
       function nicknameFromUserDoc(data) {
         const nick = (data?.nickname ?? "").trim();
@@ -3268,10 +3221,7 @@
         const whenSrc = task.completed
           ? task.completedAt ?? task.createdAt
           : task.createdAt;
-        if (showTaskTimes) {
-          return `${who} · ${formatWhenWithDate(whenSrc)}`;
-        }
-        return `${who} · ${formatMockTaskWhen(task)}`;
+        return `${who} · ${formatWhenWithDate(whenSrc)}`;
       }
 
       function categoryThemeKey(cat, index) {
@@ -4140,10 +4090,12 @@
             leadThumb = btn;
           }
 
-          const meta = document.createElement("span");
-          meta.className = "task-meta";
-          meta.textContent = taskMetaLine(task);
-          body.appendChild(meta);
+          if (showTaskTimes) {
+            const meta = document.createElement("span");
+            meta.className = "task-meta";
+            meta.textContent = taskMetaLine(task);
+            body.appendChild(meta);
+          }
 
           if (leadThumb) row.append(leadThumb, body, completeBtn);
           else {
