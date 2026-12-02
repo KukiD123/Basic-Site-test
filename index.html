@@ -568,31 +568,56 @@
       button.icon {
         color: var(--muted);
       }
-      button.icon.done:not(.is-on) {
+      button.icon.done:not(.is-on):not(.task-side) {
         opacity: 0.85;
       }
-      button.icon.done.is-on {
+      button.icon.done.is-on:not(.task-side) {
         color: var(--text);
         opacity: 1;
       }
       .task-side.done {
         width: 28px;
         height: 28px;
-        border: 2px solid #cbd5e1;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border: 2px solid #d1d5db;
         border-radius: 999px;
-        color: #94a3b8;
+        color: #c4cdd9;
         background: #ffffff;
+        opacity: 1;
+        transition:
+          border-color 0.15s ease,
+          color 0.15s ease,
+          background 0.15s ease,
+          box-shadow 0.15s ease;
       }
       .task-side.done .icon-ui,
       .task-side.done .icon-stroke {
         width: 14px;
         height: 14px;
       }
+      .task-side.done:not(.is-on):not(.is-picked) .icon-stroke svg path {
+        stroke-width: 2.6;
+      }
+      .task-side.done:not(.is-on):not(.is-picked) .icon-stroke {
+        opacity: 0.55;
+      }
+      .task-side.done:not(.is-on):not(.is-picked):hover {
+        border-color: var(--syncer-teal);
+        color: var(--syncer-teal);
+      }
+      .task-side.done:not(.is-on):not(.is-picked):hover .icon-stroke {
+        opacity: 1;
+      }
       .task-side.done.is-on {
         color: #ffffff;
         background: var(--syncer-teal);
         border-color: var(--syncer-teal);
         box-shadow: 0 2px 8px rgba(25, 182, 168, 0.35);
+      }
+      .task-side.done.is-on .icon-stroke {
+        opacity: 1;
       }
       .composer-send {
         flex-shrink: 0;
@@ -1503,9 +1528,6 @@
       }
       .icon-stroke--fill svg {
         fill: currentColor;
-      }
-      .task-side.done:not(.is-on) .icon-stroke {
-        opacity: 0.65;
       }
       .task-side.done.is-on.check-burst {
         animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -3837,11 +3859,7 @@
                 : "Complete",
           );
           completeBtn.setAttribute("aria-pressed", picked ? "true" : "false");
-          completeBtn.appendChild(
-            iconUi(
-              picked || task.completed ? "check" : "check-circle",
-            ),
-          );
+          completeBtn.appendChild(iconUi("check"));
           completeBtn.addEventListener("click", (e) => {
             if (selectedTaskIds.size > 0) {
               e.stopPropagation();
@@ -4045,6 +4063,7 @@
                 createdAt: now,
                 authorId: currentUser.uid,
                 authorEmail: currentUser.email ?? "",
+                authorNickname: myNickname(),
                 completed: false,
                 deleted: false,
               },
@@ -4364,7 +4383,6 @@
             window.history.replaceState({ view: "home" }, "", window.location.pathname);
             showHome(false);
             handleSharedContent();
-            if (!(userProfile.nickname ?? "").trim()) openNicknameDialog();
           } else {
             pendingScreen.hidden = false;
           }
