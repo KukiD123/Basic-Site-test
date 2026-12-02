@@ -2373,7 +2373,7 @@
       const profilePillNick = document.getElementById("profile-pill-nick");
       const profilePillGear = document.getElementById("profile-pill-gear");
       const topbarSettingsList = document.getElementById("topbar-settings-list");
-      const SHOW_TIMES_KEY = "ktasks-show-times";
+      const SHOW_TIMES_KEY = "wedo-show-times";
       const categoryList = document.getElementById("category-list");
       const homeAddCategory = document.getElementById("home-add-category");
       const homeAddBoard = document.getElementById("home-add-board");
@@ -2976,7 +2976,11 @@
       }
 
       try {
-        showTaskTimes = localStorage.getItem(SHOW_TIMES_KEY) === "1";
+        const stored = localStorage.getItem(SHOW_TIMES_KEY);
+        showTaskTimes = stored === "1";
+        if (stored === null) {
+          localStorage.setItem(SHOW_TIMES_KEY, "0");
+        }
       } catch {
         showTaskTimes = false;
       }
