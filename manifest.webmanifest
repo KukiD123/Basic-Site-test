@@ -3,7 +3,7 @@
   "name": "Syncer",
   "short_name": "Syncer",
   "description": "Sync and manage tasks",
-  "start_url": "./?v=2",
+  "start_url": "./?v=3",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
@@ -11,10 +11,22 @@
   "dir": "rtl",
   "icons": [
     {
-      "src": "icons/syncer.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icons/syncer-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icons/syncer-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/syncer-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "share_target": {
