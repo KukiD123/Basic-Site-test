@@ -13,8 +13,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="color-scheme" content="light" />
-    <meta name="apple-mobile-web-app-title" content="Syncer" />
-    <link rel="manifest" href="manifest.webmanifest?v=5" />
+    <meta name="apple-mobile-web-app-title" content="WeDo" />
+    <link rel="manifest" href="manifest.webmanifest?v=6" />
     <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="icons/syncer-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180" />
@@ -24,7 +24,7 @@
       href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
-    <title>Syncer</title>
+    <title>WeDo</title>
     <style>
       :root {
         color-scheme: light;
@@ -199,8 +199,119 @@
         letter-spacing: -0.03em;
         font-size: 1.4375rem;
       }
-      .topbar.is-home .topbar-times {
+      .topbar.is-home .topbar-times,
+      .topbar.is-home #topbar-settings-list,
+      .topbar.is-home #topbar-board-dot {
         display: none !important;
+      }
+      .topbar:not(.is-home) #topbar-home-brand,
+      .topbar:not(.is-home) #profile-pill-home {
+        display: none !important;
+      }
+      .topbar.is-home #topbar-title-wrap {
+        display: none !important;
+      }
+      .topbar:not(.is-home) #topbar-home-brand {
+        display: none !important;
+      }
+      .topbar-home-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+        direction: ltr;
+      }
+      .topbar-home-brand__logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #4b86e8 0%, #2e48a0 55%, #2b2e8f 100%);
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 800;
+        box-shadow: 0 4px 14px rgba(46, 72, 160, 0.28);
+      }
+      .topbar-home-brand__title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--syncer-ink);
+        line-height: 1;
+      }
+      .topbar-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+        direction: ltr;
+      }
+      #topbar-board-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--syncer-teal);
+        flex-shrink: 0;
+      }
+      .profile-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px 4px 4px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--syncer-ink);
+        font-size: 11.5px;
+        font-weight: 700;
+        box-shadow: 0 1px 3px rgba(34, 52, 110, 0.06);
+        max-width: 9rem;
+      }
+      .profile-pill__avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--syncer-cobalt), var(--syncer-teal));
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 11px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .profile-pill__nick {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .profile-pill__gear {
+        width: 14px;
+        height: 14px;
+        color: var(--syncer-muted);
+        flex-shrink: 0;
+      }
+      #topbar-settings-list {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--syncer-ink);
+      }
+      #topbar-settings-list:hover,
+      #topbar-settings-list:focus-visible {
+        background: rgba(46, 72, 160, 0.08);
+        color: var(--syncer-cobalt);
       }
       .topbar-trailing {
         display: inline-flex;
@@ -228,7 +339,7 @@
         box-shadow: 0 1px 3px rgba(34, 52, 110, 0.06);
       }
       .topbar.is-home .topbar-add-category {
-        display: inline-flex;
+        display: none !important;
       }
       .topbar-add-category__icon {
         width: 18px;
@@ -1517,27 +1628,131 @@
       [hidden] {
         display: none !important;
       }
-      .spaces-heading {
+      .boards-toolbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 22px 12px;
+        padding: 0 22px 14px;
         direction: ltr;
+        gap: 12px;
       }
-      .spaces-heading[hidden] {
+      .boards-toolbar[hidden] {
         display: none !important;
       }
-      .spaces-heading__label {
-        font-size: 11px;
+      .boards-toolbar__count {
+        font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
+        letter-spacing: 0.02em;
         color: var(--syncer-muted);
       }
-      .spaces-heading__count {
+      .home-add-board {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 12px;
+        border: 1px solid rgba(25, 182, 168, 0.35);
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--syncer-teal);
         font-size: 11px;
-        font-weight: 500;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        line-height: 1;
+        box-shadow: 0 1px 3px rgba(34, 52, 110, 0.06);
+      }
+      .home-add-board__icon {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .confirm-dialog--sheet {
+        align-items: flex-end;
+        justify-content: center;
+        padding: 0;
+      }
+      .confirm-dialog--sheet .confirm-dialog__backdrop {
+        background: rgba(19, 27, 51, 0.4);
+      }
+      .confirm-dialog--sheet .confirm-dialog__panel {
+        width: min(100%, var(--figma-frame));
+        max-width: var(--figma-frame);
+        border-radius: 32px 32px 0 0;
+        padding: 1.25rem 1.5rem calc(1.5rem + var(--safe-b));
+        border-bottom: none;
+      }
+      .sheet-grab {
+        width: 40px;
+        height: 4px;
+        margin: 0 auto 1.1rem;
+        border-radius: 999px;
+        background: #e2e8f0;
+      }
+      .user-settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .user-settings-head h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 800;
+        color: var(--syncer-ink);
+      }
+      .user-settings-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        margin-bottom: 1.1rem;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: var(--syncer-bg);
+        direction: ltr;
+        text-align: left;
+      }
+      .user-settings-profile__avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--syncer-cobalt), var(--syncer-teal));
+        color: #fff;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .user-settings-profile__nick {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--syncer-ink);
+      }
+      .user-settings-profile__sub {
+        margin: 2px 0 0;
+        font-size: 12px;
         color: var(--syncer-muted);
+      }
+      .user-settings-logout {
+        margin-top: 1rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(148, 163, 184, 0.25);
+      }
+      .user-settings-logout button {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border-radius: 16px;
+        border: 1px solid rgba(242, 106, 75, 0.35);
+        background: #fef2f2;
+        color: var(--syncer-coral);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 14px;
       }
       .bottom-nav__count {
         display: inline-flex;
@@ -1691,19 +1906,45 @@
             type="button"
             class="icon topbar-back"
             id="nav-back"
-            aria-label="Home"
+            aria-label="Back to boards"
           ></button>
         </div>
-        <h1 id="topbar-title">Tasks</h1>
+        <div class="topbar-home-brand" id="topbar-home-brand" hidden>
+          <div class="topbar-home-brand__logo" aria-hidden="true">W</div>
+          <p class="topbar-home-brand__title">WeDo</p>
+        </div>
+        <div class="topbar-title-wrap" id="topbar-title-wrap">
+          <span id="topbar-board-dot" hidden aria-hidden="true"></span>
+          <h1 id="topbar-title">WeDo</h1>
+        </div>
         <div class="topbar-trailing" id="topbar-trailing">
+          <button
+            type="button"
+            id="profile-pill-home"
+            class="profile-pill"
+            hidden
+            aria-label="User settings"
+          >
+            <span class="profile-pill__avatar" id="profile-pill-avatar">U</span>
+            <span class="profile-pill__nick" id="profile-pill-nick">You</span>
+            <span class="profile-pill__gear" id="profile-pill-gear" aria-hidden="true"></span>
+          </button>
+          <button
+            type="button"
+            id="topbar-settings-list"
+            class="icon"
+            hidden
+            aria-label="User settings"
+          ></button>
           <button
             type="button"
             id="home-add-category"
             class="topbar-add-category"
-            aria-label="Add category"
+            aria-label="Add board"
+            hidden
           >
             <span class="topbar-add-category__icon" aria-hidden="true">+</span>
-            <span>Add category</span>
+            <span>Add board</span>
           </button>
           <button
             type="button"
@@ -1720,7 +1961,7 @@
       </div>
 
       <div id="auth-screen" class="screen center" hidden>
-        <h1>Tasks</h1>
+        <h1>WeDo</h1>
         <p class="status">Sign in with Google. New users need admin approval.</p>
         <div class="auth-screen__signin">
           <button type="button" class="primary" id="auth-google">
@@ -1744,19 +1985,13 @@
           <div id="pending-users"></div>
         </div>
         <div class="home-body">
-          <div class="spaces-heading" id="spaces-heading">
-            <span class="spaces-heading__label">Spaces</span>
-            <span class="spaces-heading__count" id="spaces-board-count">0 boards</span>
+          <div class="boards-toolbar" id="boards-toolbar">
+            <span class="boards-toolbar__count" id="spaces-board-count">0 boards</span>
+            <button type="button" class="home-add-board" id="home-add-board">
+              <span class="home-add-board__icon" aria-hidden="true">+</span>
+              <span>Add Board</span>
+            </button>
           </div>
-          <button
-            type="button"
-            class="nickname-chip"
-            id="edit-nickname-btn"
-            hidden
-          >
-            You’re <strong id="nickname-display">—</strong>
-            <span aria-hidden="true">· edit</span>
-          </button>
           <div id="category-list" class="categories"></div>
         </div>
       </div>
@@ -1866,16 +2101,16 @@
         aria-modal="true"
         aria-labelledby="category-editor-title"
       >
-        <h2 id="category-editor-title">Add category</h2>
+        <h2 id="category-editor-title">Add board</h2>
         <p id="category-editor-status" class="confirm-dialog__hint" hidden></p>
         <div class="category-field">
-          <label for="category-name-input">Name</label>
+          <label for="category-name-input">Board name</label>
           <input
             id="category-name-input"
             type="text"
             maxlength="40"
             autocomplete="off"
-            placeholder="Category name"
+            placeholder="Board name"
           />
         </div>
         <div class="category-field category-field--row">
@@ -1891,26 +2126,34 @@
             Save
           </button>
           <button type="button" id="category-editor-delete" class="danger" hidden>
-            Delete category
+            Delete board
           </button>
           <button type="button" id="category-editor-cancel">Cancel</button>
         </div>
       </div>
     </div>
 
-    <div id="nickname-dialog" class="confirm-dialog" hidden>
-      <div class="confirm-dialog__backdrop" id="nickname-dialog-backdrop"></div>
+    <div id="user-settings-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
+      <div class="confirm-dialog__backdrop" id="user-settings-backdrop"></div>
       <div
         class="confirm-dialog__panel"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="nickname-dialog-title"
+        aria-labelledby="user-settings-title"
       >
-        <h2 id="nickname-dialog-title">Your nickname</h2>
-        <p class="confirm-dialog__hint">
-          Shown on tasks you add (e.g. Maya · Today, 19:30).
-        </p>
-        <p id="nickname-dialog-status" class="confirm-dialog__hint" hidden></p>
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="user-settings-head">
+          <h2 id="user-settings-title">User Settings</h2>
+          <button type="button" id="user-settings-close" aria-label="Close">✕</button>
+        </div>
+        <div class="user-settings-profile">
+          <div class="user-settings-profile__avatar" id="settings-avatar-preview">U</div>
+          <div>
+            <p class="user-settings-profile__nick" id="settings-current-nickname">You</p>
+            <p class="user-settings-profile__sub">WeDo account · Active</p>
+          </div>
+        </div>
+        <p id="user-settings-status" class="confirm-dialog__hint" hidden></p>
         <div class="category-field">
           <label for="nickname-input">Nickname</label>
           <input
@@ -1918,12 +2161,15 @@
             type="text"
             maxlength="24"
             autocomplete="nickname"
-            placeholder="e.g. Maya"
+            dir="auto"
+            placeholder="Enter your nickname"
           />
         </div>
         <div class="confirm-dialog__actions">
-          <button type="button" id="nickname-save" class="primary-soft">Save</button>
-          <button type="button" id="nickname-cancel">Cancel</button>
+          <button type="button" id="nickname-save" class="primary-soft">Save nickname</button>
+        </div>
+        <div class="user-settings-logout">
+          <button type="button" id="user-settings-logout">Log out</button>
         </div>
       </div>
     </div>
@@ -1936,10 +2182,10 @@
         aria-modal="true"
         aria-labelledby="share-category-title"
       >
-        <h2 id="share-category-title">Add to category</h2>
+        <h2 id="share-category-title">Add to board</h2>
         <p id="share-category-preview" class="confirm-dialog__hint"></p>
         <div id="share-category-list" class="confirm-dialog__actions"></div>
-        <button type="button" id="share-category-new" style="margin-top: 0.5rem; width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px dashed var(--accent); background: var(--bg); color: var(--accent); font-weight: 500;">+ Create new category</button>
+        <button type="button" id="share-category-new" style="margin-top: 0.5rem; width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px dashed var(--accent); background: var(--bg); color: var(--accent); font-weight: 500;">+ Create new board</button>
         <button type="button" id="share-category-cancel" style="margin-top: 0.5rem; width: 100%; padding: 0.65rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);">Cancel</button>
       </div>
     </div>
@@ -1995,6 +2241,7 @@
         getAuth,
         onAuthStateChanged,
         signInWithPopup,
+        signOut,
         GoogleAuthProvider,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
       import {
@@ -2115,12 +2362,21 @@
       const topbar = document.getElementById("topbar");
       const topBg = document.getElementById("top-bg");
       const topbarTitle = document.getElementById("topbar-title");
+      const topbarTitleWrap = document.getElementById("topbar-title-wrap");
+      const topbarHomeBrand = document.getElementById("topbar-home-brand");
+      const topbarBoardDot = document.getElementById("topbar-board-dot");
       const topbarLeading = document.getElementById("topbar-leading");
       const navBack = document.getElementById("nav-back");
       const toggleTimes = document.getElementById("toggle-times");
+      const profilePillHome = document.getElementById("profile-pill-home");
+      const profilePillAvatar = document.getElementById("profile-pill-avatar");
+      const profilePillNick = document.getElementById("profile-pill-nick");
+      const profilePillGear = document.getElementById("profile-pill-gear");
+      const topbarSettingsList = document.getElementById("topbar-settings-list");
       const SHOW_TIMES_KEY = "ktasks-show-times";
       const categoryList = document.getElementById("category-list");
       const homeAddCategory = document.getElementById("home-add-category");
+      const homeAddBoard = document.getElementById("home-add-board");
       const categoryEditorDialog = document.getElementById(
         "category-editor-dialog",
       );
@@ -2236,18 +2492,15 @@
       const undoSnackbar = document.getElementById("undo-snackbar");
       const undoMessage = document.getElementById("undo-message");
       const undoBtn = document.getElementById("undo-btn");
-      const editNicknameBtn = document.getElementById("edit-nickname-btn");
-      const nicknameDisplay = document.getElementById("nickname-display");
-      const nicknameDialog = document.getElementById("nickname-dialog");
-      const nicknameDialogBackdrop = document.getElementById(
-        "nickname-dialog-backdrop",
-      );
+      const userSettingsModal = document.getElementById("user-settings-modal");
+      const userSettingsBackdrop = document.getElementById("user-settings-backdrop");
+      const userSettingsClose = document.getElementById("user-settings-close");
+      const userSettingsLogout = document.getElementById("user-settings-logout");
+      const settingsAvatarPreview = document.getElementById("settings-avatar-preview");
+      const settingsCurrentNickname = document.getElementById("settings-current-nickname");
       const nicknameInput = document.getElementById("nickname-input");
       const nicknameSave = document.getElementById("nickname-save");
-      const nicknameCancel = document.getElementById("nickname-cancel");
-      const nicknameDialogStatus = document.getElementById(
-        "nickname-dialog-status",
-      );
+      const userSettingsStatus = document.getElementById("user-settings-status");
 
       let undoSnackbarTimeout = null;
       let lastCompleteUndo = null;
@@ -2613,6 +2866,10 @@
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         time:
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        user:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/></svg>',
+        settings:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2.2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
       };
 
       function iconUi(name) {
@@ -2630,14 +2887,81 @@
         return el;
       }
 
+      function profileInitial() {
+        return (myNickname().trim()[0] || "U").toUpperCase();
+      }
+
+      function syncUserProfileUi() {
+        if (!currentUser || !userProfile?.approved) {
+          if (profilePillHome) profilePillHome.hidden = true;
+          if (topbarSettingsList) topbarSettingsList.hidden = true;
+          return;
+        }
+        const initial = profileInitial();
+        const nick = myNickname();
+        if (profilePillAvatar) profilePillAvatar.textContent = initial;
+        if (settingsAvatarPreview) settingsAvatarPreview.textContent = initial;
+        if (profilePillNick) profilePillNick.textContent = nick;
+        if (settingsCurrentNickname) settingsCurrentNickname.textContent = nick;
+        const onHome = isHomeVisible();
+        if (profilePillHome) profilePillHome.hidden = !onHome;
+        if (topbarSettingsList) topbarSettingsList.hidden = onHome;
+      }
+
+      function syncTopbarLayout() {
+        const home = isHomeVisible();
+        if (topbarHomeBrand) topbarHomeBrand.hidden = !home;
+        if (topbarTitleWrap) topbarTitleWrap.hidden = home;
+        if (topbarBoardDot && home) topbarBoardDot.hidden = true;
+        syncUserProfileUi();
+        syncTimeToggleUi();
+      }
+
+      function syncBoardHeaderDot(cat) {
+        if (!topbarBoardDot || !cat) return;
+        const idx = categoriesCache.findIndex((c) => c.id === cat.id);
+        const themeKey = categoryThemeKey(cat, idx >= 0 ? idx : 0);
+        const theme = CATEGORY_THEME_STYLES[themeKey];
+        topbarBoardDot.style.background = theme?.dot ?? "var(--syncer-teal)";
+        topbarBoardDot.hidden = false;
+      }
+
       function syncTimeToggleUi() {
-        topbarLeading.hidden = !isListVisible();
+        const onList = isListVisible();
+        topbarLeading.hidden = !onList;
+        if (toggleTimes) toggleTimes.hidden = !onList;
         toggleTimes.classList.toggle("is-on", showTaskTimes);
         toggleTimes.setAttribute("aria-pressed", showTaskTimes ? "true" : "false");
         toggleTimes.setAttribute(
           "aria-label",
           showTaskTimes ? "Hide dates and times" : "Show dates and times",
         );
+      }
+
+      function openUserSettingsModal() {
+        if (!userSettingsModal || !nicknameInput) return;
+        if (userSettingsStatus) {
+          userSettingsStatus.hidden = true;
+          userSettingsStatus.classList.remove("error");
+        }
+        syncUserProfileUi();
+        nicknameInput.value = myNickname();
+        userSettingsModal.hidden = false;
+        nicknameInput.focus();
+      }
+
+      function closeUserSettingsModal() {
+        if (userSettingsModal) userSettingsModal.hidden = true;
+      }
+
+      async function handleUserLogout() {
+        closeUserSettingsModal();
+        try {
+          await signOut(auth);
+        } catch (err) {
+          console.error(err);
+          showAuthStatus("Could not sign out.", true);
+        }
       }
 
       function setShowTaskTimes(on) {
@@ -2647,7 +2971,7 @@
         } catch {
           /* ignore */
         }
-        syncTimeToggleUi();
+        syncTopbarLayout();
         if (isListVisible()) render();
       }
 
@@ -2659,7 +2983,11 @@
 
       toggleTimes.appendChild(iconUi("time"));
       navBack.appendChild(iconUi("back"));
-      syncTimeToggleUi();
+      if (topbarSettingsList) topbarSettingsList.appendChild(iconUi("user"));
+      if (profilePillGear) {
+        profilePillGear.innerHTML = STROKE_ICONS.settings;
+      }
+      syncTopbarLayout();
 
       submit.appendChild(iconUi("send"));
       attachBtn.appendChild(iconUi("attach"));
@@ -2859,7 +3187,7 @@
           const empty = document.createElement("p");
           empty.className = "status";
           empty.style.gridColumn = "1 / -1";
-          empty.textContent = "No categories yet. Tap Add category below.";
+          empty.textContent = "No boards yet. Tap Add Board.";
           categoryList.appendChild(empty);
           return;
         }
@@ -2941,7 +3269,7 @@
 
       function openCategoryEditor(cat) {
         categoryEditorTarget = cat;
-        categoryEditorTitle.textContent = cat ? "Edit category" : "Add category";
+        categoryEditorTitle.textContent = cat ? "Edit board" : "Add board";
         categoryEditorDelete.hidden = !cat;
         setCategoryEditorStatus("");
         categoryNameInput.value = cat?.title ?? "";
@@ -2970,7 +3298,7 @@
       async function saveCategoryEditor() {
         const title = categoryNameInput.value.trim();
         if (!title) {
-          setCategoryEditorStatus("Enter a category name.", true);
+          setCategoryEditorStatus("Enter a board name.", true);
           return;
         }
         const payload = {
@@ -3004,7 +3332,7 @@
           }
         } catch (err) {
           console.error(err);
-          setCategoryEditorStatus("Could not save category.", true);
+          setCategoryEditorStatus("Could not save board.", true);
         } finally {
           categoryEditorSave.disabled = false;
         }
@@ -3019,7 +3347,7 @@
           const n = await countActiveTasksInCategory(cat.id);
           if (n > 0) {
             setCategoryEditorStatus(
-              `Cannot delete: ${n} active task(s) still open in this category. Complete or remove them first (completed and hidden tasks are OK).`,
+              `Cannot delete: ${n} active task(s) still open in this board. Complete or remove them first (completed and hidden tasks are OK).`,
               true,
             );
             return;
@@ -3036,7 +3364,7 @@
           closeCategoryEditor();
         } catch (err) {
           console.error(err);
-          setCategoryEditorStatus("Could not delete category.", true);
+          setCategoryEditorStatus("Could not delete board.", true);
         } finally {
           categoryEditorDelete.disabled = false;
         }
@@ -3050,8 +3378,8 @@
         currentCategoryId = null;
         setMainView("home");
         taskForm.hidden = true;
-        topbarTitle.textContent = "Syncer";
-        topbarTitle.classList.add("is-home");
+        topbarTitle.textContent = "WeDo";
+        topbarTitle.classList.remove("is-home");
         topbar.classList.add("is-home");
         topBg.hidden = true;
         if (pushState && window.history.state?.view !== "home") {
@@ -3060,13 +3388,12 @@
         appRoot.classList.remove("is-list");
         listNav.hidden = true;
         hideUndoSnackbar();
-        syncTimeToggleUi();
+        syncTopbarLayout();
         syncComposerHeight();
         tasksCache = [];
         container.textContent = "";
         showTaskStatus("");
         startHomeCountsListener();
-        syncNicknameHomeUi();
         renderCategories();
       }
 
@@ -3086,7 +3413,8 @@
         if (pushState) {
           window.history.pushState({ view: "category", categoryId: id }, "");
         }
-        syncTimeToggleUi();
+        syncBoardHeaderDot(cat);
+        syncTopbarLayout();
         resizeTaskInput();
         syncComposerHeight();
         requestAnimationFrame(() => syncComposerHeight());
@@ -3290,36 +3618,22 @@
         nicknamesByUid[currentUser.uid] = myNickname();
       }
 
-      function syncNicknameHomeUi() {
-        if (!editNicknameBtn || !nicknameDisplay) return;
-        const onHome = isHomeVisible() && userProfile?.approved;
-        editNicknameBtn.hidden = !onHome;
-        if (onHome) nicknameDisplay.textContent = myNickname();
-      }
-
-      function openNicknameDialog() {
-        if (!nicknameDialog || !nicknameInput) return;
-        nicknameDialogStatus.hidden = true;
-        nicknameInput.value = myNickname();
-        nicknameDialog.hidden = false;
-        nicknameInput.focus();
-      }
-
-      function closeNicknameDialog() {
-        if (nicknameDialog) nicknameDialog.hidden = true;
-      }
-
       async function saveNicknameFromDialog() {
         if (!currentUser) return;
         const nickname = nicknameInput.value.trim().slice(0, 24);
         if (!nickname) {
-          nicknameDialogStatus.textContent = "Enter a nickname.";
-          nicknameDialogStatus.hidden = false;
-          nicknameDialogStatus.classList.add("error");
+          if (userSettingsStatus) {
+            userSettingsStatus.textContent = "Enter a nickname.";
+            userSettingsStatus.hidden = false;
+            userSettingsStatus.classList.add("error");
+          }
           return;
         }
         nicknameSave.disabled = true;
-        nicknameDialogStatus.classList.remove("error");
+        if (userSettingsStatus) {
+          userSettingsStatus.classList.remove("error");
+          userSettingsStatus.hidden = true;
+        }
         try {
           const cloudOk = await saveNicknameToFirestore(nickname);
           userProfile = { ...userProfile, nickname };
@@ -3329,8 +3643,8 @@
           } else {
             setLocalNicknameOverride(nickname);
           }
-          syncNicknameHomeUi();
-          closeNicknameDialog();
+          syncUserProfileUi();
+          closeUserSettingsModal();
           if (isListVisible()) render();
           if (!cloudOk) {
             showAuthStatus(
@@ -3344,8 +3658,8 @@
           console.error(err);
           setLocalNicknameOverride(nickname);
           userProfile = { ...userProfile, nickname };
-          syncNicknameHomeUi();
-          closeNicknameDialog();
+          syncUserProfileUi();
+          closeUserSettingsModal();
           if (isListVisible()) render();
           showAuthStatus(
             "Nickname saved on this device only. Add it in Firebase (see below) or fix Rules.",
@@ -4348,6 +4662,7 @@
       }
 
       function showSignedOut() {
+        closeUserSettingsModal();
         stopTasksListener();
         stopCategoriesListener();
         closeCategoryEditor();
@@ -4641,11 +4956,13 @@
         }
       });
 
-      homeAddCategory.addEventListener("click", () => openCategoryEditor(null));
-      editNicknameBtn?.addEventListener("click", openNicknameDialog);
+      homeAddBoard?.addEventListener("click", () => openCategoryEditor(null));
+      profilePillHome?.addEventListener("click", openUserSettingsModal);
+      topbarSettingsList?.addEventListener("click", openUserSettingsModal);
       nicknameSave?.addEventListener("click", saveNicknameFromDialog);
-      nicknameCancel?.addEventListener("click", closeNicknameDialog);
-      nicknameDialogBackdrop?.addEventListener("click", closeNicknameDialog);
+      userSettingsClose?.addEventListener("click", closeUserSettingsModal);
+      userSettingsBackdrop?.addEventListener("click", closeUserSettingsModal);
+      userSettingsLogout?.addEventListener("click", handleUserLogout);
       categoryEditorSave.addEventListener("click", saveCategoryEditor);
       categoryEditorDelete.addEventListener("click", deleteCategoryFromEditor);
       categoryEditorCancel.addEventListener("click", closeCategoryEditor);

@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "Syncer",
-  "short_name": "Syncer",
-  "description": "Sync and manage tasks",
-  "start_url": "./?v=5",
+  "name": "WeDo",
+  "short_name": "WeDo",
+  "description": "Shared boards, tasks, and lists",
+  "start_url": "./?v=6",
   "display": "standalone",
   "background_color": "#F4F7FC",
   "theme_color": "#F4F7FC",
