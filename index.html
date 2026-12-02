@@ -1754,6 +1754,81 @@
         font-weight: 700;
         font-size: 14px;
       }
+      .board-create-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+        direction: ltr;
+      }
+      .board-create-head h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 800;
+        color: var(--syncer-ink);
+      }
+      .board-create-head button {
+        padding: 4px 8px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+      .board-create-field {
+        margin-bottom: 1rem;
+        direction: ltr;
+        text-align: left;
+      }
+      .board-create-field label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--syncer-muted);
+      }
+      .board-create-field input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: var(--syncer-bg);
+        color: var(--syncer-ink);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .board-create-field input:focus {
+        outline: none;
+        border-color: var(--syncer-cobalt);
+        background: #ffffff;
+      }
+      .board-create-submit {
+        width: 100%;
+        margin-top: 0.25rem;
+        padding: 14px 16px;
+        border: none;
+        border-radius: 16px;
+        background: linear-gradient(
+          90deg,
+          var(--syncer-cobalt) 0%,
+          var(--syncer-teal) 100%
+        );
+        color: #ffffff;
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 10px 24px rgba(46, 72, 160, 0.28);
+      }
+      .board-create-submit:disabled {
+        opacity: 0.65;
+      }
+      #board-create-status {
+        margin-bottom: 0.75rem;
+      }
       .bottom-nav__count {
         display: inline-flex;
         align-items: center;
@@ -2093,6 +2168,39 @@
       <button type="button" class="icon" id="floater-delete" aria-label="Delete"></button>
     </div>
 
+    <div id="board-create-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
+      <div class="confirm-dialog__backdrop" id="board-create-backdrop"></div>
+      <div
+        class="confirm-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="board-create-title"
+      >
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="board-create-head">
+          <h2 id="board-create-title">New Shared Board</h2>
+          <button type="button" id="board-create-close" aria-label="Close">✕</button>
+        </div>
+        <p id="board-create-status" class="confirm-dialog__hint" hidden></p>
+        <form id="board-create-form">
+          <div class="board-create-field">
+            <label for="board-create-name-input">Board name</label>
+            <input
+              id="board-create-name-input"
+              type="text"
+              maxlength="16"
+              required
+              autocomplete="off"
+              placeholder="e.g., Weekend Trip, Movies"
+            />
+          </div>
+          <button type="submit" class="board-create-submit" id="board-create-submit">
+            Create &amp; Open Board
+          </button>
+        </form>
+      </div>
+    </div>
+
     <div id="category-editor-dialog" class="confirm-dialog" hidden>
       <div class="confirm-dialog__backdrop" id="category-editor-backdrop"></div>
       <div
@@ -2377,6 +2485,15 @@
       const categoryList = document.getElementById("category-list");
       const homeAddCategory = document.getElementById("home-add-category");
       const homeAddBoard = document.getElementById("home-add-board");
+      const boardCreateModal = document.getElementById("board-create-modal");
+      const boardCreateBackdrop = document.getElementById("board-create-backdrop");
+      const boardCreateClose = document.getElementById("board-create-close");
+      const boardCreateForm = document.getElementById("board-create-form");
+      const boardCreateNameInput = document.getElementById(
+        "board-create-name-input",
+      );
+      const boardCreateSubmit = document.getElementById("board-create-submit");
+      const boardCreateStatus = document.getElementById("board-create-status");
       const categoryEditorDialog = document.getElementById(
         "category-editor-dialog",
       );
@@ -2552,6 +2669,7 @@
       let categoryEditorTarget = null;
       let categoryEditorIcon = "shopping";
       let categoryEditorForShare = false;
+      let boardCreateForShare = false;
       const CATEGORY_LONG_PRESS_MS = 520;
 
       const authBoot = document.getElementById("auth-boot");
@@ -3271,16 +3389,94 @@
         }
       }
 
+      function setBoardCreateStatus(message, isError = false) {
+        if (!boardCreateStatus) return;
+        boardCreateStatus.textContent = message;
+        boardCreateStatus.hidden = !message;
+        boardCreateStatus.classList.toggle("error", isError);
+      }
+
+      function closeBoardCreateModal() {
+        const wasForShare = boardCreateForShare;
+        if (boardCreateModal) boardCreateModal.hidden = true;
+        boardCreateForShare = false;
+        setBoardCreateStatus("");
+        if (boardCreateNameInput) boardCreateNameInput.value = "";
+        if (wasForShare && pendingSharedContent) {
+          showShareCategoryDialog();
+        }
+      }
+
+      function openBoardCreateModal(forShare = false) {
+        boardCreateForShare = forShare;
+        setBoardCreateStatus("");
+        if (boardCreateNameInput) boardCreateNameInput.value = "";
+        if (boardCreateModal) boardCreateModal.hidden = false;
+        boardCreateNameInput?.focus();
+      }
+
       function openCategoryEditor(cat) {
+        if (!cat) {
+          openBoardCreateModal(false);
+          return;
+        }
         categoryEditorTarget = cat;
-        categoryEditorTitle.textContent = cat ? "Edit board" : "Add board";
-        categoryEditorDelete.hidden = !cat;
+        categoryEditorTitle.textContent = "Edit board";
+        categoryEditorDelete.hidden = false;
         setCategoryEditorStatus("");
-        categoryNameInput.value = cat?.title ?? "";
-        categoryUpperToggle.checked = Boolean(cat?.titleUpper);
-        renderCategoryIconPicker(cat?.icon ?? "shopping");
+        categoryNameInput.value = cat.title ?? "";
+        categoryUpperToggle.checked = Boolean(cat.titleUpper);
+        renderCategoryIconPicker(cat.icon ?? "shopping");
         categoryEditorDialog.hidden = false;
         categoryNameInput.focus();
+      }
+
+      async function createBoardWithTitle(title) {
+        const payload = {
+          title,
+          icon: "folder",
+          titleUpper: false,
+        };
+        const id = slugCategoryId(title);
+        const order = categoriesCache.length
+          ? Math.max(...categoriesCache.map((c) => c.order ?? 0)) + 1
+          : 0;
+        await setDoc(doc(db, "categories", id), {
+          ...payload,
+          order,
+          createdAt: serverTimestamp(),
+          createdBy: currentUser?.uid ?? null,
+        });
+        return id;
+      }
+
+      async function handleCreateBoard(e) {
+        e.preventDefault();
+        const title = boardCreateNameInput?.value.trim() ?? "";
+        if (!title) {
+          setBoardCreateStatus("Enter a board name.", true);
+          return;
+        }
+        if (boardCreateSubmit) boardCreateSubmit.disabled = true;
+        setBoardCreateStatus("Creating…");
+        try {
+          const newId = await createBoardWithTitle(title);
+          const wasForShare = boardCreateForShare;
+          boardCreateForShare = false;
+          if (boardCreateModal) boardCreateModal.hidden = true;
+          setBoardCreateStatus("");
+          if (boardCreateNameInput) boardCreateNameInput.value = "";
+          if (wasForShare && pendingSharedContent) {
+            await createSharedTask(newId);
+          } else {
+            openCategory(newId);
+          }
+        } catch (err) {
+          console.error(err);
+          setBoardCreateStatus("Could not create board.", true);
+        } finally {
+          if (boardCreateSubmit) boardCreateSubmit.disabled = false;
+        }
       }
 
       function isActiveOpenTask(data) {
@@ -3312,28 +3508,13 @@
         };
         categoryEditorSave.disabled = true;
         setCategoryEditorStatus("Saving…");
-        let newCategoryId = null;
         try {
-          if (categoryEditorTarget) {
-            await updateDoc(doc(db, "categories", categoryEditorTarget.id), payload);
-          } else {
-            const id = slugCategoryId(title);
-            newCategoryId = id;
-            const order = categoriesCache.length
-              ? Math.max(...categoriesCache.map((c) => c.order ?? 0)) + 1
-              : 0;
-            await setDoc(doc(db, "categories", id), {
-              ...payload,
-              order,
-              createdAt: serverTimestamp(),
-              createdBy: currentUser?.uid ?? null,
-            });
+          if (!categoryEditorTarget) {
+            setCategoryEditorStatus("Nothing to save.", true);
+            return;
           }
-          const wasForShare = categoryEditorForShare;
+          await updateDoc(doc(db, "categories", categoryEditorTarget.id), payload);
           closeCategoryEditor();
-          if (wasForShare && newCategoryId && pendingSharedContent) {
-            await createSharedTask(newCategoryId);
-          }
         } catch (err) {
           console.error(err);
           setCategoryEditorStatus("Could not save board.", true);
@@ -4667,6 +4848,7 @@
 
       function showSignedOut() {
         closeUserSettingsModal();
+        closeBoardCreateModal();
         stopTasksListener();
         stopCategoriesListener();
         closeCategoryEditor();
@@ -4901,8 +5083,7 @@
       shareCategoryBackdrop.addEventListener("click", closeShareCategoryDialog);
       shareCategoryNew.addEventListener("click", () => {
         shareCategoryDialog.hidden = true;
-        categoryEditorForShare = true;
-        openCategoryEditor(null);
+        openBoardCreateModal(true);
       });
       floaterEdit.appendChild(iconUi("edit"));
       floaterDelete.appendChild(iconUi("delete"));
@@ -4960,7 +5141,10 @@
         }
       });
 
-      homeAddBoard?.addEventListener("click", () => openCategoryEditor(null));
+      homeAddBoard?.addEventListener("click", () => openBoardCreateModal(false));
+      boardCreateForm?.addEventListener("submit", handleCreateBoard);
+      boardCreateClose?.addEventListener("click", closeBoardCreateModal);
+      boardCreateBackdrop?.addEventListener("click", closeBoardCreateModal);
       profilePillHome?.addEventListener("click", openUserSettingsModal);
       topbarSettingsList?.addEventListener("click", openUserSettingsModal);
       nicknameSave?.addEventListener("click", saveNicknameFromDialog);
