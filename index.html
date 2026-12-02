@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="color-scheme" content="light" />
     <meta name="apple-mobile-web-app-title" content="Syncer" />
-    <link rel="manifest" href="manifest.webmanifest?v=4" />
+    <link rel="manifest" href="manifest.webmanifest?v=5" />
     <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="icons/syncer-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180" />
@@ -3115,7 +3115,53 @@
         return "Friend";
       }
 
+      const NICKNAME_LOCAL_KEY = "syncer-local-nickname";
+
+      function localNicknameOverride() {
+        try {
+          return (localStorage.getItem(NICKNAME_LOCAL_KEY) ?? "").trim();
+        } catch {
+          return "";
+        }
+      }
+
+      function setLocalNicknameOverride(nickname) {
+        try {
+          localStorage.setItem(NICKNAME_LOCAL_KEY, nickname);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      function clearLocalNicknameOverride() {
+        try {
+          localStorage.removeItem(NICKNAME_LOCAL_KEY);
+        } catch {
+          /* ignore */
+        }
+      }
+
+      async function saveNicknameToFirestore(nickname) {
+        if (!currentUser) return false;
+        const userRef = doc(db, "users", currentUser.uid);
+        try {
+          await updateDoc(userRef, { nickname });
+          return true;
+        } catch (err) {
+          console.warn("updateDoc nickname failed:", err);
+        }
+        try {
+          await setDoc(userRef, { nickname }, { merge: true });
+          return true;
+        } catch (err) {
+          console.warn("setDoc nickname failed:", err);
+          return false;
+        }
+      }
+
       function myNickname() {
+        const local = localNicknameOverride();
+        if (local) return local;
         const nick = (userProfile?.nickname ?? "").trim();
         if (nick) return nick;
         const email = (currentUser?.email ?? "").trim();
@@ -3234,18 +3280,38 @@
           return;
         }
         nicknameSave.disabled = true;
+        nicknameDialogStatus.classList.remove("error");
         try {
-          await updateDoc(doc(db, "users", currentUser.uid), { nickname });
+          const cloudOk = await saveNicknameToFirestore(nickname);
           userProfile = { ...userProfile, nickname };
           nicknamesByUid[currentUser.uid] = nickname;
+          if (cloudOk) {
+            clearLocalNicknameOverride();
+          } else {
+            setLocalNicknameOverride(nickname);
+          }
           syncNicknameHomeUi();
           closeNicknameDialog();
           if (!listScreen.hidden) render();
+          if (!cloudOk) {
+            showAuthStatus(
+              "Nickname saved on this device only. Add it in Firebase (see below) or fix Rules.",
+              true,
+            );
+          } else {
+            showAuthStatus("");
+          }
         } catch (err) {
           console.error(err);
-          nicknameDialogStatus.textContent = "Could not save nickname.";
-          nicknameDialogStatus.hidden = false;
-          nicknameDialogStatus.classList.add("error");
+          setLocalNicknameOverride(nickname);
+          userProfile = { ...userProfile, nickname };
+          syncNicknameHomeUi();
+          closeNicknameDialog();
+          if (!listScreen.hidden) render();
+          showAuthStatus(
+            "Nickname saved on this device only. Add it in Firebase (see below) or fix Rules.",
+            true,
+          );
         } finally {
           nicknameSave.disabled = false;
         }
@@ -3622,10 +3688,11 @@
         if (snap.exists()) {
           const data = snap.data();
           if (!(data.nickname ?? "").trim()) {
-            try {
-              await updateDoc(userRef, { nickname: suggested });
-            } catch (err) {
-              console.warn("Nickname not saved (check Firestore rules):", err);
+            const cloudOk = await saveNicknameToFirestore(suggested);
+            if (!cloudOk) {
+              console.warn(
+                "Nickname not saved to Firebase (check Firestore rules).",
+              );
             }
             return { ...data, nickname: suggested };
           }

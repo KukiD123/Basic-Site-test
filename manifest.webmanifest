@@ -3,7 +3,7 @@
   "name": "Syncer",
   "short_name": "Syncer",
   "description": "Sync and manage tasks",
-  "start_url": "./?v=4",
+  "start_url": "./?v=5",
   "display": "standalone",
   "background_color": "#F4F7FC",
   "theme_color": "#F4F7FC",
@@ -32,7 +32,6 @@
   "share_target": {
     "action": "./",
     "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
     "params": {
       "title": "title",
       "text": "text",
