@@ -1188,6 +1188,11 @@
         border-color: var(--select-blue) !important;
         color: #fff;
       }
+      .list.is-selection-mode .task-check.task-side:not(.is-picked) {
+        border-radius: 8px;
+        border-color: rgba(148, 163, 184, 0.85);
+        color: transparent;
+      }
       .task-side.done.is-picked:not(.is-on) {
         background: var(--select-blue);
       }
@@ -3257,7 +3262,7 @@
         if (settingsCurrentNickname) settingsCurrentNickname.textContent = nick;
         const onHome = isHomeVisible();
         if (profilePillHome) profilePillHome.hidden = !onHome;
-        if (topbarSettingsList) topbarSettingsList.hidden = onHome;
+        if (topbarSettingsList) topbarSettingsList.hidden = true;
       }
 
       function syncTopbarLayout() {
@@ -4772,7 +4777,8 @@
 
           const completeBtn = document.createElement("button");
           completeBtn.type = "button";
-          const picked = isSelected && selectedTaskIds.size > 0;
+          const inSelectMode = selectedTaskIds.size > 0;
+          const picked = isSelected && inSelectMode;
           completeBtn.className =
             "task-check task-side done" +
             (picked ? " is-picked" : "") +
