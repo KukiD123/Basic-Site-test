@@ -1174,16 +1174,154 @@
       .list.is-selection-mode .task-card.is-selected .task-text {
         opacity: 0.88;
       }
+      .task-card.is-selected {
+        box-shadow:
+          var(--shadow-task),
+          0 0 0 2px var(--syncer-cobalt);
+        background: rgba(46, 72, 160, 0.06);
+      }
       .task-side.done.is-picked {
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
         background: var(--select-blue);
+        border-color: var(--select-blue) !important;
         color: #fff;
       }
-      .task-side.done.is-picked .icon-ui {
-        width: 14px;
-        height: 14px;
+      .task-side.done.is-picked:not(.is-on) {
+        background: var(--select-blue);
+      }
+      .task-side.done.is-picked .icon-stroke svg path {
+        opacity: 1;
+        stroke: #fff;
+      }
+      .multi-select-bar {
+        position: fixed;
+        top: calc(var(--safe-t) + 1.25rem);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 110;
+        width: min(100%, var(--figma-frame));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        background: var(--syncer-ink);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        direction: ltr;
+        box-sizing: border-box;
+      }
+      .multi-select-bar[hidden] {
+        display: none !important;
+      }
+      .app.is-task-selecting .topbar,
+      .app.is-task-selecting .top-bg {
+        visibility: hidden;
+      }
+      .multi-select-bar__exit {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .multi-select-bar__count {
+        flex: 1;
+        font-weight: 700;
+      }
+      .multi-select-bar__all {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .selection-bottom-bar {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 125;
+        bottom: calc(var(--safe-b) + var(--composer-nav-gap));
+        width: min(100%, var(--figma-frame));
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        padding: 14px 16px;
+        background: #ffffff;
+        border-top: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: 0 -10px 28px rgba(23, 32, 58, 0.08);
+        direction: ltr;
+        box-sizing: border-box;
+      }
+      .selection-bottom-bar[hidden] {
+        display: none !important;
+      }
+      .selection-bottom-bar button {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 8px;
+        border-radius: 16px;
+        font-family: var(--font-display);
+        font-size: 12px;
+        font-weight: 700;
+        border: none;
+      }
+      .selection-bottom-bar button:disabled {
+        opacity: 0.4;
+      }
+      .selection-bottom-bar__edit {
+        background: var(--syncer-bg);
+        color: var(--syncer-cobalt);
+      }
+      .selection-bottom-bar__edit[hidden] {
+        display: none !important;
+      }
+      .selection-bottom-bar__complete {
+        background: var(--syncer-teal);
+        color: #fff;
+      }
+      .selection-bottom-bar__delete {
+        background: #fef2f2;
+        color: var(--syncer-coral);
+        border: 1px solid rgba(242, 106, 75, 0.35) !important;
+      }
+      .app.is-task-selecting .composer {
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .edit-item-actions {
+        display: flex;
+        align-items: stretch;
+        gap: 10px;
+        margin-top: 0.35rem;
+      }
+      .edit-item-delete-btn {
+        flex: 0 0 88px;
+        padding: 0.75rem 0.5rem;
+        border-radius: 16px;
+        border: 1px solid rgba(242, 106, 75, 0.35);
+        background: #fef2f2;
+        color: var(--syncer-coral);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .edit-item-save-btn {
+        flex: 1;
+        margin-top: 0;
       }
       .task-floater {
         position: fixed;
@@ -2051,6 +2189,12 @@
         </div>
       </header>
 
+      <div id="multi-select-bar" class="multi-select-bar" hidden>
+        <button type="button" id="multi-select-exit" class="multi-select-bar__exit" aria-label="Exit selection mode">✕</button>
+        <span id="multi-select-count" class="multi-select-bar__count">0 selected</span>
+        <button type="button" id="multi-select-all" class="multi-select-bar__all">Select All</button>
+      </div>
+
       <div id="auth-boot" class="screen center auth-boot" aria-live="polite">
         <div class="spinner spinner--lg" role="status" aria-label="Loading"></div>
       </div>
@@ -2098,6 +2242,14 @@
         </div>
         <div id="tasks" class="list"></div>
       </div>
+      </div>
+
+      <div id="selection-bottom-bar" class="selection-bottom-bar" hidden>
+        <button type="button" id="bulk-edit-btn" class="selection-bottom-bar__edit" hidden>Edit</button>
+        <button type="button" id="bulk-complete-btn" class="selection-bottom-bar__complete">
+          <span id="bulk-complete-label">Complete</span>
+        </button>
+        <button type="button" id="bulk-delete-btn" class="selection-bottom-bar__delete">Delete</button>
       </div>
 
       <form id="task-form" class="composer" hidden>
@@ -2188,6 +2340,40 @@
       <button type="button" class="icon" id="floater-delete" aria-label="Delete"></button>
     </div>
 
+    <div id="edit-item-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
+      <div class="confirm-dialog__backdrop" id="edit-item-backdrop"></div>
+      <div
+        class="confirm-dialog__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-item-title"
+      >
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="board-create-head">
+          <h2 id="edit-item-title">Edit Item</h2>
+          <button type="button" id="edit-item-close" aria-label="Close">✕</button>
+        </div>
+        <p id="edit-item-status" class="confirm-dialog__hint" hidden></p>
+        <form id="edit-item-form">
+          <div class="board-create-field">
+            <label for="edit-item-input">Task text</label>
+            <input
+              id="edit-item-input"
+              type="text"
+              dir="auto"
+              required
+              autocomplete="off"
+              placeholder="Update item text..."
+            />
+          </div>
+          <div class="edit-item-actions">
+            <button type="button" id="edit-item-delete" class="edit-item-delete-btn">Delete</button>
+            <button type="submit" class="board-create-submit edit-item-save-btn" id="edit-item-save">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <div id="board-create-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
       <div class="confirm-dialog__backdrop" id="board-create-backdrop"></div>
       <div
@@ -2241,7 +2427,7 @@
             <input
               id="board-edit-name-input"
               type="text"
-              maxlength="16"
+              maxlength="40"
               required
               autocomplete="off"
               placeholder="Board name"
@@ -2609,7 +2795,7 @@
       const userSettingsStatus = document.getElementById("user-settings-status");
 
       let undoSnackbarTimeout = null;
-      let lastCompleteUndo = null;
+      let lastUndoPayload = null;
 
       let currentUser = null;
       let userProfile = null;
@@ -2665,6 +2851,24 @@
       const authSigninSpinner = document.getElementById("auth-signin-spinner");
       const listLoading = document.getElementById("list-loading");
       const taskFloater = document.getElementById("task-floater");
+      const multiSelectBar = document.getElementById("multi-select-bar");
+      const multiSelectExit = document.getElementById("multi-select-exit");
+      const multiSelectCount = document.getElementById("multi-select-count");
+      const multiSelectAll = document.getElementById("multi-select-all");
+      const selectionBottomBar = document.getElementById("selection-bottom-bar");
+      const bulkEditBtn = document.getElementById("bulk-edit-btn");
+      const bulkCompleteBtn = document.getElementById("bulk-complete-btn");
+      const bulkCompleteLabel = document.getElementById("bulk-complete-label");
+      const bulkDeleteBtn = document.getElementById("bulk-delete-btn");
+      const editItemModal = document.getElementById("edit-item-modal");
+      const editItemBackdrop = document.getElementById("edit-item-backdrop");
+      const editItemClose = document.getElementById("edit-item-close");
+      const editItemForm = document.getElementById("edit-item-form");
+      const editItemInput = document.getElementById("edit-item-input");
+      const editItemDelete = document.getElementById("edit-item-delete");
+      const editItemSave = document.getElementById("edit-item-save");
+      const editItemStatus = document.getElementById("edit-item-status");
+      let editItemTaskId = null;
       const floaterEdit = document.getElementById("floater-edit");
       const floaterDelete = document.getElementById("floater-delete");
       const floaterComplete = document.getElementById("floater-complete");
@@ -2751,27 +2955,71 @@
         return (task.images ?? []).filter((img) => img?.url).length;
       }
 
-      const LONG_PRESS_MS = 450;
+      const LONG_PRESS_MS = 420;
       const LONG_PRESS_MOVE_PX = 14;
       let suppressTaskLinkClick = false;
 
       function clearSelection() {
         selectedTaskIds.clear();
         syncSelectionUi();
+        render();
+      }
+
+      function visibleTasksForTab() {
+        return tasksCache.filter(
+          (t) =>
+            isVisibleTask(t) &&
+            (listTab === "open" ? !t.completed : t.completed),
+        );
       }
 
       function syncSelectionUi() {
         const n = selectedTaskIds.size;
-        container.classList.toggle("is-selection-mode", n > 0);
-        taskFloater.hidden = n === 0 || editingTaskId !== null;
-        floaterEdit.disabled = n !== 1;
-        floaterCount.textContent = n === 1 ? "1" : String(n);
+        const selecting = n > 0 && editingTaskId === null;
+        container.classList.toggle("is-selection-mode", selecting);
+        appRoot.classList.toggle("is-task-selecting", selecting && isListVisible());
+        if (taskFloater) taskFloater.hidden = true;
+        if (multiSelectBar) multiSelectBar.hidden = !selecting;
+        if (selectionBottomBar) selectionBottomBar.hidden = !selecting;
+        if (multiSelectCount) {
+          multiSelectCount.textContent =
+            n === 1 ? "1 selected" : `${n} selected`;
+        }
+        const visible = visibleTasksForTab();
+        if (multiSelectAll) {
+          multiSelectAll.textContent =
+            visible.length > 0 && n === visible.length
+              ? "Deselect All"
+              : "Select All";
+        }
+        if (bulkEditBtn) bulkEditBtn.hidden = n !== 1;
+        if (bulkCompleteBtn) bulkCompleteBtn.disabled = n === 0;
+        if (bulkDeleteBtn) bulkDeleteBtn.disabled = n === 0;
         const onOpenTab = listTab === "open";
-        floaterComplete.setAttribute(
-          "aria-label",
-          onOpenTab ? "Mark completed" : "Reopen",
-        );
-        floaterComplete.classList.toggle("is-on", !onOpenTab);
+        if (bulkCompleteLabel) {
+          bulkCompleteLabel.textContent = onOpenTab ? "Complete" : "Restore";
+        }
+      }
+
+      function toggleSelectAllVisible() {
+        const visible = visibleTasksForTab();
+        if (!visible.length) return;
+        if (selectedTaskIds.size === visible.length) {
+          selectedTaskIds.clear();
+        } else {
+          visible.forEach((t) => selectedTaskIds.add(t.id));
+        }
+        if (selectedTaskIds.size === 0) {
+          syncSelectionUi();
+          render();
+          return;
+        }
+        syncSelectionUi();
+        render();
+      }
+
+      function exitSelectionMode() {
+        clearSelection();
       }
 
       function startSelection(task) {
@@ -2790,7 +3038,7 @@
         render();
       }
 
-      function bindTaskSelection(card, body, task) {
+      function bindTaskSelection(card, task) {
         let timer = null;
         let startX = 0;
         let startY = 0;
@@ -2804,7 +3052,7 @@
 
         const inSelection = () => selectedTaskIds.size > 0;
 
-        body.addEventListener("pointerdown", (e) => {
+        card.addEventListener("pointerdown", (e) => {
           if (editingTaskId || busyTaskIds.has(task.id)) return;
           if (inSelection()) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -2819,7 +3067,7 @@
           }, LONG_PRESS_MS);
         });
 
-        body.addEventListener("pointermove", (e) => {
+        card.addEventListener("pointermove", (e) => {
           if (timer === null) return;
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
@@ -2828,22 +3076,21 @@
           }
         });
 
-        body.addEventListener("pointerup", clearTimer);
-        body.addEventListener("pointercancel", clearTimer);
-        body.addEventListener("pointerleave", clearTimer);
-        body.addEventListener("contextmenu", (e) => e.preventDefault());
-        body.addEventListener("touchstart", (e) => {
+        card.addEventListener("pointerup", clearTimer);
+        card.addEventListener("pointercancel", clearTimer);
+        card.addEventListener("contextmenu", (e) => {
           if (editingTaskId || busyTaskIds.has(task.id)) return;
-          if (inSelection()) return;
-          if (e.target.closest("button, input, textarea, label")) return;
-        }, { passive: true });
-        body.addEventListener("selectstart", (e) => {
+          e.preventDefault();
+          if (!inSelection()) startSelection(task);
+          else toggleTaskSelection(task.id);
+        });
+        card.addEventListener("selectstart", (e) => {
           if (timer !== null || inSelection()) e.preventDefault();
         });
 
         card.addEventListener("click", (e) => {
           if (!inSelection()) return;
-          if (e.target.closest("button.done")) return;
+          if (e.target.closest("button.task-check")) return;
           e.preventDefault();
           toggleTaskSelection(task.id);
         });
@@ -3961,53 +4208,154 @@
         taskDeleteDialog.hidden = true;
       }
 
+      function snapshotTasksForUndo(taskIds) {
+        return taskIds
+          .map((id) => tasksCache.find((t) => t.id === id))
+          .filter(Boolean)
+          .map((t) => ({
+            id: t.id,
+            completed: t.completed === true,
+            completedAt: t.completedAt ?? null,
+            deleted: t.deleted === true,
+          }));
+      }
+
       async function completeSelectedTasks() {
         if (selectedTaskIds.size === 0) return;
         const markComplete = listTab === "open";
         const ids = [...selectedTaskIds];
+        const snapshot = snapshotTasksForUndo(ids);
+        const count = ids.length;
         clearSelection();
         render();
-        await Promise.all(
-          ids.map(async (id) => {
-            const task = tasksCache.find((t) => t.id === id);
-            if (!task || busyTaskIds.has(id)) return;
-            if (markComplete && task.completed) return;
-            if (!markComplete && !task.completed) return;
-            setTaskBusy(id, true);
-            render();
-            try {
+        try {
+          await Promise.all(
+            ids.map(async (id) => {
+              const task = tasksCache.find((t) => t.id === id);
+              if (!task || busyTaskIds.has(id)) return;
+              if (markComplete && task.completed) return;
+              if (!markComplete && !task.completed) return;
               await updateDoc(doc(db, "lines", id), {
                 completed: markComplete,
+                completedAt: markComplete ? serverTimestamp() : null,
               });
-            } catch (err) {
-              console.error(err);
-              showTaskStatus("Could not update.", true);
-            } finally {
-              setTaskBusy(id, false);
-              render();
-            }
-          }),
-        );
+            }),
+          );
+          showUndoSnackbarMessage(
+            markComplete
+              ? `${count} ${count === 1 ? "item" : "items"} completed`
+              : `${count} ${count === 1 ? "item" : "items"} restored`,
+            { type: "bulk", items: snapshot },
+          );
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not update.", true);
+        }
       }
 
-      function runFloaterEdit() {
+      async function bulkDeleteSelected() {
+        if (selectedTaskIds.size === 0) return;
+        const ids = [...selectedTaskIds];
+        const snapshot = snapshotTasksForUndo(ids);
+        const count = ids.length;
+        clearSelection();
+        render();
+        try {
+          await Promise.all(
+            ids.map(async (id) => {
+              const task = tasksCache.find((t) => t.id === id);
+              if (!task) return;
+              await updateDoc(doc(db, "lines", id), {
+                deleted: true,
+                deletedAt: serverTimestamp(),
+              });
+            }),
+          );
+          showUndoSnackbarMessage(
+            `Deleted ${count} ${count === 1 ? "item" : "items"}`,
+            {
+              type: "bulk",
+              items: snapshot.map((s) => ({ ...s, deleted: false })),
+            },
+          );
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not delete.", true);
+        }
+      }
+
+      function openEditItemModal(taskId) {
+        const task = tasksCache.find((t) => t.id === taskId);
+        if (!task || !editItemModal || !editItemInput) return;
+        editItemTaskId = taskId;
+        if (editItemStatus) editItemStatus.hidden = true;
+        editItemInput.value = task.text ?? "";
+        editItemInput.dir = /[\u0590-\u05ff\u0600-\u06ff]/.test(
+          editItemInput.value,
+        )
+          ? "rtl"
+          : "ltr";
+        editItemModal.hidden = false;
+        setTimeout(() => editItemInput.focus(), 50);
+      }
+
+      function closeEditItemModal() {
+        editItemTaskId = null;
+        if (editItemModal) editItemModal.hidden = true;
+      }
+
+      async function handleSaveEditedItem(e) {
+        e.preventDefault();
+        if (!editItemTaskId) return;
+        const text = editItemInput?.value.trim() ?? "";
+        if (!text) return;
+        if (editItemSave) editItemSave.disabled = true;
+        try {
+          await updateDoc(doc(db, "lines", editItemTaskId), { text });
+          closeEditItemModal();
+          showUndoSnackbarMessage("Item updated", null);
+        } catch (err) {
+          console.error(err);
+          if (editItemStatus) {
+            editItemStatus.textContent = "Could not save.";
+            editItemStatus.hidden = false;
+            editItemStatus.classList.add("error");
+          }
+        } finally {
+          if (editItemSave) editItemSave.disabled = false;
+        }
+      }
+
+      async function deleteFromEditModal() {
+        const id = editItemTaskId;
+        if (!id) return;
+        const task = tasksCache.find((t) => t.id === id);
+        closeEditItemModal();
+        if (!task) return;
+        const snapshot = snapshotTasksForUndo([id]);
+        try {
+          await updateDoc(doc(db, "lines", id), {
+            deleted: true,
+            deletedAt: serverTimestamp(),
+          });
+          showUndoSnackbarMessage(
+            `Deleted "${truncateForUndo(task.text)}"`,
+            {
+              type: "bulk",
+              items: snapshot.map((s) => ({ ...s, deleted: false })),
+            },
+          );
+        } catch (err) {
+          console.error(err);
+          showTaskStatus("Could not delete.", true);
+        }
+      }
+
+      function runBulkEdit() {
         if (selectedTaskIds.size !== 1) return;
         const id = [...selectedTaskIds][0];
-        const task = tasksCache.find((t) => t.id === id);
-        if (!task) return;
         clearSelection();
-        render();
-        beginEditTask(task);
-      }
-
-      function runFloaterDelete() {
-        const tasks = [...selectedTaskIds]
-          .map((id) => tasksCache.find((t) => t.id === id))
-          .filter(Boolean);
-        if (tasks.length === 0) return;
-        clearSelection();
-        render();
-        openTaskDeleteDialog(tasks);
+        openEditItemModal(id);
       }
 
       async function makeThumbPreviewUrl(file) {
@@ -4452,7 +4800,7 @@
           body.className = "task-card__content";
           if (!isEditing) {
             body.classList.add("is-editable");
-            bindTaskSelection(card, body, task);
+            bindTaskSelection(card, task);
           }
 
           if (isEditing) {
@@ -4690,29 +5038,58 @@
           undoSnackbarTimeout = null;
         }
         if (undoSnackbar) undoSnackbar.hidden = true;
-        lastCompleteUndo = null;
+        lastUndoPayload = null;
       }
 
-      function showUndoSnackbar(task, movedToCompleted) {
+      function showUndoSnackbarMessage(message, payload) {
         if (!undoSnackbar || !undoMessage) return;
-        const label = truncateForUndo(task.text ?? "Task");
-        undoMessage.textContent = movedToCompleted
-          ? `"${label}" moved to Completed`
-          : `"${label}" moved back to Tasks`;
+        undoMessage.textContent = message;
         undoSnackbar.hidden = false;
-        lastCompleteUndo = {
-          taskId: task.id,
-          revertToCompleted: !movedToCompleted,
-        };
+        lastUndoPayload = payload;
         if (undoSnackbarTimeout) clearTimeout(undoSnackbarTimeout);
         undoSnackbarTimeout = setTimeout(hideUndoSnackbar, 3400);
       }
 
+      function showUndoSnackbar(task, movedToCompleted) {
+        const label = truncateForUndo(task.text ?? "Task");
+        showUndoSnackbarMessage(
+          movedToCompleted
+            ? `"${label}" moved to Completed`
+            : `"${label}" moved back to Tasks`,
+          {
+            type: "single",
+            taskId: task.id,
+            revertToCompleted: !movedToCompleted,
+          },
+        );
+      }
+
       async function undoLastComplete() {
-        if (!lastCompleteUndo) return;
-        const { taskId, revertToCompleted } = lastCompleteUndo;
-        const task = tasksCache.find((t) => t.id === taskId);
+        const payload = lastUndoPayload;
+        if (!payload) return;
         hideUndoSnackbar();
+        if (payload.type === "bulk") {
+          try {
+            for (const snap of payload.items) {
+              const patch = {
+                completed: snap.completed,
+                completedAt: snap.completed ? serverTimestamp() : null,
+              };
+              if ("deleted" in snap) {
+                patch.deleted = snap.deleted;
+                patch.deletedAt = snap.deleted ? serverTimestamp() : null;
+              }
+              await updateDoc(doc(db, "lines", snap.id), patch);
+            }
+          } catch (err) {
+            console.error(err);
+            showTaskStatus("Could not undo.", true);
+          }
+          render();
+          return;
+        }
+        const { taskId, revertToCompleted } = payload;
+        const task = tasksCache.find((t) => t.id === taskId);
         if (!task || busyTaskIds.has(taskId)) return;
         setTaskBusy(taskId, true);
         render();
@@ -4721,14 +5098,6 @@
             completed: revertToCompleted,
             completedAt: revertToCompleted ? serverTimestamp() : null,
           });
-          const idx = tasksCache.findIndex((t) => t.id === taskId);
-          if (idx >= 0) {
-            tasksCache[idx] = {
-              ...tasksCache[idx],
-              completed: revertToCompleted,
-              completedAt: revertToCompleted ? new Date() : null,
-            };
-          }
         } catch (err) {
           console.error(err);
           showTaskStatus("Could not undo.", true);
@@ -4823,6 +5192,9 @@
       function showSignedOut() {
         closeUserSettingsModal();
         closeBoardCreateModal();
+        closeBoardEditModal();
+        closeEditItemModal();
+        exitSelectionMode();
         stopTasksListener();
         stopCategoriesListener();
         closeBoardEditModal();
@@ -5062,9 +5434,15 @@
       floaterEdit.appendChild(iconUi("edit"));
       floaterDelete.appendChild(iconUi("delete"));
       floaterComplete.appendChild(iconUi("check"));
-      floaterEdit.addEventListener("click", runFloaterEdit);
-      floaterDelete.addEventListener("click", runFloaterDelete);
-      floaterComplete.addEventListener("click", completeSelectedTasks);
+      multiSelectExit?.addEventListener("click", exitSelectionMode);
+      multiSelectAll?.addEventListener("click", toggleSelectAllVisible);
+      bulkEditBtn?.addEventListener("click", runBulkEdit);
+      bulkCompleteBtn?.addEventListener("click", () => completeSelectedTasks());
+      bulkDeleteBtn?.addEventListener("click", () => bulkDeleteSelected());
+      editItemForm?.addEventListener("submit", handleSaveEditedItem);
+      editItemClose?.addEventListener("click", closeEditItemModal);
+      editItemBackdrop?.addEventListener("click", closeEditItemModal);
+      editItemDelete?.addEventListener("click", deleteFromEditModal);
 
       taskDeleteHide.addEventListener("click", async () => {
         const tasks = [...pendingDeleteTasks];
