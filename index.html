@@ -441,49 +441,82 @@
         cursor: pointer;
         padding: 0 2px;
       }
-      .composer-toolbar {
+      .composer-more-menu {
         display: flex;
         align-items: center;
-        gap: 2px;
-        flex-shrink: 0;
-        padding-left: 4px;
-        margin-left: 2px;
-        border-left: 1px solid rgba(148, 163, 184, 0.25);
+        justify-content: space-between;
+        gap: 4px;
+        margin: 0 14px 8px;
+        padding: 6px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: #fff;
+        box-shadow: var(--shadow-card);
       }
-      .composer-tool-btn {
-        width: 28px;
-        height: 28px;
+      .composer-more-menu[hidden] {
+        display: none !important;
+      }
+      .composer-more-menu__item {
+        flex: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 6px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--syncer-ink);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .composer-more-menu__item:hover {
+        background: rgba(46, 72, 160, 0.08);
+        color: var(--syncer-cobalt);
+      }
+      .composer-more-menu__item--reminder:hover {
+        background: rgba(25, 182, 168, 0.1);
+        color: var(--syncer-teal);
+      }
+      .composer-more-menu__item.is-active {
+        background: rgba(25, 182, 168, 0.12);
+        color: var(--syncer-teal);
+      }
+      .composer-more-menu__item .icon-stroke svg {
+        width: 16px;
+        height: 16px;
+      }
+      .composer-more-toggle {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        margin-right: 6px;
         border: none;
         border-radius: 999px;
-        background: transparent;
+        background: var(--syncer-bg);
         color: var(--syncer-muted);
         display: grid;
         place-items: center;
         padding: 0;
+        cursor: pointer;
       }
-      .composer-tool-btn:hover {
-        background: rgba(23, 32, 58, 0.06);
-        color: var(--syncer-cobalt);
-      }
-      .composer-tool-btn.is-active {
-        background: rgba(46, 72, 160, 0.1);
-        color: var(--syncer-cobalt);
-      }
-      .composer-tool-btn--reminder.is-active {
+      .composer-more-toggle.is-open {
         background: rgba(25, 182, 168, 0.12);
         color: var(--syncer-teal);
       }
-      .composer-tool-btn .icon-stroke svg {
+      .composer-more-toggle .icon-stroke svg {
         width: 16px;
         height: 16px;
+        transition: transform 0.2s ease;
       }
-      .composer-field {
-        align-items: flex-end;
+      .composer-more-toggle.is-open .icon-stroke svg {
+        transform: rotate(45deg);
       }
       .composer-mic.composer-action {
         flex-shrink: 0;
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         padding: 0;
         border: 1px solid rgba(148, 163, 184, 0.45);
         border-radius: 999px;
@@ -667,11 +700,11 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: flex-start;
+        justify-content: space-between;
         width: 100%;
-        min-height: 168px;
-        height: auto;
-        padding: 16px 14px 18px;
+        min-height: 176px;
+        height: 176px;
+        padding: 14px 14px 16px;
         border: 1px solid #ffffff;
         border-radius: 24px;
         background: var(--figma-home-card);
@@ -690,12 +723,37 @@
           transform: translateY(-2px);
         }
       }
+      .category-card__status {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-height: 18px;
+        margin: 0;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--syncer-muted);
+      }
+      .category-card__status.is-center {
+        justify-content: center;
+      }
+      .category-card__status.is-end {
+        justify-content: flex-end;
+      }
+      .category-card__overdue {
+        padding: 2px 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(242, 106, 75, 0.35);
+        background: rgba(254, 242, 242, 0.9);
+        color: var(--syncer-coral);
+        font-size: 10px;
+        font-weight: 800;
+      }
       .category-card__letter {
         display: grid;
         place-items: center;
         width: 56px;
         height: 56px;
-        margin-bottom: 12px;
+        margin: 0;
         border-radius: 18px;
         font-family: var(--font-display);
         font-size: 1.125rem;
@@ -714,13 +772,22 @@
         line-height: normal;
         color: var(--syncer-ink);
       }
-      .category-card__active {
+      .category-card__footer {
+        width: 100%;
+        text-align: center;
+      }
+      .category-card__subtitle {
         display: block;
-        margin: 6px 0 0;
+        margin: 2px 0 0;
         font-size: 11px;
         font-weight: 500;
-        text-align: center;
         color: var(--syncer-muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .category-card__subtitle:empty {
+        display: none;
       }
       .category-card__title.is-upper {
         text-transform: uppercase;
@@ -1002,8 +1069,8 @@
       }
       .composer-send {
         flex-shrink: 0;
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         padding: 0;
         border: none;
         border-radius: 999px;
@@ -1630,15 +1697,15 @@
       .composer-field {
         flex: 1;
         min-width: 0;
-        max-width: calc(100% - 58px);
+        max-width: calc(100% - 62px);
         display: flex;
         align-items: center;
-        gap: 6px;
-        min-height: 48px;
-        padding: 6px 12px 6px 10px;
+        gap: 0;
+        min-height: 46px;
+        padding: 4px 14px 4px 6px;
         background: var(--surface);
         border: 1px solid var(--figma-field-border);
-        border-radius: 999px;
+        border-radius: 24px;
         box-shadow: var(--shadow-task);
       }
       .composer-attach {
@@ -2508,9 +2575,22 @@
               <button type="button" id="composer-pending-reminder-clear" class="composer-pending-reminder__clear" aria-label="Clear reminder">✕</button>
             </span>
           </div>
+          <div id="more-actions-menu" class="composer-more-menu" hidden>
+            <button type="button" class="composer-more-menu__item" id="composer-camera-btn" aria-label="Take photo">Camera</button>
+            <button type="button" class="composer-more-menu__item" id="composer-gallery-btn" aria-label="Attach photo">Photo</button>
+            <button type="button" class="composer-more-menu__item composer-more-menu__item--reminder" id="composer-reminder-btn" aria-label="Set reminder">Reminder</button>
+          </div>
           <div id="composer-pending" class="composer-pending" hidden></div>
           <div class="composer-row">
             <div class="composer-field">
+              <button
+                type="button"
+                class="composer-more-toggle"
+                id="more-actions-toggle"
+                aria-label="More options"
+                aria-expanded="false"
+                title="Camera, photo, reminder"
+              ></button>
               <textarea
                 id="task-input"
                 rows="1"
@@ -2519,11 +2599,6 @@
                 lang="he"
                 dir="auto"
               ></textarea>
-              <div class="composer-toolbar" aria-label="Attach and remind">
-                <button type="button" class="composer-tool-btn" id="composer-camera-btn" aria-label="Take photo" title="Take photo"></button>
-                <button type="button" class="composer-tool-btn" id="composer-gallery-btn" aria-label="Attach photo" title="Attach photo"></button>
-                <button type="button" class="composer-tool-btn composer-tool-btn--reminder" id="composer-reminder-btn" aria-label="Set reminder" title="Set reminder"></button>
-              </div>
               <input
                 id="task-file"
                 type="file"
@@ -3052,6 +3127,8 @@
       const micBtn = document.getElementById("task-mic");
       const fileInput = document.getElementById("task-file");
       const cameraInput = document.getElementById("task-camera");
+      const moreActionsMenu = document.getElementById("more-actions-menu");
+      const moreActionsToggle = document.getElementById("more-actions-toggle");
       const composerCameraBtn = document.getElementById("composer-camera-btn");
       const composerGalleryBtn = document.getElementById("composer-gallery-btn");
       const composerReminderBtn = document.getElementById("composer-reminder-btn");
@@ -3148,6 +3225,7 @@
       let homeCountsUnsub = null;
       let usersNicknamesUnsub = null;
       const activeCountByListId = Object.create(null);
+      const overdueCountByListId = Object.create(null);
       const nicknamesByUid = Object.create(null);
 
       const CATEGORY_THEME_ORDER = ["cobalt", "teal", "amber", "indigo"];
@@ -3211,6 +3289,7 @@
       let remindersDrawerScope = "board";
       let globalReminderEntries = [];
       let reminderTickInterval = null;
+      let isMoreActionsOpen = false;
       const floaterEdit = document.getElementById("floater-edit");
       const floaterDelete = document.getElementById("floater-delete");
       const floaterComplete = document.getElementById("floater-complete");
@@ -3571,6 +3650,8 @@
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/></svg>',
         photo:
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        plus:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
       };
 
       function iconUi(name) {
@@ -3696,9 +3777,15 @@
       if (profilePillGear) {
         profilePillGear.innerHTML = STROKE_ICONS.settings;
       }
-      if (composerCameraBtn) composerCameraBtn.appendChild(iconUi("camera"));
-      if (composerGalleryBtn) composerGalleryBtn.appendChild(iconUi("photo"));
-      if (composerReminderBtn) composerReminderBtn.appendChild(iconUi("bell"));
+      if (moreActionsToggle) moreActionsToggle.appendChild(iconUi("plus"));
+      const menuIconPairs = [
+        [composerCameraBtn, "camera"],
+        [composerGalleryBtn, "photo"],
+        [composerReminderBtn, "bell"],
+      ];
+      menuIconPairs.forEach(([btn, name]) => {
+        if (btn) btn.prepend(iconUi(name));
+      });
       syncTopbarLayout();
       syncPendingComposerReminderUi();
       updateComposerPrimaryAction();
@@ -3907,26 +3994,51 @@
         cats.forEach((cat, index) => {
           const themeKey = categoryThemeKey(cat, index);
           const theme = CATEGORY_THEME_STYLES[themeKey];
-          const active = activeCountForCategory(cat.id);
+          const openCount = activeCountForCategory(cat.id);
+          const overdueCount = overdueCountForCategory(cat.id);
+          const statusText =
+            openCount === 0
+              ? "All caught up"
+              : `${openCount} ${openCount === 1 ? "task" : "tasks"}`;
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "category-card";
+
+          const status = document.createElement("p");
+          status.className =
+            "category-card__status " +
+            (overdueCount > 0 ? "is-end" : "is-center");
+          if (overdueCount > 0) {
+            const badge = document.createElement("span");
+            badge.className = "category-card__overdue";
+            badge.textContent = `⏰ ${overdueCount}`;
+            status.appendChild(badge);
+          } else {
+            status.textContent = statusText;
+          }
+          btn.appendChild(status);
+
           const letter = document.createElement("div");
           letter.className = "category-card__letter";
           letter.style.background = theme.grad;
           letter.textContent = categoryLetter(cat);
           letter.setAttribute("aria-hidden", "true");
           btn.appendChild(letter);
+
+          const footer = document.createElement("div");
+          footer.className = "category-card__footer";
           const title = document.createElement("span");
           title.className =
             "category-card__title" + (cat.titleUpper ? " is-upper" : "");
           title.textContent = cat.titleUpper ? cat.title.toUpperCase() : cat.title;
-          btn.appendChild(title);
-          const meta = document.createElement("span");
-          meta.className = "category-card__active";
-          meta.textContent =
-            active === 1 ? "1 active" : `${active} active`;
-          btn.appendChild(meta);
+          footer.appendChild(title);
+          const subtitle = document.createElement("span");
+          subtitle.className = "category-card__subtitle";
+          if (overdueCount > 0) {
+            subtitle.textContent = `${statusText} · ${overdueCount} due`;
+          }
+          footer.appendChild(subtitle);
+          btn.appendChild(footer);
           btn.addEventListener("click", () => {
             if (btn.dataset.suppressClick === "1") {
               btn.dataset.suppressClick = "";
@@ -4129,6 +4241,7 @@
       }
 
       function showHome(pushState = true) {
+        toggleMoreActionsMenu(false);
         stopTasksListener();
         clearSelection();
         cancelEditTask();
@@ -4156,6 +4269,7 @@
       }
 
       function openCategory(id, pushState = true) {
+        toggleMoreActionsMenu(false);
         stopHomeCountsListener();
         clearSelection();
         currentCategoryId = id;
@@ -4280,6 +4394,19 @@
           remindAt: Timestamp.fromDate(at),
           reminderLabel: text,
         };
+      }
+
+      function toggleMoreActionsMenu(forceState = null) {
+        isMoreActionsOpen =
+          typeof forceState === "boolean" ? forceState : !isMoreActionsOpen;
+        if (moreActionsMenu) moreActionsMenu.hidden = !isMoreActionsOpen;
+        if (moreActionsToggle) {
+          moreActionsToggle.classList.toggle("is-open", isMoreActionsOpen);
+          moreActionsToggle.setAttribute(
+            "aria-expanded",
+            isMoreActionsOpen ? "true" : "false",
+          );
+        }
       }
 
       function syncPendingComposerReminderUi() {
@@ -4441,6 +4568,7 @@
       }
 
       function openReminderPicker(target = "composer") {
+        toggleMoreActionsMenu(false);
         reminderPickerTarget = target;
         if (customReminderInput) customReminderInput.value = "";
         if (reminderPickerModal) reminderPickerModal.hidden = false;
@@ -4689,6 +4817,10 @@
         return activeCountByListId[catId] ?? 0;
       }
 
+      function overdueCountForCategory(catId) {
+        return overdueCountByListId[catId] ?? 0;
+      }
+
       function stopHomeCountsListener() {
         if (homeCountsUnsub) {
           homeCountsUnsub();
@@ -4696,6 +4828,9 @@
         }
         for (const k of Object.keys(activeCountByListId)) {
           delete activeCountByListId[k];
+        }
+        for (const k of Object.keys(overdueCountByListId)) {
+          delete overdueCountByListId[k];
         }
       }
 
@@ -4707,13 +4842,22 @@
             for (const k of Object.keys(activeCountByListId)) {
               delete activeCountByListId[k];
             }
+            for (const k of Object.keys(overdueCountByListId)) {
+              delete overdueCountByListId[k];
+            }
+            const now = Date.now();
             snap.docs.forEach((d) => {
               const data = d.data();
-              if (!isActiveOpenTask(data)) return;
               const listId =
                 data.listId === "chores" ? "todo" : data.listId ?? "shopping";
+              if (!isActiveOpenTask(data)) return;
               activeCountByListId[listId] =
                 (activeCountByListId[listId] ?? 0) + 1;
+              const at = toDate(data.remindAt);
+              if (at && at.getTime() < now) {
+                overdueCountByListId[listId] =
+                  (overdueCountByListId[listId] ?? 0) + 1;
+              }
             });
             if (isHomeVisible()) renderCategories();
           },
@@ -5720,6 +5864,7 @@
           resizeTaskInput();
           fileInput.value = "";
           clearPendingComposerReminder();
+          toggleMoreActionsMenu(false);
           setListTab("open");
 
           if (optimisticImages.length > 0) {
@@ -6130,19 +6275,30 @@
         addTask();
       });
 
+      moreActionsToggle?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleMoreActionsMenu();
+      });
+
       composerCameraBtn?.addEventListener("click", (e) => {
         e.stopPropagation();
+        toggleMoreActionsMenu(false);
         setTimeout(() => cameraInput?.click(), 50);
       });
 
       composerGalleryBtn?.addEventListener("click", (e) => {
         e.stopPropagation();
+        toggleMoreActionsMenu(false);
         setTimeout(() => fileInput?.click(), 50);
       });
 
       composerReminderBtn?.addEventListener("click", (e) => {
         e.stopPropagation();
         openReminderPicker("composer");
+      });
+
+      document.addEventListener("click", () => {
+        if (isMoreActionsOpen) toggleMoreActionsMenu(false);
       });
 
       composerPendingReminderClear?.addEventListener("click", () => {
