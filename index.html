@@ -229,13 +229,8 @@
         height: 44px;
         border-radius: 999px;
         flex-shrink: 0;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, #4b86e8 0%, #2e48a0 55%, #2b2e8f 100%);
-        color: #ffffff;
-        font-family: var(--font-display);
-        font-size: 18px;
-        font-weight: 800;
+        display: block;
+        object-fit: cover;
         box-shadow: 0 4px 14px rgba(46, 72, 160, 0.28);
       }
       .topbar-home-brand__title {
@@ -694,21 +689,6 @@
           box-shadow: var(--shadow-card-hover);
           transform: translateY(-2px);
         }
-      }
-      .category-card__top {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        width: 100%;
-        min-height: 10px;
-        margin-bottom: 10px;
-        direction: ltr;
-      }
-      .category-card__dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-        flex-shrink: 0;
       }
       .category-card__letter {
         display: grid;
@@ -2384,7 +2364,14 @@
           ></button>
         </div>
         <div class="topbar-home-brand" id="topbar-home-brand" hidden>
-          <div class="topbar-home-brand__logo" aria-hidden="true">W</div>
+          <img
+            class="topbar-home-brand__logo"
+            src="icons/syncer-192.png"
+            width="44"
+            height="44"
+            alt=""
+            aria-hidden="true"
+          />
           <p class="topbar-home-brand__title">WeDo</p>
         </div>
         <div class="topbar-title-wrap" id="topbar-title-wrap">
@@ -3924,13 +3911,6 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "category-card";
-          const top = document.createElement("div");
-          top.className = "category-card__top";
-          const dot = document.createElement("span");
-          dot.className = "category-card__dot";
-          dot.style.background = theme.dot;
-          top.appendChild(dot);
-          btn.appendChild(top);
           const letter = document.createElement("div");
           letter.className = "category-card__letter";
           letter.style.background = theme.grad;
