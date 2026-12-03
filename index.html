@@ -505,9 +505,17 @@
         background: rgba(25, 182, 168, 0.12);
         color: var(--syncer-teal);
       }
+      .composer-more-toggle .icon-stroke {
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
       .composer-more-toggle .icon-stroke svg {
         width: 16px;
         height: 16px;
+        flex-shrink: 0;
         transition: transform 0.2s ease;
       }
       .composer-more-toggle.is-open .icon-stroke svg {
