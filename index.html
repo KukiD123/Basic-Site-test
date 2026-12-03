@@ -200,8 +200,10 @@
         font-size: 1.4375rem;
       }
       .topbar.is-home .topbar-times,
-      .topbar.is-home #topbar-settings-list,
       .topbar.is-home #topbar-board-dot {
+        display: none !important;
+      }
+      #topbar-settings-list {
         display: none !important;
       }
       .topbar:not(.is-home) #topbar-home-brand,
@@ -368,7 +370,241 @@
         height: 24px;
       }
       .topbar-times.is-on {
-        color: var(--text);
+        background: rgba(25, 182, 168, 0.14);
+        color: var(--syncer-teal);
+      }
+      .topbar-times:not(.is-on) {
+        background: rgba(148, 163, 184, 0.16);
+        color: var(--syncer-muted);
+      }
+      .topbar-alarm {
+        position: relative;
+      }
+      .topbar-alarm.is-alert {
+        background: rgba(255, 247, 237, 1);
+        color: var(--syncer-coral);
+      }
+      .topbar-alarm__badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: var(--syncer-coral);
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 0 0 2px #fff;
+      }
+      .topbar-alarm__badge[hidden] {
+        display: none !important;
+      }
+      .task-reminder-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 4px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        border: 1px solid rgba(25, 182, 168, 0.35);
+        background: rgba(25, 182, 168, 0.1);
+        color: var(--syncer-teal);
+      }
+      .task-reminder-badge.is-overdue {
+        border-color: rgba(242, 106, 75, 0.45);
+        background: rgba(254, 242, 242, 0.9);
+        color: var(--syncer-coral);
+      }
+      .composer-pending-reminder {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 14px 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(25, 182, 168, 0.35);
+        background: rgba(25, 182, 168, 0.1);
+        color: var(--syncer-teal);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .composer-pending-reminder[hidden],
+      .composer-pending-reminder-wrap[hidden] {
+        display: none !important;
+      }
+      .composer-pending-reminder__clear {
+        border: none;
+        background: transparent;
+        color: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        padding: 0 2px;
+      }
+      .composer-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+        padding-left: 4px;
+        margin-left: 2px;
+        border-left: 1px solid rgba(148, 163, 184, 0.25);
+      }
+      .composer-tool-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--syncer-muted);
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .composer-tool-btn:hover {
+        background: rgba(23, 32, 58, 0.06);
+        color: var(--syncer-cobalt);
+      }
+      .composer-tool-btn.is-active {
+        background: rgba(46, 72, 160, 0.1);
+        color: var(--syncer-cobalt);
+      }
+      .composer-tool-btn--reminder.is-active {
+        background: rgba(25, 182, 168, 0.12);
+        color: var(--syncer-teal);
+      }
+      .composer-tool-btn .icon-stroke svg {
+        width: 16px;
+        height: 16px;
+      }
+      .composer-field {
+        align-items: flex-end;
+      }
+      .composer-mic.composer-action {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--syncer-teal);
+        display: grid;
+        place-items: center;
+        box-shadow: var(--shadow-task);
+      }
+      .composer-send[hidden] {
+        display: none !important;
+      }
+      .reminder-presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .rem-preset-btn {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: var(--syncer-bg);
+        color: var(--syncer-muted);
+        cursor: pointer;
+      }
+      .rem-preset-btn.is-selected {
+        border-color: var(--syncer-teal);
+        background: rgba(25, 182, 168, 0.12);
+        color: var(--syncer-teal);
+      }
+      .reminders-section-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .reminders-section-title--overdue {
+        color: var(--syncer-coral);
+      }
+      .reminders-section-title--upcoming {
+        color: var(--syncer-teal);
+      }
+      .reminders-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: #fff;
+        margin-bottom: 8px;
+      }
+      .reminders-row.is-overdue {
+        border-color: rgba(242, 106, 75, 0.35);
+        background: rgba(254, 242, 242, 0.35);
+      }
+      .reminders-row__text {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--syncer-ink);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .reminders-row__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+        align-items: center;
+      }
+      .reminders-row__chip {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .reminders-row__actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .reminders-row__edit,
+      .reminders-row__clear {
+        border: none;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      .reminders-row__edit {
+        background: var(--syncer-bg);
+        color: var(--syncer-cobalt);
+      }
+      .reminders-row__clear {
+        background: rgba(148, 163, 184, 0.2);
+        color: var(--syncer-muted);
+      }
+      .confirm-dialog__panel--tall {
+        max-height: 78dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      #reminders-drawer-content {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
       }
       .main-stage {
         position: relative;
@@ -1414,7 +1650,7 @@
       .composer-field {
         flex: 1;
         min-width: 0;
-        max-width: calc(100% - 54px);
+        max-width: calc(100% - 58px);
         display: flex;
         align-items: center;
         gap: 6px;
@@ -2158,6 +2394,16 @@
         <div class="topbar-trailing" id="topbar-trailing">
           <button
             type="button"
+            id="home-reminders-btn"
+            class="icon topbar-alarm"
+            hidden
+            aria-label="All reminders"
+            title="Reminders and due alerts"
+          >
+            <span id="home-reminders-badge" class="topbar-alarm__badge" hidden>0</span>
+          </button>
+          <button
+            type="button"
             id="profile-pill-home"
             class="profile-pill"
             hidden
@@ -2183,6 +2429,16 @@
           >
             <span class="topbar-add-category__icon" aria-hidden="true">+</span>
             <span>Add board</span>
+          </button>
+          <button
+            type="button"
+            id="board-reminders-btn"
+            class="icon topbar-alarm"
+            hidden
+            aria-label="Board reminders"
+            title="Reminders and due alerts"
+          >
+            <span id="board-reminders-badge" class="topbar-alarm__badge" hidden>0</span>
           </button>
           <button
             type="button"
@@ -2259,22 +2515,28 @@
 
       <form id="task-form" class="composer" hidden>
         <div class="composer-inner">
+          <div id="composer-pending-reminder-wrap" class="composer-pending-reminder-wrap" hidden>
+            <span id="composer-pending-reminder" class="composer-pending-reminder">
+              <span id="composer-pending-reminder-text">In 1 hr</span>
+              <button type="button" id="composer-pending-reminder-clear" class="composer-pending-reminder__clear" aria-label="Clear reminder">✕</button>
+            </span>
+          </div>
           <div id="composer-pending" class="composer-pending" hidden></div>
           <div class="composer-row">
             <div class="composer-field">
-              <button
-                type="button"
-                class="composer-attach"
-                id="task-attach"
-                aria-label="Attach images"
-              ></button>
-              <button
-                type="button"
-                class="composer-mic"
-                id="task-mic"
-                aria-label="Voice input"
-                hidden
-              ></button>
+              <textarea
+                id="task-input"
+                rows="1"
+                placeholder="Insert Task"
+                autocomplete="off"
+                lang="he"
+                dir="auto"
+              ></textarea>
+              <div class="composer-toolbar" aria-label="Attach and remind">
+                <button type="button" class="composer-tool-btn" id="composer-camera-btn" aria-label="Take photo" title="Take photo"></button>
+                <button type="button" class="composer-tool-btn" id="composer-gallery-btn" aria-label="Attach photo" title="Attach photo"></button>
+                <button type="button" class="composer-tool-btn composer-tool-btn--reminder" id="composer-reminder-btn" aria-label="Set reminder" title="Set reminder"></button>
+              </div>
               <input
                 id="task-file"
                 type="file"
@@ -2289,24 +2551,20 @@
                 capture="environment"
                 hidden
               />
-              <div id="attach-menu" class="attach-menu" hidden>
-                <button type="button" class="attach-menu__item" id="attach-camera">Camera</button>
-                <button type="button" class="attach-menu__item" id="attach-gallery">Gallery</button>
-              </div>
-              <textarea
-                id="task-input"
-                rows="1"
-                placeholder="Insert Task"
-                autocomplete="off"
-                lang="he"
-                dir="auto"
-              ></textarea>
             </div>
             <button
+              type="button"
+              class="composer-mic composer-action"
+              id="task-mic"
+              aria-label="Voice input"
+              hidden
+            ></button>
+            <button
               type="submit"
-              class="composer-send"
+              class="composer-send composer-action"
               id="task-submit"
               aria-label="Add task"
+              hidden
             >
             </button>
           </div>
@@ -2371,11 +2629,63 @@
               placeholder="Update item text..."
             />
           </div>
+          <div class="board-create-field">
+            <div class="boards-toolbar" style="margin: 0 0 8px">
+              <span class="boards-toolbar__count" style="text-transform: uppercase;font-size:11px;letter-spacing:0.06em">Reminder</span>
+              <span id="edit-reminder-label" class="boards-toolbar__count" style="text-transform: none">None</span>
+            </div>
+            <div id="edit-reminder-presets" class="reminder-presets">
+              <button type="button" class="rem-preset-btn" data-reminder="">None</button>
+              <button type="button" class="rem-preset-btn" data-reminder="In 1 hr">In 1 hr</button>
+              <button type="button" class="rem-preset-btn" data-reminder="Tonight 19:00">Tonight 19:00</button>
+              <button type="button" class="rem-preset-btn" data-reminder="Tomorrow 09:00">Tomorrow 09:00</button>
+              <button type="button" class="rem-preset-btn" id="edit-reminder-custom-btn">Custom…</button>
+            </div>
+          </div>
           <div class="edit-item-actions">
             <button type="button" id="edit-item-delete" class="edit-item-delete-btn">Delete</button>
             <button type="submit" class="board-create-submit edit-item-save-btn" id="edit-item-save">Save Changes</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <div id="reminder-picker-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
+      <div class="confirm-dialog__backdrop" id="reminder-picker-backdrop"></div>
+      <div class="confirm-dialog__panel" role="dialog" aria-modal="true" aria-labelledby="reminder-picker-title">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="board-create-head">
+          <h2 id="reminder-picker-title">Set Reminder</h2>
+          <button type="button" id="reminder-picker-close" aria-label="Close">✕</button>
+        </div>
+        <div class="reminder-presets" style="margin-bottom: 12px">
+          <button type="button" class="rem-preset-btn" data-preset="In 1 hr">In 1 hr</button>
+          <button type="button" class="rem-preset-btn" data-preset="Tonight 19:00">Tonight 19:00</button>
+          <button type="button" class="rem-preset-btn" data-preset="Tomorrow 09:00">Tomorrow 09:00</button>
+          <button type="button" class="rem-preset-btn" data-preset="">Clear</button>
+        </div>
+        <div class="board-create-field">
+          <label for="custom-reminder-input">Custom date and time</label>
+          <div style="display: flex; gap: 8px">
+            <input id="custom-reminder-input" type="datetime-local" style="flex: 1" />
+            <button type="button" class="board-create-submit" id="custom-reminder-apply" style="width: auto; padding: 10px 16px">Set</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="reminders-drawer-modal" class="confirm-dialog confirm-dialog--sheet" hidden>
+      <div class="confirm-dialog__backdrop" id="reminders-drawer-backdrop"></div>
+      <div class="confirm-dialog__panel confirm-dialog__panel--tall" role="dialog" aria-modal="true" aria-labelledby="reminders-drawer-title">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="board-create-head">
+          <div>
+            <h2 id="reminders-drawer-title">Reminders &amp; Due Alerts</h2>
+            <p id="reminders-drawer-subtitle" class="confirm-dialog__hint" style="margin: 4px 0 0">Track overdue and upcoming</p>
+          </div>
+          <button type="button" id="reminders-drawer-close" aria-label="Close">✕</button>
+        </div>
+        <div id="reminders-drawer-content"></div>
       </div>
     </div>
 
@@ -2575,6 +2885,7 @@
         where,
         serverTimestamp,
         Timestamp,
+        deleteField,
       } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
       import {
         getStorage,
@@ -2743,15 +3054,46 @@
       function resizeTaskInput() {
         if (!CSS.supports("field-sizing", "content")) {
           input.style.height = "auto";
-          const next = Math.max(MIN_INPUT_H, input.scrollHeight);
+          const max = 112;
+          const next = Math.min(max, Math.max(MIN_INPUT_H, input.scrollHeight));
           input.style.height = `${next}px`;
         }
         syncComposerHeight();
+        updateComposerPrimaryAction();
       }
       const submit = document.getElementById("task-submit");
-      const attachBtn = document.getElementById("task-attach");
       const micBtn = document.getElementById("task-mic");
       const fileInput = document.getElementById("task-file");
+      const cameraInput = document.getElementById("task-camera");
+      const composerCameraBtn = document.getElementById("composer-camera-btn");
+      const composerGalleryBtn = document.getElementById("composer-gallery-btn");
+      const composerReminderBtn = document.getElementById("composer-reminder-btn");
+      const composerPendingReminderWrap = document.getElementById(
+        "composer-pending-reminder-wrap",
+      );
+      const composerPendingReminderText = document.getElementById(
+        "composer-pending-reminder-text",
+      );
+      const composerPendingReminderClear = document.getElementById(
+        "composer-pending-reminder-clear",
+      );
+      const homeRemindersBtn = document.getElementById("home-reminders-btn");
+      const homeRemindersBadge = document.getElementById("home-reminders-badge");
+      const boardRemindersBtn = document.getElementById("board-reminders-btn");
+      const boardRemindersBadge = document.getElementById("board-reminders-badge");
+      const reminderPickerModal = document.getElementById("reminder-picker-modal");
+      const reminderPickerBackdrop = document.getElementById("reminder-picker-backdrop");
+      const reminderPickerClose = document.getElementById("reminder-picker-close");
+      const customReminderInput = document.getElementById("custom-reminder-input");
+      const customReminderApply = document.getElementById("custom-reminder-apply");
+      const remindersDrawerModal = document.getElementById("reminders-drawer-modal");
+      const remindersDrawerBackdrop = document.getElementById("reminders-drawer-backdrop");
+      const remindersDrawerClose = document.getElementById("reminders-drawer-close");
+      const remindersDrawerContent = document.getElementById("reminders-drawer-content");
+      const remindersDrawerSubtitle = document.getElementById("reminders-drawer-subtitle");
+      const editReminderLabel = document.getElementById("edit-reminder-label");
+      const editReminderPresets = document.getElementById("edit-reminder-presets");
+      const editReminderCustomBtn = document.getElementById("edit-reminder-custom-btn");
       const editFileInput = document.getElementById("task-edit-file");
       const composerPending = document.getElementById("composer-pending");
       const lightbox = document.getElementById("image-lightbox");
@@ -2874,6 +3216,14 @@
       const editItemSave = document.getElementById("edit-item-save");
       const editItemStatus = document.getElementById("edit-item-status");
       let editItemTaskId = null;
+      let editItemReminderAt = null;
+      let editItemReminderLabel = "";
+      let pendingComposerReminderAt = null;
+      let pendingComposerReminderLabel = "";
+      let reminderPickerTarget = "composer";
+      let remindersDrawerScope = "board";
+      let globalReminderEntries = [];
+      let reminderTickInterval = null;
       const floaterEdit = document.getElementById("floater-edit");
       const floaterDelete = document.getElementById("floater-delete");
       const floaterComplete = document.getElementById("floater-complete");
@@ -2931,6 +3281,7 @@
               .map(mapTaskDoc)
               .filter((t) => taskBelongsToCategory(t, currentCategoryId));
             render();
+            refreshGlobalReminders();
             if (first) {
               first = false;
               setListLoading(false);
@@ -3227,6 +3578,12 @@
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/></svg>',
         settings:
           '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2.2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" stroke="currentColor" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>',
+        bell:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        camera:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="2"/></svg>',
+        photo:
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 15l-5-5L5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       };
 
       function iconUi(name) {
@@ -3272,6 +3629,8 @@
         if (topbarBoardDot && home) topbarBoardDot.hidden = true;
         syncUserProfileUi();
         syncTimeToggleUi();
+        syncRemindersButtonsUi();
+        updateOverdueReminderBadges();
       }
 
       function syncBoardHeaderDot(cat) {
@@ -3345,13 +3704,19 @@
       toggleTimes.appendChild(iconUi("time"));
       navBack.appendChild(iconUi("back"));
       if (topbarSettingsList) topbarSettingsList.appendChild(iconUi("user"));
+      if (homeRemindersBtn) homeRemindersBtn.prepend(iconUi("bell"));
+      if (boardRemindersBtn) boardRemindersBtn.prepend(iconUi("bell"));
       if (profilePillGear) {
         profilePillGear.innerHTML = STROKE_ICONS.settings;
       }
+      if (composerCameraBtn) composerCameraBtn.appendChild(iconUi("camera"));
+      if (composerGalleryBtn) composerGalleryBtn.appendChild(iconUi("photo"));
+      if (composerReminderBtn) composerReminderBtn.appendChild(iconUi("bell"));
       syncTopbarLayout();
+      syncPendingComposerReminderUi();
+      updateComposerPrimaryAction();
 
       submit.appendChild(iconUi("send"));
-      attachBtn.appendChild(iconUi("attach"));
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
@@ -3374,6 +3739,7 @@
           const spacer = current && !current.endsWith(" ") ? " " : "";
           input.value = current + spacer + transcript;
           resizeTaskInput();
+          updateComposerPrimaryAction();
         };
 
         recognition.onend = () => {
@@ -3591,6 +3957,7 @@
           bindLongPress(btn, () => openCategoryEditor(cat));
           categoryList.appendChild(btn);
         });
+        refreshGlobalReminders();
       }
 
       function boardTitleUpperFlag(title) {
@@ -3880,6 +4247,368 @@
         return `${dateFmt.format(date)} · ${timeFmt.format(date)}`;
       }
 
+      function taskRemindAt(task) {
+        return toDate(task?.remindAt);
+      }
+
+      function formatReminderDisplay(task) {
+        const label = (task?.reminderLabel ?? "").trim();
+        if (label) return label;
+        const at = taskRemindAt(task);
+        if (!at) return "";
+        return `${dateFmt.format(at)} · ${timeFmt.format(at)}`;
+      }
+
+      function hasActiveReminder(task) {
+        return !task?.completed && Boolean(task?.remindAt);
+      }
+
+      function isReminderOverdue(task) {
+        if (!hasActiveReminder(task)) return false;
+        const at = taskRemindAt(task);
+        return Boolean(at && at.getTime() < Date.now());
+      }
+
+      function dateFromReminderPreset(preset) {
+        const now = new Date();
+        if (preset === "In 1 hr") {
+          return new Date(now.getTime() + 60 * 60 * 1000);
+        }
+        if (preset === "Tonight 19:00") {
+          const d = new Date(now);
+          d.setHours(19, 0, 0, 0);
+          if (d.getTime() <= now.getTime()) d.setDate(d.getDate() + 1);
+          return d;
+        }
+        if (preset === "Tomorrow 09:00") {
+          const d = new Date(now);
+          d.setDate(d.getDate() + 1);
+          d.setHours(9, 0, 0, 0);
+          return d;
+        }
+        return null;
+      }
+
+      function reminderFieldsFromDate(at, label) {
+        if (!at) {
+          return { remindAt: deleteField(), reminderLabel: deleteField() };
+        }
+        const text =
+          (label ?? "").trim() ||
+          `${dateFmt.format(at)} · ${timeFmt.format(at)}`;
+        return {
+          remindAt: Timestamp.fromDate(at),
+          reminderLabel: text,
+        };
+      }
+
+      function syncPendingComposerReminderUi() {
+        const active = Boolean(pendingComposerReminderAt);
+        if (composerPendingReminderWrap) {
+          composerPendingReminderWrap.hidden = !active;
+        }
+        if (composerPendingReminderText && pendingComposerReminderLabel) {
+          composerPendingReminderText.textContent =
+            pendingComposerReminderLabel;
+        }
+        if (composerReminderBtn) {
+          composerReminderBtn.classList.toggle("is-active", active);
+        }
+      }
+
+      function clearPendingComposerReminder() {
+        pendingComposerReminderAt = null;
+        pendingComposerReminderLabel = "";
+        syncPendingComposerReminderUi();
+      }
+
+      function applyComposerReminder(at, label) {
+        if (!at) {
+          clearPendingComposerReminder();
+          return;
+        }
+        pendingComposerReminderAt = at;
+        pendingComposerReminderLabel =
+          (label ?? "").trim() ||
+          `${dateFmt.format(at)} · ${timeFmt.format(at)}`;
+        syncPendingComposerReminderUi();
+      }
+
+      function updateComposerPrimaryAction() {
+        const hasContent =
+          input.value.trim().length > 0 || pendingFiles.length > 0;
+        if (submit) submit.hidden = !hasContent;
+        if (micBtn) {
+          const speechOk = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+          micBtn.hidden = hasContent || !speechOk;
+        }
+      }
+
+      function syncEditReminderPresetUi() {
+        if (!editReminderPresets) return;
+        const label = editItemReminderAt
+          ? editItemReminderLabel ||
+            `${dateFmt.format(editItemReminderAt)} · ${timeFmt.format(editItemReminderAt)}`
+          : "";
+        if (editReminderLabel) {
+          editReminderLabel.textContent = label || "None";
+        }
+        editReminderPresets.querySelectorAll(".rem-preset-btn[data-reminder]").forEach((btn) => {
+          const preset = btn.getAttribute("data-reminder") ?? "";
+          let selected = false;
+          if (!editItemReminderAt && preset === "") selected = true;
+          else if (editItemReminderAt && preset && preset === editItemReminderLabel) {
+            selected = true;
+          }
+          btn.classList.toggle("is-selected", selected);
+        });
+      }
+
+      function applyEditReminderPreset(preset) {
+        if (!preset) {
+          editItemReminderAt = null;
+          editItemReminderLabel = "";
+        } else {
+          const at = dateFromReminderPreset(preset);
+          if (!at) return;
+          editItemReminderAt = at;
+          editItemReminderLabel = preset;
+        }
+        syncEditReminderPresetUi();
+      }
+
+      function listIdsForCategory(categoryId) {
+        return categoryId === "todo" ? [categoryId, "chores"] : [categoryId];
+      }
+
+      function reminderEntriesForScope(scope) {
+        if (scope === "all") return [...globalReminderEntries];
+        return tasksCache
+          .filter((t) => hasActiveReminder(t))
+          .map((task) => ({
+            task,
+            categoryId: currentCategoryId,
+            categoryTitle: displayCategoryTitle(categoryById(currentCategoryId)),
+          }));
+      }
+
+      function countOverdueInEntries(entries) {
+        return entries.filter((e) => isReminderOverdue(e.task)).length;
+      }
+
+      function setAlarmButtonState(btn, badge, count) {
+        if (!btn || !badge) return;
+        const show = count > 0;
+        badge.hidden = !show;
+        badge.textContent = count > 9 ? "9+" : String(count);
+        btn.classList.toggle("is-alert", show);
+      }
+
+      function updateOverdueReminderBadges() {
+        const boardEntries = reminderEntriesForScope("board");
+        const boardOverdue = countOverdueInEntries(boardEntries);
+        setAlarmButtonState(boardRemindersBtn, boardRemindersBadge, boardOverdue);
+
+        const allEntries = reminderEntriesForScope("all");
+        const homeOverdue = countOverdueInEntries(allEntries);
+        setAlarmButtonState(homeRemindersBtn, homeRemindersBadge, homeOverdue);
+      }
+
+      async function refreshGlobalReminders() {
+        if (!currentUser) {
+          globalReminderEntries = [];
+          updateOverdueReminderBadges();
+          return;
+        }
+        const entries = [];
+        for (const cat of sortedCategories()) {
+          for (const listId of listIdsForCategory(cat.id)) {
+            const q = query(tasksRef, where("listId", "==", listId));
+            const snap = await getDocs(q);
+            snap.docs.forEach((d) => {
+              const task = mapTaskDoc(d);
+              if (!hasActiveReminder(task)) return;
+              entries.push({
+                task,
+                categoryId: cat.id,
+                categoryTitle: displayCategoryTitle(cat),
+              });
+            });
+          }
+        }
+        entries.sort((a, b) => {
+          const ta = taskRemindAt(a.task)?.getTime() ?? 0;
+          const tb = taskRemindAt(b.task)?.getTime() ?? 0;
+          return ta - tb;
+        });
+        globalReminderEntries = entries;
+        updateOverdueReminderBadges();
+        if (remindersDrawerModal && !remindersDrawerModal.hidden) {
+          renderRemindersDrawer();
+        }
+      }
+
+      function startReminderTicker() {
+        if (reminderTickInterval) return;
+        reminderTickInterval = window.setInterval(() => {
+          if (document.hidden) return;
+          updateOverdueReminderBadges();
+          if (isListVisible()) render();
+          if (remindersDrawerModal && !remindersDrawerModal.hidden) {
+            renderRemindersDrawer();
+          }
+        }, 60000);
+      }
+
+      function openReminderPicker(target = "composer") {
+        reminderPickerTarget = target;
+        if (customReminderInput) customReminderInput.value = "";
+        if (reminderPickerModal) reminderPickerModal.hidden = false;
+      }
+
+      function closeReminderPicker() {
+        if (reminderPickerModal) reminderPickerModal.hidden = true;
+      }
+
+      function applyPickedReminder(presetOrAt, label) {
+        let at = null;
+        let text = label ?? "";
+        if (presetOrAt instanceof Date) {
+          at = presetOrAt;
+          if (!text) {
+            text = `${dateFmt.format(at)} · ${timeFmt.format(at)}`;
+          }
+        } else if (!presetOrAt) {
+          at = null;
+          text = "";
+        } else {
+          at = dateFromReminderPreset(presetOrAt);
+          text = presetOrAt;
+        }
+        if (reminderPickerTarget === "composer") {
+          applyComposerReminder(at, text);
+          closeReminderPicker();
+          input?.focus();
+        } else if (reminderPickerTarget === "edit") {
+          if (!at) {
+            editItemReminderAt = null;
+            editItemReminderLabel = "";
+          } else {
+            editItemReminderAt = at;
+            editItemReminderLabel = text;
+          }
+          syncEditReminderPresetUi();
+          closeReminderPicker();
+        }
+      }
+
+      function openRemindersDrawer(scope) {
+        remindersDrawerScope = scope === "all" ? "all" : "board";
+        if (remindersDrawerScope === "all") {
+          refreshGlobalReminders().then(() => {
+            renderRemindersDrawer();
+            if (remindersDrawerModal) remindersDrawerModal.hidden = false;
+          });
+        } else {
+          renderRemindersDrawer();
+          if (remindersDrawerModal) remindersDrawerModal.hidden = false;
+        }
+      }
+
+      function closeRemindersDrawer() {
+        if (remindersDrawerModal) remindersDrawerModal.hidden = true;
+      }
+
+      function renderRemindersDrawer() {
+        if (!remindersDrawerContent) return;
+        const entries = reminderEntriesForScope(remindersDrawerScope);
+        const overdue = entries.filter((e) => isReminderOverdue(e.task));
+        const upcoming = entries.filter((e) => !isReminderOverdue(e.task));
+        const scopeName =
+          remindersDrawerScope === "all"
+            ? "All boards"
+            : displayCategoryTitle(categoryById(currentCategoryId));
+        if (remindersDrawerSubtitle) {
+          remindersDrawerSubtitle.textContent = `${scopeName} · ${overdue.length} past due, ${upcoming.length} scheduled`;
+        }
+
+        if (!entries.length) {
+          remindersDrawerContent.innerHTML =
+            '<p class="confirm-dialog__hint">No active reminders. Set one from the task bar or edit a task.</p>';
+          return;
+        }
+
+        const rowHtml = (entry, due) => {
+          const { task, categoryId, categoryTitle } = entry;
+          const label = formatReminderDisplay(task);
+          const boardChip =
+            remindersDrawerScope === "all"
+              ? `<span class="reminders-row__chip" style="background:var(--syncer-bg);color:var(--syncer-muted)">${categoryTitle}</span>`
+              : "";
+          return `
+            <div class="reminders-row ${due ? "is-overdue" : ""}" data-task-id="${task.id}" data-category-id="${categoryId}">
+              <div style="min-width:0;flex:1">
+                <p class="reminders-row__text">${escapeHtml(task.text ?? "")}</p>
+                <div class="reminders-row__meta">
+                  <span class="reminders-row__chip" style="${due ? "background:rgba(254,202,202,0.9);color:var(--syncer-coral)" : "background:rgba(25,182,168,0.12);color:var(--syncer-teal)"}">${due ? "⏰" : "🔔"} ${escapeHtml(label)}</span>
+                  ${boardChip}
+                </div>
+              </div>
+              <div class="reminders-row__actions">
+                <button type="button" class="reminders-row__edit" data-action="edit">Edit</button>
+                <button type="button" class="reminders-row__clear" data-action="clear" aria-label="Clear reminder">✕</button>
+              </div>
+            </div>`;
+        };
+
+        let html = "";
+        if (overdue.length) {
+          html += `<p class="reminders-section-title reminders-section-title--overdue"><span style="width:8px;height:8px;border-radius:999px;background:var(--syncer-coral)"></span>Passed time (${overdue.length})</p>`;
+          html += overdue.map((e) => rowHtml(e, true)).join("");
+        }
+        if (upcoming.length) {
+          html += `<p class="reminders-section-title reminders-section-title--upcoming" style="margin-top:12px"><span style="width:8px;height:8px;border-radius:999px;background:var(--syncer-teal)"></span>Upcoming (${upcoming.length})</p>`;
+          html += upcoming.map((e) => rowHtml(e, false)).join("");
+        }
+        remindersDrawerContent.innerHTML = html;
+
+        remindersDrawerContent.querySelectorAll(".reminders-row").forEach((row) => {
+          const taskId = row.getAttribute("data-task-id");
+          const categoryId = row.getAttribute("data-category-id");
+          row.querySelector('[data-action="edit"]')?.addEventListener("click", () => {
+            closeRemindersDrawer();
+            if (categoryId && categoryId !== currentCategoryId) {
+              openCategory(categoryId);
+            }
+            openEditItemModal(taskId);
+          });
+          row.querySelector('[data-action="clear"]')?.addEventListener("click", async () => {
+            try {
+              await updateDoc(doc(db, "lines", taskId), reminderFieldsFromDate(null));
+              showUndoSnackbarMessage("Reminder cleared", null);
+              refreshGlobalReminders();
+              if (remindersDrawerScope === "board") render();
+            } catch (err) {
+              console.error(err);
+              showTaskStatus("Could not clear reminder.", true);
+            }
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function syncRemindersButtonsUi() {
+        const home = isHomeVisible();
+        const list = isListVisible();
+        if (homeRemindersBtn) homeRemindersBtn.hidden = !home;
+        if (boardRemindersBtn) boardRemindersBtn.hidden = !list;
+      }
 
       function nicknameFromUserDoc(data) {
         const nick = (data?.nickname ?? "").trim();
@@ -4300,12 +5029,17 @@
         )
           ? "rtl"
           : "ltr";
+        editItemReminderAt = taskRemindAt(task);
+        editItemReminderLabel = (task.reminderLabel ?? "").trim();
+        syncEditReminderPresetUi();
         editItemModal.hidden = false;
         setTimeout(() => editItemInput.focus(), 50);
       }
 
       function closeEditItemModal() {
         editItemTaskId = null;
+        editItemReminderAt = null;
+        editItemReminderLabel = "";
         if (editItemModal) editItemModal.hidden = true;
       }
 
@@ -4316,8 +5050,16 @@
         if (!text) return;
         if (editItemSave) editItemSave.disabled = true;
         try {
-          await updateDoc(doc(db, "lines", editItemTaskId), { text });
+          const patch = {
+            text,
+            ...reminderFieldsFromDate(
+              editItemReminderAt,
+              editItemReminderLabel,
+            ),
+          };
+          await updateDoc(doc(db, "lines", editItemTaskId), patch);
           closeEditItemModal();
+          refreshGlobalReminders();
           showUndoSnackbarMessage("Item updated", null);
         } catch (err) {
           console.error(err);
@@ -4749,6 +5491,7 @@
           if (!filtered.some((t) => t.id === id)) selectedTaskIds.delete(id);
         }
         syncSelectionUi();
+        updateOverdueReminderBadges();
 
         if (filtered.length === 0) {
           const empty = document.createElement("p");
@@ -4924,6 +5667,15 @@
             body.appendChild(meta);
           }
 
+          if (hasActiveReminder(task)) {
+            const rem = document.createElement("span");
+            const overdue = isReminderOverdue(task);
+            rem.className =
+              "task-reminder-badge" + (overdue ? " is-overdue" : "");
+            rem.textContent = `${overdue ? "⏰" : "🔔"} ${formatReminderDisplay(task)}`;
+            body.appendChild(rem);
+          }
+
           if (leadThumb) row.append(leadThumb, body, completeBtn);
           else {
             const spacer = document.createElement("div");
@@ -4955,7 +5707,6 @@
         if ((!text && pendingFiles.length === 0) || !currentUser) return;
 
         submit.disabled = true;
-        attachBtn.disabled = true;
         showTaskStatus("Saving…");
         try {
           const filesToUpload = pendingFiles.map((p) => p.file);
@@ -4963,7 +5714,7 @@
             .filter((p) => p.previewUrl)
             .map((p) => ({ url: p.previewUrl, thumbUrl: p.previewUrl, local: true }));
 
-          const docRef = await addDoc(tasksRef, {
+          const payload = {
             text,
             images: [],
             listId: currentCategoryId,
@@ -4973,11 +5724,22 @@
             authorNickname: myNickname(),
             completed: false,
             deleted: false,
-          });
+          };
+          if (pendingComposerReminderAt) {
+            Object.assign(
+              payload,
+              reminderFieldsFromDate(
+                pendingComposerReminderAt,
+                pendingComposerReminderLabel,
+              ),
+            );
+          }
+          const docRef = await addDoc(tasksRef, payload);
 
           input.value = "";
           resizeTaskInput();
           fileInput.value = "";
+          clearPendingComposerReminder();
           setListTab("open");
 
           if (optimisticImages.length > 0) {
@@ -5028,7 +5790,6 @@
           showTaskStatus(err.message ?? "Could not save.", true);
         } finally {
           submit.disabled = false;
-          attachBtn.disabled = false;
         }
       }
 
@@ -5336,9 +6097,11 @@
           if (userProfile.approved) {
             startCategoriesListener();
             startUsersNicknamesListener();
+            startReminderTicker();
             nicknamesByUid[user.uid] = myNickname();
             window.history.replaceState({ view: "home" }, "", window.location.pathname);
             showHome(false);
+            refreshGlobalReminders();
             handleSharedContent();
           } else {
             pendingScreen.hidden = false;
@@ -5387,37 +6150,62 @@
         addTask();
       });
 
-      const attachMenu = document.getElementById("attach-menu");
-      const attachCamera = document.getElementById("attach-camera");
-      const attachGallery = document.getElementById("attach-gallery");
-      const cameraInput = document.getElementById("task-camera");
-
-      attachBtn.addEventListener("click", (e) => {
+      composerCameraBtn?.addEventListener("click", (e) => {
         e.stopPropagation();
-        attachMenu.hidden = !attachMenu.hidden;
+        setTimeout(() => cameraInput?.click(), 50);
       });
 
-      attachCamera.addEventListener("click", (e) => {
+      composerGalleryBtn?.addEventListener("click", (e) => {
         e.stopPropagation();
-        attachMenu.hidden = true;
-        setTimeout(() => cameraInput.click(), 50);
+        setTimeout(() => fileInput?.click(), 50);
       });
 
-      attachGallery.addEventListener("click", (e) => {
+      composerReminderBtn?.addEventListener("click", (e) => {
         e.stopPropagation();
-        attachMenu.hidden = true;
-        setTimeout(() => fileInput.click(), 50);
+        openReminderPicker("composer");
       });
 
-      cameraInput.addEventListener("change", (e) => {
+      composerPendingReminderClear?.addEventListener("click", () => {
+        clearPendingComposerReminder();
+      });
+
+      cameraInput?.addEventListener("change", (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
         queuePendingImages(files);
         cameraInput.value = "";
+        updateComposerPrimaryAction();
       });
 
-      document.addEventListener("click", () => {
-        attachMenu.hidden = true;
+      homeRemindersBtn?.addEventListener("click", () => openRemindersDrawer("all"));
+      boardRemindersBtn?.addEventListener("click", () => openRemindersDrawer("board"));
+      remindersDrawerClose?.addEventListener("click", closeRemindersDrawer);
+      remindersDrawerBackdrop?.addEventListener("click", closeRemindersDrawer);
+      reminderPickerClose?.addEventListener("click", closeReminderPicker);
+      reminderPickerBackdrop?.addEventListener("click", closeReminderPicker);
+
+      reminderPickerModal?.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = btn.getAttribute("data-preset") ?? "";
+          applyPickedReminder(preset || "");
+        });
+      });
+
+      customReminderApply?.addEventListener("click", () => {
+        const raw = customReminderInput?.value;
+        if (!raw) return;
+        applyPickedReminder(new Date(raw));
+      });
+
+      editReminderPresets?.querySelectorAll("[data-reminder]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyEditReminderPreset(btn.getAttribute("data-reminder") ?? "");
+        });
+      });
+
+      editReminderCustomBtn?.addEventListener("click", () => {
+        reminderPickerTarget = "edit";
+        openReminderPicker("edit");
       });
 
       lightboxClose.addEventListener("click", closeLightbox);
@@ -5477,6 +6265,20 @@
         const picked = Array.from(fileInput.files ?? []);
         queuePendingImages(picked);
         fileInput.value = "";
+        updateComposerPrimaryAction();
+      });
+
+      input.addEventListener("input", () => {
+        resizeTaskInput();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          if (input.value.trim() || pendingFiles.length) {
+            taskForm.requestSubmit();
+          }
+        }
       });
 
       input.addEventListener("paste", (e) => {
@@ -5484,6 +6286,7 @@
         if (!images.length) return;
         e.preventDefault();
         queuePendingImages(images);
+        updateComposerPrimaryAction();
       });
 
       navBack.addEventListener("click", () => showHome());
